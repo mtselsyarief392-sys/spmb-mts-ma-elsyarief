@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PMB MTs & MA El-Syarief — TA 2027/2028</title>
   <link rel="icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PMB El-Syarief" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       --navy: #1e3a5f;
@@ -32,7 +38,7 @@
     }
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(255,255,255,.94);
+      background: rgba(255,255,255,.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -337,6 +343,7 @@
             <div class="brand-sub" id="opSessionInfo">Login: -</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm hidden" id="btnInstallApp" onclick="installPWA()">Install Aplikasi</button>
             <button class="btn btn-outline btn-sm" onclick="refreshDashboard()">Refresh</button>
             <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
             <button class="btn btn-outline btn-sm" onclick="backupJSON()">Backup JSON</button>
@@ -453,6 +460,8 @@
       activeNoReg: "",
     };
 
+    let deferredInstallPrompt = null;
+
     const fmtRp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
     function toast(msg) {
@@ -464,6 +473,46 @@
 
     function scrollToForm() {
       document.getElementById("formSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function isAppInstalled() {
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      const marked = localStorage.getItem("pmb_pwa_installed") === "1";
+      return standalone || marked;
+    }
+
+    function syncInstallButton() {
+      const btn = document.getElementById("btnInstallApp");
+      if (!btn) return;
+      const show = Boolean(deferredInstallPrompt) && !isAppInstalled();
+      btn.classList.toggle("hidden", !show);
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncInstallButton();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      localStorage.setItem("pmb_pwa_installed", "1");
+      syncInstallButton();
+      toast("Aplikasi operator berhasil diinstal");
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        localStorage.setItem("pmb_pwa_installed", "1");
+        toast("Instalasi dimulai");
+      }
+      syncInstallButton();
     }
 
     // Pemicu operator tersembunyi (3x klik logo pojok kanan atas)
@@ -684,6 +733,7 @@
     function toggleOperatorView(isOp) {
       document.getElementById("publicView").classList.toggle("hidden", isOp);
       document.getElementById("operatorView").classList.toggle("hidden", !isOp);
+      if (isOp) syncInstallButton();
     }
 
     async function refreshDashboard() {
@@ -819,8 +869,15 @@
       a.click();
     }
 
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
     renderStepper();
     loadPublicConfig();
+    syncInstallButton();
     if (state.token && state.session) {
       toggleOperatorView(true);
       refreshDashboard();
