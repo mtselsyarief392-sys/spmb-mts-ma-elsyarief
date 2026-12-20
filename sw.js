@@ -1,11 +1,10 @@
-const CACHE_NAME = "pmb-elsyarief-2027-v2";
+const CACHE_NAME = "pmb-elsyarief-2027-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
-  "./icon-512.png",
-  "./Gemini_Generated_Image_89c9c8365a6b7fe9.jpeg"
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -37,12 +36,15 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Navigasi & HTML: network-first agar update cepat masuk
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
@@ -50,16 +52,22 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      });
-    })
-  );
+  // Aset statis (manifest, icon, dll): stale-while-revalidate untuk same-origin
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
+      })
+    );
+  }
 });
