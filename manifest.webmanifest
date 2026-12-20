@@ -1,0 +1,25 @@
+{
+  "name": "PMB MTs & MA El-Syarief",
+  "short_name": "PMB El-Syarief",
+  "description": "Penerimaan Murid Baru MTs & MA El-Syarief Tahun Ajaran 2027/2028",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1e3a5f",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
