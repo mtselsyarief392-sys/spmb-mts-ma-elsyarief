@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#071122" />
+  <meta name="theme-color" content="#102a49" />
   <title>PMB — MTs & MA El-Syarief — 2027/2028</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -12,17 +12,19 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --navy-950: #040b16;
-      --navy-900: #071122;
-      --navy-800: #0d1f3c;
-      --navy-700: #16325f;
+      --blue-950: #0c213a;
+      --blue-900: #102a49;
+      --blue-800: #173b63;
+      --blue-700: #1b436e;
+      --blue-600: #24568b;
+      --navy-ink: #071122;
       --gold-500: #d4af37;
       --gold-400: #f0cf65;
-      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-soft: rgba(212, 175, 55, 0.16);
       --danger: #ef4444;
-      --text-main: #f5f7fb;
-      --text-muted: #9fb0c9;
-      --border: rgba(212, 175, 55, 0.30);
+      --text-main: #f5f8fc;
+      --text-muted: #b8cde3;
+      --border: rgba(212, 175, 55, 0.34);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -32,7 +34,7 @@
       padding: 0;
       width: 100%;
       overflow-x: hidden;
-      background: radial-gradient(circle at top, #0d2244 0%, var(--navy-950) 68%);
+      background: radial-gradient(circle at top, var(--blue-700) 0%, var(--blue-900) 58%, var(--blue-950) 100%);
       color: var(--text-main);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
@@ -46,7 +48,7 @@
       padding-bottom: 44px;
     }
 
-    /* Kop / Topbar ber-ikon + 1 tombol operator/keluar samar */
+    /* Kop / Topbar */
     .topbar {
       position: sticky;
       top: 0;
@@ -56,7 +58,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 11px 14px;
-      background: rgba(7, 17, 34, 0.94);
+      background: rgba(16, 42, 73, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -69,47 +71,72 @@
       cursor: pointer;
     }
 
-    .kop-icon-ring {
+    /* Logo kiri atas TANPA kotak pembungkus */
+    .kop-logo-float {
       width: 38px;
       height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(212,175,55,0.22), rgba(13,31,60,0.95));
-      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      padding: 4px;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.4));
     }
-
-    .kop-icon-ring img { width: 100%; height: 100%; object-fit: contain; }
+    .kop-logo-float img { width: 100%; height: 100%; object-fit: contain; }
     .kop-title { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--gold-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kop-sub { font-size: 10px; color: var(--text-muted); }
 
-    .btn-op-stealth {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.03);
-      color: rgba(159, 176, 201, 0.48);
+    /* Tombol operator kanan atas TETAP berbingkai */
+    .op-menu-wrap { position: relative; }
+    .btn-op-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(27, 67, 110, 0.85);
+      color: var(--gold-400);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
+      font-size: 16px;
       cursor: pointer;
       flex-shrink: 0;
     }
-
-    .btn-op-stealth.logged-in {
-      color: var(--gold-400);
-      border-color: var(--border);
+    .btn-op-box.logged-in {
       background: var(--gold-soft);
+      border-color: var(--gold-400);
     }
+
+    .op-popover {
+      position: absolute;
+      top: 46px;
+      right: 0;
+      min-width: 148px;
+      background: var(--blue-800);
+      border: 1px solid var(--gold-500);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+    }
+    .op-popover-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .op-popover-item:hover { background: var(--gold-soft); color: var(--gold-400); }
 
     .container { padding: 14px; }
 
-    /* Baris Kembali di bawah ikon pojok kanan atas */
     .sub-nav {
       display: flex;
       align-items: center;
@@ -117,9 +144,8 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-
     .btn-back {
-      background: rgba(13, 31, 60, 0.92);
+      background: var(--blue-800);
       color: var(--gold-400);
       border: 1px solid var(--border);
       border-radius: 11px;
@@ -131,52 +157,41 @@
       align-items: center;
       gap: 6px;
     }
-
-    .sub-nav-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-align: right;
-    }
+    .sub-nav-title { font-size: 12px; font-weight: 800; color: var(--text-muted); text-align: right; }
 
     .card {
-      background: linear-gradient(180deg, rgba(13, 31, 60, 0.96) 0%, rgba(7, 17, 34, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(27, 67, 110, 0.96) 0%, rgba(16, 42, 73, 0.98) 100%);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 13px;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
     }
 
-    /* Hero 6 susun */
+    /* Hero 6 susun — logo tengah TANPA kotak pembungkus */
     .hero-box { text-align: center; position: relative; overflow: hidden; padding: 24px 18px 20px; }
     .hero-box::before {
       content: "";
       position: absolute;
-      top: -60px;
+      top: -54px;
       left: 50%;
       transform: translateX(-50%);
       width: 240px;
       height: 240px;
-      background: radial-gradient(circle, rgba(212,175,55,0.22) 0%, rgba(212,175,55,0) 70%);
+      background: radial-gradient(circle, rgba(212,175,55,0.24) 0%, rgba(212,175,55,0) 70%);
       pointer-events: none;
     }
-
-    .hero-logo-wrap {
+    .hero-logo-float {
       position: relative;
-      width: 118px;
-      height: 118px;
+      width: 122px;
+      height: 122px;
       margin: 0 auto 14px;
-      border-radius: 28px;
-      padding: 10px;
-      background: linear-gradient(160deg, rgba(212,175,55,0.24), rgba(7,17,34,0.92));
-      border: 1.5px solid rgba(212,175,55,0.55);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 24px rgba(212, 175, 55, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 14px rgba(212, 175, 55, 0.24));
     }
-    .hero-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .hero-logo-float img { width: 100%; height: 100%; object-fit: contain; }
     .hero-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.2em; color: var(--text-muted); margin-bottom: 6px; }
     .hero-school { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 900; letter-spacing: 0.03em; }
     .hero-ta { margin-top: 6px; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; color: var(--gold-400); }
@@ -207,9 +222,9 @@
       gap: 7px;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-gold { background: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-400) 100%); color: #071122; width: 100%; }
-    .btn-navy { background: var(--navy-900); color: var(--text-main); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); width: 100%; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-400) 100%); color: var(--navy-ink); width: 100%; }
+    .btn-blue { background: var(--blue-900); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.5); width: 100%; }
 
     .section-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--gold-400); margin-bottom: 10px; }
 
@@ -220,8 +235,8 @@
       gap: 10px;
       padding: 11px 13px;
       border-radius: 13px;
-      background: rgba(5, 13, 26, 0.72);
-      border: 1px solid rgba(212, 175, 55, 0.16);
+      background: rgba(12, 33, 58, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.2);
       margin-bottom: 8px;
       font-size: 12px;
     }
@@ -230,15 +245,15 @@
 
     /* Stepper & Form */
     .stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
-    .step-pill { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); }
+    .step-pill { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.16); }
     .step-pill.active { background: var(--gold-400); }
-    .step-pill.done { background: rgba(212, 175, 55, 0.52); }
+    .step-pill.done { background: rgba(212, 175, 55, 0.55); }
 
     .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 12px; color: var(--gold-400); margin-bottom: 5px; font-weight: 700; }
     .field input, .field select {
       width: 100%; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.14); background: var(--navy-950);
+      border: 1px solid rgba(255,255,255,0.18); background: var(--blue-950);
       color: var(--text-main); font-size: 13px;
     }
     .field input.upper-input { text-transform: uppercase; }
@@ -248,7 +263,7 @@
     /* Operator Icon Grid & Drill-down */
     .icon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .icon-tile {
-      background: var(--navy-950);
+      background: var(--blue-950);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 13px 10px;
@@ -266,7 +281,7 @@
       padding: 8px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--navy-950);
+      background: var(--blue-950);
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 800;
@@ -281,8 +296,8 @@
       gap: 10px;
       padding: 12px;
       border-radius: 12px;
-      background: var(--navy-950);
-      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--blue-950);
+      border: 1px solid rgba(255,255,255,0.1);
       margin-bottom: 8px;
       cursor: pointer;
     }
@@ -290,21 +305,21 @@
     .badge-mini { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-400); font-weight: 800; }
 
     .kv-list { display: grid; gap: 6px; font-size: 12px; }
-    .kv-item { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+    .kv-item { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,0.12); }
     .kv-item span:first-child { color: var(--text-muted); flex-shrink: 0; }
     .kv-item span:last-child { text-align: right; font-weight: 700; word-break: break-word; }
 
-    /* Kartu Bukti */
+    /* Kartu Bukti: format titik dua + warna navy + alamat bertingkat */
     #buktiCard {
       background: #ffffff;
-      color: #0b192c;
+      color: var(--navy-ink);
       border-radius: 18px;
       overflow: hidden;
       border: 2px solid #d4af37;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
     }
     .bukti-kop {
-      background: linear-gradient(135deg, #071122 0%, #16325f 100%);
+      background: linear-gradient(135deg, #102a49 0%, #1b436e 100%);
       color: #ffffff;
       padding: 16px;
       display: flex;
@@ -314,21 +329,31 @@
     }
     .bukti-kop img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
     .bukti-kop h3 { margin: 0; font-size: 14px; letter-spacing: 0.05em; color: #f0cf65; }
-    .bukti-kop .meta { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .bukti-kop .meta { font-size: 11px; color: #dce8f5; margin-top: 2px; }
     .bukti-body { padding: 16px; }
-    .bukti-reg { background: #071122; color: #f0cf65; border-radius: 12px; padding: 10px 12px; text-align: center; margin-bottom: 12px; }
-    .bukti-reg small { display: block; font-size: 10px; color: #cbd5e1; letter-spacing: 0.1em; text-transform: uppercase; }
+    .bukti-reg { background: #102a49; color: #f0cf65; border-radius: 12px; padding: 10px 12px; text-align: center; margin-bottom: 12px; }
+    .bukti-reg small { display: block; font-size: 10px; color: #dce8f5; letter-spacing: 0.1em; text-transform: uppercase; }
     .bukti-reg strong { font-size: 17px; letter-spacing: 0.06em; }
-    .bukti-kv { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; }
-    .bukti-kv span:first-child { color: #475569; flex-shrink: 0; }
-    .bukti-kv span:last-child { text-align: right; font-weight: 700; color: #0b192c; }
-    .bukti-foot { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 10px 16px; font-size: 10px; color: #475569; text-align: center; }
+    .bukti-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      color: var(--navy-ink);
+    }
+    .bukti-label { width: 104px; flex-shrink: 0; font-weight: 800; color: var(--navy-ink); }
+    .bukti-sep { flex-shrink: 0; font-weight: 800; color: var(--navy-ink); }
+    .bukti-val { flex: 1; font-weight: 700; color: var(--navy-ink); word-break: break-word; }
+    .bukti-addr-lines div { line-height: 1.45; }
+    .bukti-foot { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 10px 16px; font-size: 10px; color: var(--navy-ink); text-align: center; }
 
     /* Modal & Toast */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 14, 0.84); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 22, 41, 0.84); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { width: 100%; max-width: 420px; background: var(--navy-800); border: 1px solid var(--gold-500); border-radius: 18px; padding: 18px; }
-    .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 440px; width: calc(100% - 28px); background: var(--navy-700); border: 1px solid var(--gold-400); color: var(--text-main); padding: 11px 14px; border-radius: 12px; font-size: 12px; text-align: center; z-index: 80; display: none; }
+    .modal-box { width: 100%; max-width: 420px; background: var(--blue-800); border: 1px solid var(--gold-500); border-radius: 18px; padding: 18px; }
+    .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 440px; width: calc(100% - 28px); background: var(--blue-700); border: 1px solid var(--gold-400); color: var(--text-main); padding: 11px 14px; border-radius: 12px; font-size: 12px; text-align: center; z-index: 80; display: none; }
     .toast.show { display: block; }
     .muted { color: var(--text-muted); font-size: 12px; }
     .hidden { display: none !important; }
@@ -338,7 +363,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="kop-brand" onclick="handleBrandClick()">
-        <div class="kop-icon-ring">
+        <div class="kop-logo-float">
           <img src="./icon-512.png" alt="Logo PMB" onerror="this.src='./icon-192.png'" />
         </div>
         <div>
@@ -346,14 +371,21 @@
           <div class="kop-sub">MTs &amp; MA • TA 2027/2028</div>
         </div>
       </div>
-      <button id="btnTopAction" class="btn-op-stealth" type="button" title="Akses Operator" aria-label="Akses Operator" onclick="handleTopActionClick()">⚙</button>
+
+      <div class="op-menu-wrap">
+        <button id="btnTopAction" class="btn-op-box" type="button" title="Menu Operator" aria-label="Menu Operator" onclick="toggleOpPopover(event)">⚙</button>
+        <div id="opPopover" class="op-popover hidden">
+          <button id="btnPopoverLogin" class="op-popover-item" type="button" onclick="openLoginFromPopover()">🔐 Login</button>
+          <button id="btnPopoverLogout" class="op-popover-item hidden" type="button" onclick="logoutOperator()">⎋ Keluar</button>
+        </div>
+      </div>
     </header>
 
     <main class="container">
       <!-- HOME -->
       <section id="view-home">
         <div class="card hero-box">
-          <div class="hero-logo-wrap">
+          <div class="hero-logo-float">
             <img src="./icon-512.png" alt="Icon PMB El-Syarief" onerror="this.src='./icon-192.png'" />
           </div>
           <div class="hero-kicker">PENERIMAAN MURID BARU</div>
@@ -444,13 +476,13 @@
             <div class="section-head">5. Ringkasan &amp; Bayar Awal</div>
             <div id="ringkasanBox" class="student-row" style="cursor:default;"></div>
             <div class="row-2">
-              <div class="field"><label>DP / Bayar Awal (Rp)</label><input id="dibayar_awal" type="number" min="0" step="10000" value="0" /></div>
+              <div class="field"><label>DP / Bayar Awal (Rp)</label><input id="dibayar_awal" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
               <div class="field"><label>Metode</label><select id="metode_bayar"><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option><option value="QRIS">QRIS</option></select></div>
             </div>
           </div>
 
           <div class="nav-actions">
-            <button id="btnPrev" class="btn btn-navy" type="button" onclick="prevStep()">Kembali</button>
+            <button id="btnPrev" class="btn btn-blue" type="button" onclick="prevStep()">Kembali</button>
             <button id="btnNext" class="btn btn-gold" type="button" onclick="nextStep()">Lanjut</button>
           </div>
         </div>
@@ -466,7 +498,7 @@
           <div id="buktiCard"></div>
           <div class="nav-actions" style="margin-top:14px;">
             <button class="btn btn-gold" type="button" onclick="downloadBuktiJPG()">Unduh JPG</button>
-            <button class="btn btn-navy" type="button" onclick="downloadBuktiPDF()">Unduh PDF</button>
+            <button class="btn btn-blue" type="button" onclick="downloadBuktiPDF()">Unduh PDF</button>
           </div>
         </div>
       </section>
@@ -521,10 +553,10 @@
         <div class="card" style="margin-top:13px;">
           <div class="section-head">Export Excel (MTs &amp; MA)</div>
           <div class="nav-actions" style="margin-top:0;">
-            <button class="btn btn-navy" type="button" onclick="exportExcelJenjang('MTs')">Excel MTs</button>
-            <button class="btn btn-navy" type="button" onclick="exportExcelJenjang('MA')">Excel MA</button>
+            <button class="btn btn-blue" type="button" onclick="exportExcelJenjang('MTs')">Excel MTs</button>
+            <button class="btn btn-blue" type="button" onclick="exportExcelJenjang('MA')">Excel MA</button>
           </div>
-          <button class="btn btn-danger" type="button" style="margin-top:10px;" onclick="confirmResetPendaftar()">Reset Percobaan (Formulir)</button>
+          <button class="btn btn-danger" type="button" style="margin-top:10px;" onclick="openResetModal()">Reset Percobaan</button>
         </div>
       </section>
 
@@ -582,13 +614,13 @@
           <div class="field"><label>No. WA</label><input id="ed_no_wa" type="tel" /></div>
           <div class="field"><label>Catatan Operator</label><input id="ed_catatan_operator" class="upper-input" type="text" /></div>
           <div class="nav-actions">
-            <button class="btn btn-navy" type="button" onclick="cancelEditMode()">Batal</button>
+            <button class="btn btn-blue" type="button" onclick="cancelEditMode()">Batal</button>
             <button id="btnSaveEdit" class="btn btn-gold" type="button" onclick="saveEditStudent()">Simpan</button>
           </div>
         </div>
       </section>
 
-      <!-- OPERATOR SUB-REKAP (ALUMNI / YATIM / SERAGAM / UANG) -->
+      <!-- OPERATOR SUB-REKAP -->
       <section id="view-op-sub" class="hidden">
         <div class="sub-nav">
           <button class="btn-back" type="button" onclick="showView('op-rekap')">← Kembali</button>
@@ -606,19 +638,34 @@
       <div class="field"><label>Username</label><input id="opUser" type="text" autocomplete="username" /></div>
       <div class="field"><label>Password</label><input id="opPass" type="password" autocomplete="current-password" /></div>
       <div class="nav-actions">
-        <button class="btn btn-navy" type="button" onclick="closeLoginModal()">Batal</button>
+        <button class="btn btn-blue" type="button" onclick="closeLoginModal()">Batal</button>
         <button id="btnDoLogin" class="btn btn-gold" type="button" onclick="submitOperatorLogin()">Masuk</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- MODAL RESET PERCOBAAN -->
+  <div id="modalReset" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="font-size:15px;font-weight:800;color:#fecaca;margin-bottom:8px;">Peringatan Reset Percobaan</div>
+      <div class="muted" style="margin-bottom:12px;line-height:1.5;">
+        Tindakan ini akan menghapus seluruh data <strong>pendaftar</strong> dan <strong>pembayaran</strong> (header &amp; konfigurasi/akun operator tetap aman). Masukkan password: <strong style="color:var(--gold-400);">pmb2027</strong>
+      </div>
+      <div class="field"><label>Password Reset</label><input id="resetPassInput" type="text" placeholder="pmb2027" /></div>
+      <div class="nav-actions">
+        <button class="btn btn-blue" type="button" onclick="closeResetModal()">Batal</button>
+        <button id="btnDoReset" class="btn btn-danger" type="button" onclick="submitResetPercobaan()">Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
 
+  <div id="toast" class="toast"></div>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS-U_gbSCq1v0jDUuuiMcBuEaJ9nq3RsFNhzIaLmtEKW1G/exec";
     const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V1";
     const TOKEN_KEY = "PMB_OP_TOKEN_2728";
     const USER_KEY = "PMB_OP_USER_2728";
+    const RESET_PWD_EXPECTED = "pmb2027";
 
     const CHECKLIST_ITEMS = [
       { key: "cek_kk", label: "Kartu Keluarga (KK)" },
@@ -651,6 +698,21 @@
         .replace(/"/g, "&quot;");
     }
 
+    function digitsOnly(v) {
+      return String(v ?? "").replace(/\D/g, "");
+    }
+
+    function formatRupiahDots(v) {
+      const clean = digitsOnly(v);
+      if (!clean) return "0";
+      return Number(clean).toLocaleString("id-ID");
+    }
+
+    function parseRupiahNumber(v) {
+      const clean = digitsOnly(v);
+      return clean ? Number(clean) : 0;
+    }
+
     function fmtRp(n) {
       return "Rp " + Number(n || 0).toLocaleString("id-ID");
     }
@@ -664,6 +726,7 @@
     }
 
     function showView(name) {
+      closeOpPopover();
       currentView = name;
       document.querySelectorAll("main > section").forEach(sec => {
         sec.classList.toggle("hidden", sec.id !== "view-" + name);
@@ -674,15 +737,39 @@
 
     function syncTopActionIcon() {
       const btn = document.getElementById("btnTopAction");
+      const btnLogin = document.getElementById("btnPopoverLogin");
+      const btnLogout = document.getElementById("btnPopoverLogout");
+
       if (opToken) {
         btn.textContent = "⎋";
-        btn.title = "Keluar Operator";
+        btn.title = "Menu Operator (Aktif)";
         btn.classList.add("logged-in");
+        btnLogin.classList.add("hidden");
+        btnLogout.classList.remove("hidden");
       } else {
         btn.textContent = "⚙";
-        btn.title = "Login Operator";
+        btn.title = "Menu Operator";
         btn.classList.remove("logged-in");
+        btnLogin.classList.remove("hidden");
+        btnLogout.classList.add("hidden");
       }
+    }
+
+    function toggleOpPopover(ev) {
+      ev.stopPropagation();
+      const pop = document.getElementById("opPopover");
+      pop.classList.toggle("hidden");
+    }
+
+    function closeOpPopover() {
+      document.getElementById("opPopover")?.classList.add("hidden");
+    }
+
+    function openLoginFromPopover() {
+      closeOpPopover();
+      document.getElementById("opPass").value = "";
+      document.getElementById("modalLogin").classList.add("open");
+      setTimeout(() => document.getElementById("opUser")?.focus(), 40);
     }
 
     function handleBrandClick() {
@@ -693,11 +780,8 @@
       }
     }
 
-    async function handleTopActionClick() {
-      if (!opToken) {
-        document.getElementById("modalLogin").classList.add("open");
-        return;
-      }
+    async function logoutOperator() {
+      closeOpPopover();
       try {
         await fetch(API_URL, {
           method: "POST",
@@ -783,7 +867,7 @@
       return data;
     }
 
-    /* ---------------- FORMULIR + AUTO KAPITAL + DRAFT ---------------- */
+    /* ---------------- FORMULIR + AUTO KAPITAL + RUPIAH TITIK + DRAFT ---------------- */
     function initChecklist() {
       const wrap = document.getElementById("checklistContainer");
       wrap.innerHTML = CHECKLIST_ITEMS.map(item => `
@@ -845,6 +929,7 @@
         if (!el) return;
         let val = el.value;
         if (el.classList.contains("upper-input")) val = val.toUpperCase();
+        if (el.classList.contains("rupiah-input")) val = formatRupiahDots(val);
         obj[id] = val;
       });
       localStorage.setItem(DRAFT_KEY, JSON.stringify(obj));
@@ -857,7 +942,9 @@
         const obj = JSON.parse(raw);
         getFormFieldIds().forEach(id => {
           const el = document.getElementById(id);
-          if (el && obj[id] !== undefined) el.value = obj[id];
+          if (el && obj[id] !== undefined) {
+            el.value = el.classList.contains("rupiah-input") ? formatRupiahDots(obj[id]) : obj[id];
+          }
         });
         toggleAlumniField();
       } catch (_) {}
@@ -896,15 +983,15 @@
       const tgl = raw("tgl_lahir");
       const ttl = [tempat, tgl].filter(Boolean).join(", ");
 
-      const alamatParts = [
-        upper("kampung_rt_rw"),
-        upper("desa_kelurahan"),
-        upper("kecamatan"),
-        upper("kab_kota"),
-        upper("provinsi")
-      ].filter(Boolean);
+      const kampungRtRw = upper("kampung_rt_rw");
+      const desaKelurahan = upper("desa_kelurahan");
+      const kecamatan = upper("kecamatan");
+      const kabKota = upper("kab_kota");
+      const provinsi = upper("provinsi");
 
+      const alamatParts = [kampungRtRw, desaKelurahan, kecamatan, kabKota, provinsi].filter(Boolean);
       const kategori = raw("kategori");
+
       const payload = {
         gelombang: raw("gelombang"),
         jenjang: raw("jenjang"),
@@ -920,11 +1007,11 @@
         tgl_lahir: tgl,
         ttl,
         asal_sekolah: upper("asal_sekolah"),
-        kampung_rt_rw: upper("kampung_rt_rw"),
-        desa_kelurahan: upper("desa_kelurahan"),
-        kecamatan: upper("kecamatan"),
-        kab_kota: upper("kab_kota"),
-        provinsi: upper("provinsi"),
+        kampung_rt_rw: kampungRtRw,
+        desa_kelurahan: desaKelurahan,
+        kecamatan,
+        kab_kota: kabKota,
+        provinsi,
         alamat: alamatParts.join(", "),
         ukuran_seragam: raw("ukuran_seragam"),
         nama_ayah: upper("nama_ayah"),
@@ -934,7 +1021,7 @@
         nik_ibu: raw("nik_ibu"),
         kerja_ibu: upper("kerja_ibu"),
         no_wa: raw("no_wa"),
-        dibayar_awal: Number(raw("dibayar_awal") || 0),
+        dibayar_awal: parseRupiahNumber(raw("dibayar_awal")),
         metode_bayar: raw("metode_bayar")
       };
 
@@ -988,6 +1075,21 @@
       }
     }
 
+    function buildAlamatLinesHtml(d) {
+      const lines = [];
+      if (d.kampung_rt_rw) lines.push(esc(d.kampung_rt_rw));
+      if (d.desa_kelurahan) lines.push("Ds./Kel. " + esc(d.desa_kelurahan));
+      if (d.kecamatan) lines.push("Kec. " + esc(d.kecamatan));
+      if (d.kab_kota) lines.push("Kab./Kota " + esc(d.kab_kota));
+      if (d.provinsi) lines.push("Prov. " + esc(d.provinsi));
+
+      if (!lines.length && d.alamat) {
+        return `<div class="bukti-addr-lines">${String(d.alamat).split(",").map(part => `<div>${esc(part.trim())}</div>`).join("")}</div>`;
+      }
+      if (!lines.length) return "-";
+      return `<div class="bukti-addr-lines">${lines.map(l => `<div>${l}</div>`).join("")}</div>`;
+    }
+
     function renderBuktiCard(d) {
       document.getElementById("buktiCard").innerHTML = `
         <div class="bukti-kop">
@@ -1002,13 +1104,13 @@
             <small>Nomor Registrasi</small>
             <strong>${esc(d.no_reg)}</strong>
           </div>
-          <div class="bukti-kv"><span>Nama Siswa</span><span>${esc(d.nama_lengkap)}</span></div>
-          <div class="bukti-kv"><span>Jenjang / Jalur</span><span>${esc(d.jenjang)} / ${esc(d.kategori)}</span></div>
-          <div class="bukti-kv"><span>No. KK</span><span>${esc(d.no_kk || "-")}</span></div>
-          <div class="bukti-kv"><span>TTL</span><span>${esc(d.ttl || "-")}</span></div>
-          <div class="bukti-kv"><span>Alamat</span><span>${esc(d.alamat || "-")}</span></div>
-          <div class="bukti-kv"><span>No. WA</span><span>${esc(d.no_wa || "-")}</span></div>
-          <div class="bukti-kv"><span>Bayar Awal</span><span>${esc(fmtRp(d.dibayar_awal || 0))}</span></div>
+          <div class="bukti-row"><span class="bukti-label">Nama Siswa</span><span class="bukti-sep">:</span><span class="bukti-val">${esc(d.nama_lengkap)}</span></div>
+          <div class="bukti-row"><span class="bukti-label">Jenjang / Jalur</span><span class="bukti-sep">:</span><span class="bukti-val">${esc(d.jenjang)} / ${esc(d.kategori)}</span></div>
+          <div class="bukti-row"><span class="bukti-label">No. KK</span><span class="bukti-sep">:</span><span class="bukti-val">${esc(d.no_kk || "-")}</span></div>
+          <div class="bukti-row"><span class="bukti-label">TTL</span><span class="bukti-sep">:</span><span class="bukti-val">${esc(d.ttl || "-")}</span></div>
+          <div class="bukti-row"><span class="bukti-label">Alamat</span><span class="bukti-sep">:</span><span class="bukti-val">${buildAlamatLinesHtml(d)}</span></div>
+          <div class="bukti-row"><span class="bukti-label">No. WA</span><span class="bukti-sep">:</span><span class="bukti-val">${esc(d.no_wa || "-")}</span></div>
+          <div class="bukti-row"><span class="bukti-label">Bayar Awal</span><span class="bukti-sep">:</span><span class="bukti-val">${esc(fmtRp(d.dibayar_awal || 0))}</span></div>
         </div>
         <div class="bukti-foot">
           Dicetak: ${esc(d.tgl_daftar || "-")} • Simpan bukti PDF/JPG ini untuk verifikasi panitia.
@@ -1260,18 +1362,34 @@
       XLSX.writeFile(wb, `PMB_ElSyarief_2027_2028_${jenjang}.xlsx`);
     }
 
-    async function confirmResetPendaftar() {
-      const yakin1 = confirm("Reset data formulir (pendaftar) percobaan? Data pembayaran & konfigurasi tidak disentuh.");
-      if (!yakin1) return;
-      const ketik = prompt("Ketik RESET untuk menghapus seluruh baris data di tab pendaftar:");
-      if (ketik !== "RESET") return toast("Reset dibatalkan.");
+    function openResetModal() {
+      document.getElementById("resetPassInput").value = "";
+      document.getElementById("modalReset").classList.add("open");
+      setTimeout(() => document.getElementById("resetPassInput")?.focus(), 40);
+    }
 
+    function closeResetModal() {
+      document.getElementById("modalReset").classList.remove("open");
+    }
+
+    async function submitResetPercobaan() {
+      const pwd = document.getElementById("resetPassInput").value.trim();
+      if (pwd !== RESET_PWD_EXPECTED) {
+        return toast("Password reset harus pmb2027.");
+      }
+
+      const btn = document.getElementById("btnDoReset");
+      btn.disabled = true;
       try {
-        const res = await apiPost({ action: "reset_pendaftar" });
-        if (!res.ok) return toast(res.error || "Gagal reset.");
+        const res = await apiPost({ action: "reset_percobaan", reset_password: pwd });
+        if (!res.ok) return toast(res.error || "Gagal reset percobaan.");
+        closeResetModal();
         await loadOperatorRekap();
-        toast("Data formulir (pendaftar) berhasil direset.");
-      } catch (_) {}
+        toast("Data pendaftar & pembayaran berhasil direset.");
+      } catch (_) {
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     /* ---------------- PWA & INIT ---------------- */
@@ -1289,13 +1407,24 @@
       document.getElementById("btnInstallPwa")?.classList.add("hidden");
     }
 
-    document.addEventListener("input", (e) => {
-      if (e.target && e.target.classList.contains("upper-input")) {
-        const pos = e.target.selectionStart;
-        e.target.value = e.target.value.toUpperCase();
-        try { e.target.setSelectionRange(pos, pos); } catch (_) {}
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".op-menu-wrap")) {
+        closeOpPopover();
       }
-      if (e.target && e.target.closest("#view-form")) {
+    });
+
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (!el) return;
+      if (el.classList.contains("upper-input")) {
+        const pos = el.selectionStart;
+        el.value = el.value.toUpperCase();
+        try { el.setSelectionRange(pos, pos); } catch (_) {}
+      }
+      if (el.classList.contains("rupiah-input")) {
+        el.value = formatRupiahDots(el.value);
+      }
+      if (el.closest("#view-form")) {
         saveDraft();
       }
     });
