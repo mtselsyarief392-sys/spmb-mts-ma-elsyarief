@@ -1230,6 +1230,41 @@
       return s.replace(/^<\s*Rp\./i, "≤ Rp.");
     }
 
+    function pickStudentField(s, keys, fallback = "") {
+      if (!s) return fallback;
+      for (const k of keys) {
+        const v = s[k];
+        if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
+      }
+      return fallback;
+    }
+
+    function getStudentHpSiswa(s) {
+      const v = pickStudentField(s, ["no_hp_siswa", "no_wa_siswa", "hp_siswa", "wa_siswa"], "-");
+      return v || "-";
+    }
+
+    function getStudentTglLahir(s) {
+      const direct = pickStudentField(s, ["tgl_lahir", "tanggal_lahir", "dob"], "");
+      if (direct) return direct;
+      const ttl = String(s?.ttl || "");
+      const parts = ttl.split(",");
+      return parts.length > 1 ? parts.slice(1).join(",").trim() : "";
+    }
+
+    function getStudentPenghasilan(s) {
+      const raw = pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-");
+      return formatPenghasilanLabel(raw);
+    }
+
+    function formatTTLDDMMYYYY(ttl) {
+      const s = String(ttl || "").trim();
+      if (!s || s === "-") return "-";
+      return s.replace(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/g, (_, y, m, d) => {
+        return `${String(d).padStart(2, "0")}-${String(m).padStart(2, "0")}-${y}`;
+      });
+    }
+    
     function normalizeJKFull(val) {
       const s = String(val || "").trim().toLowerCase();
       if (s === "l" || s.startsWith("laki")) return "Laki-laki";
@@ -2324,32 +2359,79 @@
 
       const pays = getStudentPayments(found.no_reg);
       const totalBayar = pays.reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const hpSiswa = getStudentHpSiswa(found);
+      const tglLahir = getStudentTglLahir(found);
+      const penghasilan = getStudentPenghasilan(found);
+      const addr = parseAlamatParts(found);
 
-      const fields = [
-        ["Nama Lengkap", found.nama_lengkap],
-        ["Gelombang / Pondok", `${found.gelombang || "-"} / ${found.mondok || "-"}`],
-        ["Jenjang / Kelas / Jalur", `${found.jenjang || "-"} / Kelas ${getKelasForStudent(found)} / ${found.kategori || "-"}`],
-        ["Asal Alumni", found.asal_alumni || "-"],
-        ["JK / Seragam", `${normalizeJKFull(found.jk)} / ${found.ukuran_seragam || "-"}`],
-        ["No. KK", found.no_kk],
-        ["No. WA Siswa", found.no_hp_siswa || "-"],
-        ["NIK / NISN", `${found.nik || "-"} / ${found.nisn || "-"}`],
-        ["TTL", found.ttl],
-        ["Alamat", found.alamat],
-        ["Nama Asal Sekolah", found.asal_sekolah],
-        ["Ayah", `${found.nama_ayah || "-"} (${found.kerja_ayah || "-"})`],
-        ["Ibu", `${found.nama_ibu || "-"} (${found.kerja_ibu || "-"})`],
-        ["Penghasilan Ortu", formatPenghasilanLabel(found.penghasilan_ortu)],
-        ["No. WA Orang Tua", found.no_wa],
-        ["Bayar Awal", fmtRp(found.dibayar_awal || 0)],
-        ["Total Cicilan", `${fmtRp(totalBayar)} (${pays.length} trx)`],
-        ["Checklist", `KK:${found.cek_kk || "-"} | Rapor:${found.cek_skl_rapor || "-"}`],
-        ["Catatan", found.catatan_operator]
-      ];
+      const rRow = (lbl, val) => `
+        <div class="review-row">
+          <span class="review-lbl">${esc(lbl)}</span>
+          <span class="review-sep">:</span>
+          <span class="review-val">${esc(val || "-")}</span>
+        </div>
+      `;
 
-      document.getElementById("detailKvBox").innerHTML = fields
-        .map(([k, v]) => `<div class="kv-item"><span>${esc(k)}</span><span>${esc(v || "-")}</span></div>`)
+      const checklistRows = ALL_CHECKLIST_ITEMS
+        .filter(c => c.key !== SURAT_KET_ITEM.key || needsSuratKeterangan(found.kategori))
+        .map(c => rRow(c.label, found[c.key] || "Belum Diserahkan"))
         .join("");
+
+      const payHistoryRows = pays.length
+        ? pays.map((p, i) => rRow(p.jenis || `Pembayaran ke-${i + 1}`, `${fmtRp(p.nominal || 0)} (${p.metode || "-"})`)).join("")
+        : rRow("Riwayat Cicilan", "Belum ada cicilan tambahan");
+
+      document.getElementById("detailKvBox").innerHTML = `
+        <div class="review-wrap">
+          <div class="review-sec">A. Jalur &amp; Gelombang</div>
+          ${rRow("No. Registrasi", found.no_reg)}
+          ${rRow("Gelombang", normalizeGelombangKey(found.gelombang))}
+          ${rRow("Daftar ke jenjang", found.jenjang)}
+          ${rRow("Daftar Pondok", found.mondok)}
+          ${rRow("Jalur Pendaftaran", found.kategori)}
+          ${found.kategori === "Alumni" ? rRow("Asal Alumni", found.asal_alumni) : ""}
+
+          <div class="review-sec">B. Identitas Siswa</div>
+          ${rRow("Nama Lengkap", found.nama_lengkap)}
+          ${rRow("Jenis Kelamin", normalizeJKFull(found.jk))}
+          ${rRow("Ukuran Seragam", found.ukuran_seragam)}
+          ${rRow("NISN", found.nisn)}
+          ${rRow("NIK Siswa", found.nik)}
+          ${rRow("Nomor KK", found.no_kk)}
+          ${rRow("Nomor HP Siswa", hpSiswa)}
+          ${rRow("TTL", found.ttl)}
+          ${rRow("Tanggal Lahir", tglLahir || "-")}
+          ${rRow("Daftar ke Kelas", getKelasForStudent(found))}
+          ${rRow("Nama Asal Sekolah", found.asal_sekolah)}
+
+          <div class="review-sec">C. Alamat Lengkap</div>
+          ${rRow("Kampung/Perum/Jalan", addr.jalan)}
+          ${rRow("RT / RW", `${addr.rt} / ${addr.rw}`)}
+          ${rRow("Desa / Kelurahan", addr.desa)}
+          ${rRow("Kecamatan", addr.kec)}
+          ${rRow("Kabupaten / Kota", addr.kab)}
+          ${rRow("Provinsi", addr.prov)}
+
+          <div class="review-sec">D. Orang Tua &amp; Kontak</div>
+          ${rRow("Nama Ayah", found.nama_ayah)}
+          ${rRow("NIK Ayah", found.nik_ayah)}
+          ${rRow("Pekerjaan Ayah", found.kerja_ayah)}
+          ${rRow("Nama Ibu", found.nama_ibu)}
+          ${rRow("NIK Ibu", found.nik_ibu)}
+          ${rRow("Pekerjaan Ibu", found.kerja_ibu)}
+          ${rRow("No. WA Orang Tua", found.no_wa)}
+          ${rRow("Penghasilan Ortu", penghasilan)}
+
+          <div class="review-sec">E. Checklist Berkas &amp; Catatan</div>
+          ${checklistRows}
+          ${rRow("Catatan Operator", found.catatan_operator || "-")}
+
+          <div class="review-sec">F. Pembayaran</div>
+          ${rRow("Bayar Awal", `${fmtRp(found.dibayar_awal || 0)} (${found.metode_bayar || "-"})`)}
+          ${rRow("Total Cicilan", `${fmtRp(totalBayar)} (${pays.length} trx)`)}
+          ${payHistoryRows}
+        </div>
+      `;
 
       showView("op-detail");
     }
@@ -2374,11 +2456,12 @@
       setVal("ed_nisn", s.nisn);
       setVal("ed_nik", s.nik);
       setVal("ed_no_kk", s.no_kk);
-      setVal("ed_no_hp_siswa", s.no_hp_siswa || "");
+      const hpVal = getStudentHpSiswa(s);
+      setVal("ed_no_hp_siswa", hpVal === "-" ? "" : hpVal);
       setVal("ed_daftar_kelas", getKelasForStudent(s) === "-" ? "" : getKelasForStudent(s));
       setVal("ed_asal_sekolah", s.asal_sekolah);
       setVal("ed_tempat_lahir", s.tempat_lahir);
-      setVal("ed_tgl_lahir", s.tgl_lahir);
+      setVal("ed_tgl_lahir", getStudentTglLahir(s));
       setVal("ed_kampung_rt_rw", s.kampung_rt_rw);
       setVal("ed_desa_kelurahan", s.desa_kelurahan);
       setVal("ed_kecamatan", s.kecamatan);
@@ -2391,7 +2474,8 @@
       setVal("ed_nik_ibu", s.nik_ibu);
       setVal("ed_kerja_ibu", s.kerja_ibu);
       setVal("ed_no_wa", s.no_wa);
-      setVal("ed_penghasilan_ortu", s.penghasilan_ortu || "");
+      const penghasilanNorm = getStudentPenghasilan(s);
+      setVal("ed_penghasilan_ortu", penghasilanNorm === "-" ? "" : penghasilanNorm);
       setVal("ed_catatan_operator", s.catatan_operator);
       ALL_CHECKLIST_ITEMS.forEach(c => setVal("ed_" + c.key, s[c.key] || "Belum Diserahkan"));
 
