@@ -258,7 +258,7 @@
       border: 1px solid rgba(255,255,255,0.18); background: var(--blue-950);
       color: var(--text-main); font-size: 13px;
     }
-    .field input[readonly], .field select[disabled] { opacity: 0.85; background: rgba(12, 33, 58, 0.65); cursor: not-allowed; }
+    .field input[readonly], .field select[disabled] { opacity: 0.9; background: rgba(12, 33, 58, 0.72); border-color: rgba(212, 175, 55, 0.5); color: var(--gold-400); cursor: not-allowed; }
     .field input.upper-input { text-transform: uppercase; }
     .pass-wrap { position: relative; display: flex; align-items: center; }
     .pass-wrap input { padding-right: 44px; }
@@ -307,6 +307,7 @@
     }
 
     .icon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .gel-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .icon-tile {
       background: var(--blue-950);
       border: 1px solid var(--border);
@@ -319,21 +320,25 @@
       justify-content: center;
       min-height: 112px;
     }
+    .icon-tile.gel-tile { min-height: 98px; padding: 12px 8px; border-color: rgba(212, 175, 55, 0.5); }
     .icon-tile:hover { border-color: var(--gold-400); }
     .icon-tile .ico { font-size: 20px; margin-bottom: 2px; }
     .icon-tile .lbl { font-size: 12px; font-weight: 800; color: var(--text-main); }
     .icon-tile .val { font-size: 26px; color: var(--gold-400); margin-top: 4px; font-weight: 900; line-height: 1.1; }
+    .icon-tile.gel-tile .val { font-size: 22px; }
     .icon-tile .val-money { font-size: 17px; }
     .icon-tile .sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-weight: 700; }
+    .icon-tile.gel-tile .sub { font-size: 10.5px; }
 
-    .filter-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .filter-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .gel-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .filter-btn {
       padding: 8px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--blue-950);
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -426,7 +431,7 @@
       border-bottom: 1px solid #cbd5e1;
     }
     .a4-sec-title:first-child { margin-top: 0; }
-    .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+    .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; padding-left: 12px; }
     .a4-row {
       display: flex;
       align-items: flex-start;
@@ -437,12 +442,13 @@
       color: var(--navy-ink);
     }
     .a4-row.full { grid-column: 1 / -1; }
-    .a4-lbl { width: 155px; flex-shrink: 0; font-weight: 800; color: #102a49; white-space: nowrap; }
+    .a4-lbl { width: 150px; flex-shrink: 0; font-weight: 800; color: #102a49; white-space: nowrap; }
     .a4-sep { flex-shrink: 0; font-weight: 800; }
     .a4-val { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
 
-    /* Alamat vertikal tanpa label Kampung/Perum/Jalan */
+    /* Alamat vertikal rata di bawah huruf C */
     .a4-addr-stack {
+      margin-left: 12px;
       border: 1px solid #dbe4ee;
       border-radius: 8px;
       padding: 10px 14px;
@@ -451,12 +457,20 @@
       color: var(--navy-ink);
       line-height: 1.55;
     }
-    .a4-addr-line { padding: 3px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 700; }
+    .a4-addr-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-weight: 700;
+    }
+    .a4-addr-line.plain { display: block; font-weight: 800; color: #102a49; }
     .a4-addr-line:last-child { border-bottom: none; }
     .a4-addr-rtrw { display: flex; gap: 28px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 800; }
 
-    /* Bagian D: Ceklis kotak */
-    .a4-cek-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin-top: 4px; }
+    /* Ceklis kotak */
+    .a4-cek-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin-top: 4px; padding-left: 12px; }
     .a4-cek-item {
       display: flex;
       align-items: center;
@@ -488,30 +502,30 @@
     .a4-ttd-wrap {
       display: flex;
       justify-content: flex-end;
-      margin-top: 22px;
+      margin-top: 28px;
     }
     .a4-ttd-box {
-      width: 260px;
+      width: 265px;
       text-align: center;
       font-size: 12.5px;
       color: var(--navy-ink);
       line-height: 1.55;
     }
-    .a4-ttd-space { height: 64px; }
+    .a4-ttd-space { height: 98px; }
     .a4-ttd-line { border-bottom: 2px dotted #102a49; height: 2px; width: 100%; }
     .a4-foot {
       background: #f8fafc;
       border-top: 1px solid #cbd5e1;
       padding: 10px 24px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: #334155;
       text-align: center;
     }
 
-    /* Kartu JPG Rekap 4 Tile */
+    /* Kartu JPG Rekap 4 Tile + 3 Gelombang */
     .rekap-jpg-sheet {
-      width: 760px;
+      width: 820px;
       background: #ffffff;
       color: var(--navy-ink);
       border-radius: 16px;
@@ -532,20 +546,21 @@
     .rekap-jpg-kop div { font-size: 12px; color: #dce8f5; margin-top: 3px; }
     .rekap-jpg-body { padding: 20px; }
     .rekap-jpg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .rekap-jpg-gel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
     .rekap-jpg-box {
       background: #f8fafc;
       border: 2px solid #d4af37;
       border-radius: 14px;
-      padding: 18px 16px;
+      padding: 16px 14px;
       text-align: center;
     }
-    .rekap-jpg-box .t { font-size: 14px; font-weight: 800; color: #102a49; }
-    .rekap-jpg-box .n { font-size: 42px; font-weight: 900; color: #1b436e; line-height: 1.15; margin: 6px 0; }
-    .rekap-jpg-box .s { font-size: 13px; font-weight: 700; color: #475569; }
+    .rekap-jpg-box .t { font-size: 13.5px; font-weight: 800; color: #102a49; }
+    .rekap-jpg-box .n { font-size: 38px; font-weight: 900; color: #1b436e; line-height: 1.15; margin: 6px 0; }
+    .rekap-jpg-box .s { font-size: 12.5px; font-weight: 700; color: #475569; }
     .rekap-jpg-foot {
       background: #f1f5f9;
       padding: 13px 20px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       color: #102a49;
       text-align: center;
@@ -632,7 +647,7 @@
             <div class="row-2">
               <div class="field">
                 <label>Daftar ke jenjang *</label>
-                <select id="jenjang" required>
+                <select id="jenjang" required onchange="onJenjangOrJalurChange()">
                   <option value="">- Pilih -</option>
                   <option value="MTs">MTs</option>
                   <option value="MA">MA</option>
@@ -640,7 +655,7 @@
               </div>
               <div class="field">
                 <label>Daftar Pondok *</label>
-                <select id="mondok" required>
+                <select id="mondok" required onchange="saveDraft()">
                   <option value="">- Pilih -</option>
                   <option value="Ya">Ya</option>
                   <option value="Tidak">Tidak</option>
@@ -649,7 +664,7 @@
             </div>
             <div class="field">
               <label>Jalur Pendaftaran *</label>
-              <select id="kategori" required onchange="toggleAlumniField()">
+              <select id="kategori" required onchange="onJenjangOrJalurChange()">
                 <option value="">- Pilih -</option>
                 <option value="Reguler">Reguler</option>
                 <option value="Alumni">Alumni</option>
@@ -659,10 +674,8 @@
             <div id="infoJalurNote" class="info-note hidden"></div>
             <div class="field hidden" id="wrapAlumni">
               <label>Asal Alumni *</label>
-              <select id="asal_alumni">
+              <select id="asal_alumni" onchange="saveDraft()">
                 <option value="">- Pilih -</option>
-                <option value="MI El-Syarief">MI El-Syarief</option>
-                <option value="MTs El-Syarief">MTs El-Syarief</option>
               </select>
             </div>
           </div>
@@ -673,15 +686,15 @@
             <div class="row-2">
               <div class="field">
                 <label>Jenis Kelamin *</label>
-                <select id="jk" required>
+                <select id="jk" required onchange="saveDraft()">
                   <option value="">- Pilih -</option>
-                  <option value="L">Laki-laki (L)</option>
-                  <option value="P">Perempuan (P)</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
                 </select>
               </div>
               <div class="field">
                 <label>Ukuran Seragam *</label>
-                <select id="ukuran_seragam" required>
+                <select id="ukuran_seragam" required onchange="saveDraft()">
                   <option value="">- Pilih -</option>
                   <option value="S">S</option>
                   <option value="M">M</option>
@@ -700,7 +713,23 @@
               <div class="field"><label>Tempat Lahir *</label><input id="tempat_lahir" class="upper-input" type="text" required /></div>
               <div class="field"><label>Tanggal Lahir *</label><input id="tgl_lahir" type="date" required /></div>
             </div>
-            <div class="field"><label>Asal Sekolah *</label><input id="asal_sekolah" class="upper-input" type="text" required /></div>
+            <div class="row-2">
+              <div class="field">
+                <label>Asal Sekolah *</label>
+                <select id="asal_sekolah_jenjang" required onchange="onAsalSekolahChange()">
+                  <option value="">- Pilih -</option>
+                  <option value="SD/MI">SD/MI</option>
+                  <option value="SMP/MTs">SMP/MTs</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Daftar ke Kelas *</label>
+                <select id="daftar_kelas" required onchange="saveDraft()">
+                  <option value="">- Pilih -</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>Nama Asal Sekolah *</label><input id="asal_sekolah" class="upper-input" type="text" required /></div>
             <div class="field"><label>Kampung/Perum/Jalan *</label><input id="kampung_perum_jalan" class="upper-input" type="text" required /></div>
             <div class="row-2">
               <div class="field"><label>RT (3 angka) *</label><input id="rt_no" type="text" inputmode="numeric" maxlength="3" placeholder="001" required /></div>
@@ -806,6 +835,27 @@
             <div class="val" id="kpiYatim">0</div>
             <div class="sub" id="subYatim">MTs: 0 | MA: 0</div>
           </div>
+        </div>
+
+        <div class="gel-grid-3">
+          <div class="icon-tile gel-tile" onclick="openGelombangList('Gelombang 1')">
+            <div class="lbl">Gelombang 1</div>
+            <div class="val" id="kpiGel1">0</div>
+            <div class="sub" id="subGel1">MTs: 0 | MA: 0</div>
+          </div>
+          <div class="icon-tile gel-tile" onclick="openGelombangList('Gelombang 2')">
+            <div class="lbl">Gelombang 2</div>
+            <div class="val" id="kpiGel2">0</div>
+            <div class="sub" id="subGel2">MTs: 0 | MA: 0</div>
+          </div>
+          <div class="icon-tile gel-tile" onclick="openGelombangList('Gelombang 3')">
+            <div class="lbl">Gelombang 3</div>
+            <div class="val" id="kpiGel3">0</div>
+            <div class="sub" id="subGel3">MTs: 0 | MA: 0</div>
+          </div>
+        </div>
+
+        <div class="icon-grid" style="margin-top:10px;">
           <div class="icon-tile" onclick="openOpSub('seragam')">
             <div class="ico">👕</div>
             <div class="lbl">Seragam</div>
@@ -821,7 +871,7 @@
 
         <div class="card" style="margin-top:13px;">
           <div id="opClockBar" class="clock-bar">TANGGAL: --.--.---- • --:--:--</div>
-          <button class="btn btn-gold" type="button" style="margin-bottom:12px;" onclick="downloadRekap4TileJPG()">Download JPG Rekap (MTs, MA, Alumni, Yatim)</button>
+          <button class="btn btn-gold" type="button" style="margin-bottom:12px;" onclick="downloadRekap4TileJPG()">Download JPG Rekap (MTs, MA, Alumni, Yatim, Gelombang)</button>
           <div class="section-head">Export Excel (MTs &amp; MA)</div>
           <div class="nav-actions" style="margin-top:0;">
             <button class="btn btn-blue" type="button" onclick="exportExcelJenjang('MTs')">Excel MTs</button>
@@ -842,6 +892,12 @@
             <button class="filter-btn active" data-filter="Semua" onclick="setListFilter('Semua')">Semua</button>
             <button class="filter-btn" data-filter="Alumni" onclick="setListFilter('Alumni')">Alumni</button>
             <button class="filter-btn" data-filter="Yatim" onclick="setListFilter('Yatim')">Yatim</button>
+          </div>
+          <div class="gel-filter-row" id="gelFilterRow">
+            <button class="filter-btn active" data-gel="Semua" onclick="setGelFilter('Semua')">Semua Gel.</button>
+            <button class="filter-btn" data-gel="Gelombang 1" onclick="setGelFilter('Gelombang 1')">Gel. 1</button>
+            <button class="filter-btn" data-gel="Gelombang 2" onclick="setGelFilter('Gelombang 2')">Gel. 2</button>
+            <button class="filter-btn" data-gel="Gelombang 3" onclick="setGelFilter('Gelombang 3')">Gel. 3</button>
           </div>
           <div id="opListContainer"></div>
         </div>
@@ -875,7 +931,7 @@
           <div class="sub-group-title">Identitas &amp; Alamat</div>
           <div class="field"><label>Nama Lengkap</label><input id="ed_nama_lengkap" class="upper-input" type="text" /></div>
           <div class="row-2">
-            <div class="field"><label>JK</label><select id="ed_jk"><option value="L">L</option><option value="P">P</option></select></div>
+            <div class="field"><label>JK</label><select id="ed_jk"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
             <div class="field"><label>Seragam</label><select id="ed_ukuran_seragam"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div>
           </div>
           <div class="row-2">
@@ -884,8 +940,9 @@
           </div>
           <div class="row-2">
             <div class="field"><label>No. KK</label><input id="ed_no_kk" type="text" inputmode="numeric" maxlength="16" /></div>
-            <div class="field"><label>Asal Sekolah</label><input id="ed_asal_sekolah" class="upper-input" type="text" /></div>
+            <div class="field"><label>Daftar ke Kelas</label><input id="ed_daftar_kelas" type="text" inputmode="numeric" placeholder="7 / 8 / 9 / 10 / 11 / 12" /></div>
           </div>
+          <div class="field"><label>Nama Asal Sekolah</label><input id="ed_asal_sekolah" class="upper-input" type="text" /></div>
           <div class="row-2">
             <div class="field"><label>Tempat Lahir</label><input id="ed_tempat_lahir" class="upper-input" type="text" /></div>
             <div class="field"><label>Tanggal Lahir</label><input id="ed_tgl_lahir" type="date" /></div>
@@ -970,7 +1027,264 @@
     </main>
   </div>
 
-  <!-- OFFSCREEN JPG REKAP 4 TILE -->
+  <!-- OFFSCREEN JPG REKAP 4 TILE + 3 GELOMBANG -->
+  <div class="offscreen-holder">
+    <div id="opRekapPrintCard" class="rekap-jpg-sheet"></div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="modalLogin" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="font-size:15px;font-weight:800;color:var(--gold-400);margin-bottom:10px;">Login Operator</div>
+      <div class="field"><label>Username</label><input id="opUser" type="text" autocomplete="username" /></div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input id="opPass" type="password" autocomplete="current-password" />
+          <button class="btn-eye" type="button" title="Lihat/Sembunyikan Password" onclick="togglePasswordVisibility()">👁</button>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-blue" type="button" onclick="closeLoginModal()">Batal</button>
+        <button id="btnDoLogin" class="btn btn-gold" type="button" onclick="submitOperatorLogin()">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESET PERCOBAAN -->
+  <div id="modalReset" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="font-size:15px;font-weight:800;color:#fecaca;margin-bottom:8px;">Peringatan Reset Percobaan</div>
+      <div class="muted" style="margin-bottom:12px;line-height:1.5;">
+        Tindakan ini akan menghapus seluruh data <strong>pendaftar</strong> dan <strong>pembayaran</strong> (header &amp; konfigurasi/akun operator tetap aman). Masukkan password: <strong style="color:var(--gold-400);">pmb2027</strong>
+      </div>
+      <div class="field"><label>Password Reset</label><input id="resetPassInput" type="text" placeholder="pmb2027" /></div>
+      <div class="nav-actions">
+        <button class="btn btn-blue" type="button" onclick="closeResetModal()">Batal</button>
+        <button id="btnDoReset" class="btn btn-danger" type="button" onclick="submitResetPercobaan()">Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="opIdentity" class="op-header-sub">TAHUN AJARAN 2027/2028</div>
+          <button id="btnInstallPwa" class="btn btn-gold hidden" type="button" style="margin-top:10px;" onclick="installPWA()">Install Aplikasi (PWA)</button>
+        </div>
+
+        <div class="icon-grid">
+          <div class="icon-tile" onclick="openJenjangList('MTs')">
+            <div class="lbl">Pendaftar MTs</div>
+            <div class="val" id="kpiMts">0</div>
+            <div class="sub" id="subMts">L: 0 | P: 0</div>
+          </div>
+          <div class="icon-tile" onclick="openJenjangList('MA')">
+            <div class="lbl">Pendaftar MA</div>
+            <div class="val" id="kpiMa">0</div>
+            <div class="sub" id="subMa">L: 0 | P: 0</div>
+          </div>
+          <div class="icon-tile" onclick="openOpSub('alumni')">
+            <div class="lbl">Alumni</div>
+            <div class="val" id="kpiAlumni">0</div>
+            <div class="sub" id="subAlumni">MTs: 0 | MA: 0</div>
+          </div>
+          <div class="icon-tile" onclick="openOpSub('yatim')">
+            <div class="lbl">Yatim</div>
+            <div class="val" id="kpiYatim">0</div>
+            <div class="sub" id="subYatim">MTs: 0 | MA: 0</div>
+          </div>
+        </div>
+
+        <div class="gel-grid-3">
+          <div class="icon-tile gel-tile" onclick="openGelombangList('Gelombang 1')">
+            <div class="lbl">Gelombang 1</div>
+            <div class="val" id="kpiGel1">0</div>
+            <div class="sub" id="subGel1">MTs: 0 | MA: 0</div>
+          </div>
+          <div class="icon-tile gel-tile" onclick="openGelombangList('Gelombang 2')">
+            <div class="lbl">Gelombang 2</div>
+            <div class="val" id="kpiGel2">0</div>
+            <div class="sub" id="subGel2">MTs: 0 | MA: 0</div>
+          </div>
+          <div class="icon-tile gel-tile" onclick="openGelombangList('Gelombang 3')">
+            <div class="lbl">Gelombang 3</div>
+            <div class="val" id="kpiGel3">0</div>
+            <div class="sub" id="subGel3">MTs: 0 | MA: 0</div>
+          </div>
+        </div>
+
+        <div class="icon-grid" style="margin-top:10px;">
+          <div class="icon-tile" onclick="openOpSub('seragam')">
+            <div class="ico">👕</div>
+            <div class="lbl">Seragam</div>
+            <div class="sub">Klik rincian</div>
+          </div>
+          <div class="icon-tile" onclick="openOpSub('uang')">
+            <div class="ico">💰</div>
+            <div class="lbl">Uang Masuk</div>
+            <div class="val val-money" id="kpiUang">Rp 0</div>
+            <div class="sub" id="subUang">0 transaksi</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:13px;">
+          <div id="opClockBar" class="clock-bar">TANGGAL: --.--.---- • --:--:--</div>
+          <button class="btn btn-gold" type="button" style="margin-bottom:12px;" onclick="downloadRekap4TileJPG()">Download JPG Rekap (MTs, MA, Alumni, Yatim, Gelombang)</button>
+          <div class="section-head">Export Excel (MTs &amp; MA)</div>
+          <div class="nav-actions" style="margin-top:0;">
+            <button class="btn btn-blue" type="button" onclick="exportExcelJenjang('MTs')">Excel MTs</button>
+            <button class="btn btn-blue" type="button" onclick="exportExcelJenjang('MA')">Excel MA</button>
+          </div>
+          <button class="btn btn-danger" type="button" style="margin-top:10px;" onclick="openResetModal()">Reset Percobaan</button>
+        </div>
+      </section>
+
+      <!-- OPERATOR LIST JENJANG (LEVEL 2) -->
+      <section id="view-op-list" class="hidden">
+        <div class="sub-nav">
+          <span class="sub-nav-title" id="listTitle">Daftar Siswa</span>
+          <button class="btn-back" type="button" onclick="showView('op-rekap')">← Kembali</button>
+        </div>
+        <div class="card">
+          <div class="filter-row" id="filterRow">
+            <button class="filter-btn active" data-filter="Semua" onclick="setListFilter('Semua')">Semua</button>
+            <button class="filter-btn" data-filter="Alumni" onclick="setListFilter('Alumni')">Alumni</button>
+            <button class="filter-btn" data-filter="Yatim" onclick="setListFilter('Yatim')">Yatim</button>
+          </div>
+          <div class="gel-filter-row" id="gelFilterRow">
+            <button class="filter-btn active" data-gel="Semua" onclick="setGelFilter('Semua')">Semua Gel.</button>
+            <button class="filter-btn" data-gel="Gelombang 1" onclick="setGelFilter('Gelombang 1')">Gel. 1</button>
+            <button class="filter-btn" data-gel="Gelombang 2" onclick="setGelFilter('Gelombang 2')">Gel. 2</button>
+            <button class="filter-btn" data-gel="Gelombang 3" onclick="setGelFilter('Gelombang 3')">Gel. 3</button>
+          </div>
+          <div id="opListContainer"></div>
+        </div>
+      </section>
+
+      <!-- OPERATOR DETAIL & EDIT (LEVEL 3) -->
+      <section id="view-op-detail" class="hidden">
+        <div class="sub-nav">
+          <span class="sub-nav-title" id="detailRegTitle">Detail Siswa</span>
+          <button class="btn-back" type="button" onclick="backFromDetail()">← Kembali</button>
+        </div>
+        <div class="card" id="detailViewCard">
+          <div id="detailKvBox" class="kv-list"></div>
+          <button class="btn btn-gold" type="button" style="margin-top:14px;" onclick="openEditMode()">Edit Data &amp; Pembayaran</button>
+        </div>
+
+        <div class="card hidden" id="editFormCard">
+          <div class="section-head">Edit Data Entri Formulir</div>
+
+          <div class="sub-group-title">Jalur &amp; Gelombang</div>
+          <div class="field"><label>Gelombang</label><select id="ed_gelombang"><option value="Gelombang 1">Gelombang 1</option><option value="Gelombang 2">Gelombang 2</option><option value="Gelombang 3">Gelombang 3</option></select></div>
+          <div class="row-2">
+            <div class="field"><label>Daftar ke jenjang</label><select id="ed_jenjang"><option value="MTs">MTs</option><option value="MA">MA</option></select></div>
+            <div class="field"><label>Daftar Pondok</label><select id="ed_mondok"><option value="Ya">Ya</option><option value="Tidak">Tidak</option></select></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Jalur</label><select id="ed_kategori"><option value="Reguler">Reguler</option><option value="Alumni">Alumni</option><option value="Yatim">Yatim</option></select></div>
+            <div class="field"><label>Asal Alumni</label><input id="ed_asal_alumni" class="upper-input" type="text" /></div>
+          </div>
+
+          <div class="sub-group-title">Identitas &amp; Alamat</div>
+          <div class="field"><label>Nama Lengkap</label><input id="ed_nama_lengkap" class="upper-input" type="text" /></div>
+          <div class="row-2">
+            <div class="field"><label>JK</label><select id="ed_jk"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+            <div class="field"><label>Seragam</label><select id="ed_ukuran_seragam"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>NISN</label><input id="ed_nisn" type="text" inputmode="numeric" /></div>
+            <div class="field"><label>NIK Siswa</label><input id="ed_nik" type="text" inputmode="numeric" maxlength="16" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>No. KK</label><input id="ed_no_kk" type="text" inputmode="numeric" maxlength="16" /></div>
+            <div class="field"><label>Daftar ke Kelas</label><input id="ed_daftar_kelas" type="text" inputmode="numeric" placeholder="7 / 8 / 9 / 10 / 11 / 12" /></div>
+          </div>
+          <div class="field"><label>Nama Asal Sekolah</label><input id="ed_asal_sekolah" class="upper-input" type="text" /></div>
+          <div class="row-2">
+            <div class="field"><label>Tempat Lahir</label><input id="ed_tempat_lahir" class="upper-input" type="text" /></div>
+            <div class="field"><label>Tanggal Lahir</label><input id="ed_tgl_lahir" type="date" /></div>
+          </div>
+          <div class="field"><label>Kampung/Perum/Jalan</label><input id="ed_kampung_rt_rw" class="upper-input" type="text" /></div>
+          <div class="row-2">
+            <div class="field"><label>Desa / Kelurahan</label><input id="ed_desa_kelurahan" class="upper-input" type="text" /></div>
+            <div class="field"><label>Kecamatan</label><input id="ed_kecamatan" class="upper-input" type="text" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Kab / Kota</label><input id="ed_kab_kota" class="upper-input" type="text" /></div>
+            <div class="field"><label>Provinsi</label><input id="ed_provinsi" class="upper-input" type="text" /></div>
+          </div>
+
+          <div class="sub-group-title">Orang Tua &amp; Kontak</div>
+          <div class="field"><label>Nama Ayah</label><input id="ed_nama_ayah" class="upper-input" type="text" /></div>
+          <div class="row-2">
+            <div class="field"><label>NIK Ayah</label><input id="ed_nik_ayah" type="text" inputmode="numeric" maxlength="16" /></div>
+            <div class="field"><label>Pekerjaan Ayah</label><input id="ed_kerja_ayah" class="upper-input" type="text" /></div>
+          </div>
+          <div class="field"><label>Nama Ibu</label><input id="ed_nama_ibu" class="upper-input" type="text" /></div>
+          <div class="row-2">
+            <div class="field"><label>NIK Ibu</label><input id="ed_nik_ibu" type="text" inputmode="numeric" maxlength="16" /></div>
+            <div class="field"><label>Pekerjaan Ibu</label><input id="ed_kerja_ibu" class="upper-input" type="text" /></div>
+          </div>
+          <div class="field"><label>No. WA</label><input id="ed_no_wa" type="tel" /></div>
+
+          <div class="sub-group-title">Checklist Berkas &amp; Catatan</div>
+          <div id="edChecklistContainer"></div>
+          <div class="field"><label>Catatan Operator</label><input id="ed_catatan_operator" class="upper-input" type="text" /></div>
+
+          <div class="sub-group-title">Pembayaran (DP Awal Terkunci)</div>
+          <div class="field"><label>Bayar Awal (Terkunci / Anti-Timpa)</label><input id="ed_bayar_awal_locked" type="text" readonly /></div>
+          <div class="row-2">
+            <div class="field">
+              <label>Pembayaran Lanjutan</label>
+              <select id="ed_jenis_bayar">
+                <option value="Pembayaran ke-2">Pembayaran ke-2</option>
+                <option value="Pembayaran ke-3">Pembayaran ke-3</option>
+                <option value="Pembayaran ke-4">Pembayaran ke-4</option>
+                <option value="Pembayaran ke-5">Pembayaran ke-5</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Metode</label>
+              <select id="ed_metode_bayar">
+                <option value="Tunai">Tunai</option>
+                <option value="Transfer">Transfer</option>
+                <option value="QRIS">QRIS</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Nominal Cicilan Baru (Rp)</label><input id="ed_nominal_bayar" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
+          <button id="btnAddPay" class="btn btn-blue" type="button" style="width:100%;" onclick="submitCicilanOperator()">+ Catat Pembayaran Lanjutan</button>
+
+          <div class="nav-actions">
+            <button class="btn btn-blue" type="button" onclick="cancelEditMode()">Batal</button>
+            <button id="btnSaveEdit" class="btn btn-gold" type="button" onclick="saveEditStudent()">Simpan &amp; Cetak</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="opBuktiWrap">
+          <div class="section-head">Bukti Terupdate A4 (Termasuk Riwayat Bayar)</div>
+          <div class="a4-preview-scroll">
+            <div id="opBuktiCard" class="a4-sheet"></div>
+          </div>
+          <div class="nav-actions" style="margin-top:12px;">
+            <button class="btn btn-gold" type="button" onclick="downloadBuktiPDF('opBuktiCard', selectedStudent?.no_reg)">Unduh PDF (A4)</button>
+            <button class="btn btn-blue" type="button" onclick="downloadBuktiJPG('opBuktiCard', selectedStudent?.no_reg)">Unduh JPG</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPERATOR SUB-REKAP -->
+      <section id="view-op-sub" class="hidden">
+        <div class="sub-nav">
+          <span class="sub-nav-title" id="subTitle">Rincian</span>
+          <button class="btn-back" type="button" onclick="showView('op-rekap')">← Kembali</button>
+        </div>
+        <div class="card" id="opSubContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- OFFSCREEN JPG REKAP 4 TILE + 3 GELOMBANG -->
   <div class="offscreen-holder">
     <div id="opRekapPrintCard" class="rekap-jpg-sheet"></div>
   </div>
@@ -1013,7 +1327,8 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS-U_gbSCq1v0jDUuuiMcBuEaJ9nq3RsFNhzIaLmtEKW1G/exec";
-    const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V3";
+    const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V4";
+    const KELAS_MAP_KEY = "PMB_ELSYARIEF_2728_KELAS_MAP_V1";
     const TOKEN_KEY = "PMB_OP_TOKEN_2728";
     const USER_KEY = "PMB_OP_USER_2728";
     const RESET_PWD_EXPECTED = "pmb2027";
@@ -1032,6 +1347,11 @@
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
 
+    const BULAN_SHORT_ID = [
+      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    ];
+
     let currentStep = 1;
     let currentView = "home";
     let opToken = localStorage.getItem(TOKEN_KEY) || "";
@@ -1041,6 +1361,7 @@
     let opPayments = [];
     let activeJenjang = "MTs";
     let activeFilter = "Semua";
+    let activeGelFilter = "Semua";
     let selectedStudent = null;
     let detailReturnView = "op-rekap";
     let lastBuktiData = null;
@@ -1089,6 +1410,45 @@
 
     function formatTanggalSuratID(date = new Date()) {
       return `${pad2(date.getDate())} ${BULAN_ID[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function formatTanggalUpdateShortID(date = new Date()) {
+      return `${pad2(date.getDate())} ${BULAN_SHORT_ID[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function normalizeJKFull(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "l" || s.startsWith("laki")) return "Laki-laki";
+      if (s === "p" || s.startsWith("perem")) return "Perempuan";
+      return val || "-";
+    }
+
+    function isJKMale(val) { return normalizeJKFull(val) === "Laki-laki"; }
+    function isJKFemale(val) { return normalizeJKFull(val) === "Perempuan"; }
+
+    function normalizeGelombangKey(val) {
+      const s = String(val || "").toLowerCase();
+      if (s.includes("3")) return "Gelombang 3";
+      if (s.includes("2")) return "Gelombang 2";
+      return "Gelombang 1";
+    }
+
+    function getKelasMap() {
+      try { return JSON.parse(localStorage.getItem(KELAS_MAP_KEY) || "{}"); } catch (_) { return {}; }
+    }
+
+    function saveKelasForStudent(noReg, kelas, asalJenjang) {
+      if (!noReg) return;
+      const map = getKelasMap();
+      map[String(noReg)] = { kelas: String(kelas || ""), asal_jenjang: String(asalJenjang || "") };
+      localStorage.setItem(KELAS_MAP_KEY, JSON.stringify(map));
+    }
+
+    function getKelasForStudent(student) {
+      if (student?.daftar_kelas) return String(student.daftar_kelas);
+      const map = getKelasMap();
+      const rec = map[String(student?.no_reg || "")];
+      return rec?.kelas || "-";
     }
 
     function updateClockBar() {
@@ -1298,15 +1658,14 @@
       if (el) el.value = detectLockedGelombang(new Date());
     }
 
-    function toggleAlumniField() {
+    function onJenjangOrJalurChange(presetAlumni = "") {
+      const jenjang = document.getElementById("jenjang").value;
       const kat = document.getElementById("kategori").value;
       const wrapAlumni = document.getElementById("wrapAlumni");
+      const selAlumni = document.getElementById("asal_alumni");
       const noteEl = document.getElementById("infoJalurNote");
 
       wrapAlumni.classList.toggle("hidden", kat !== "Alumni");
-      if (kat !== "Alumni") {
-        document.getElementById("asal_alumni").value = "";
-      }
 
       if (kat === "Yatim") {
         noteEl.textContent = "Wajib melampirkan surat keterangan kematian dari desa atau kelurahan saat pemberkasan.";
@@ -1318,13 +1677,61 @@
         noteEl.textContent = "";
         noteEl.classList.add("hidden");
       }
+
+      if (kat === "Alumni") {
+        if (jenjang === "MA") {
+          selAlumni.innerHTML = `<option value="MTs El-Syarief">MTs El-Syarief</option>`;
+          selAlumni.value = "MTs El-Syarief";
+          selAlumni.disabled = true;
+        } else {
+          selAlumni.disabled = false;
+          selAlumni.innerHTML = `
+            <option value="">- Pilih -</option>
+            <option value="MI El-Syarief">MI El-Syarief</option>
+            <option value="SDIT El-Syarief">SDIT El-Syarief</option>
+          `;
+          const candidate = presetAlumni || selAlumni.value;
+          if (candidate === "MI El-Syarief" || candidate === "SDIT El-Syarief") {
+            selAlumni.value = candidate;
+          } else {
+            selAlumni.value = "";
+          }
+        }
+      } else {
+        selAlumni.disabled = false;
+        selAlumni.innerHTML = `<option value="">- Pilih -</option>`;
+        selAlumni.value = "";
+      }
+      saveDraft();
+    }
+
+    function onAsalSekolahChange(presetKelas = "") {
+      const asal = document.getElementById("asal_sekolah_jenjang").value;
+      const selKelas = document.getElementById("daftar_kelas");
+      if (asal === "SD/MI") {
+        selKelas.innerHTML = `
+          <option value="">- Pilih -</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+        `;
+      } else if (asal === "SMP/MTs") {
+        selKelas.innerHTML = `
+          <option value="">- Pilih -</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+        `;
+      } else {
+        selKelas.innerHTML = `<option value="">- Pilih -</option>`;
+      }
+      if (presetKelas) selKelas.value = String(presetKelas);
       saveDraft();
     }
 
     function startForm() {
       restoreDraft();
       applyLockedGelombang();
-      toggleAlumniField();
       currentStep = 1;
       renderStep();
       showView("form");
@@ -1348,7 +1755,8 @@
       return [
         "jenjang", "mondok", "kategori", "asal_alumni",
         "nama_lengkap", "jk", "ukuran_seragam", "nisn", "nik", "no_kk",
-        "tempat_lahir", "tgl_lahir", "asal_sekolah", "kampung_perum_jalan", "rt_no", "rw_no",
+        "tempat_lahir", "tgl_lahir", "asal_sekolah_jenjang", "daftar_kelas", "asal_sekolah",
+        "kampung_perum_jalan", "rt_no", "rw_no",
         "desa_kelurahan", "kecamatan", "kab_kota", "provinsi",
         "nama_ayah", "nik_ayah", "kerja_ayah", "nama_ibu", "nik_ibu", "kerja_ibu",
         "no_wa", "dibayar_awal", "metode_bayar"
@@ -1374,11 +1782,14 @@
         if (!raw) return;
         const obj = JSON.parse(raw);
         getFormFieldIds().forEach(id => {
+          if (id === "asal_alumni" || id === "daftar_kelas") return;
           const el = document.getElementById(id);
           if (el && obj[id] !== undefined) {
             el.value = el.classList.contains("rupiah-input") ? formatRupiahDots(obj[id]) : obj[id];
           }
         });
+        onJenjangOrJalurChange(obj.asal_alumni || "");
+        onAsalSekolahChange(obj.daftar_kelas || "");
       } catch (_) {}
     }
 
@@ -1407,7 +1818,9 @@
           ["no_kk", "Nomor KK"],
           ["tempat_lahir", "Tempat Lahir"],
           ["tgl_lahir", "Tanggal Lahir"],
-          ["asal_sekolah", "Asal Sekolah"],
+          ["asal_sekolah_jenjang", "Asal Sekolah"],
+          ["daftar_kelas", "Daftar ke Kelas"],
+          ["asal_sekolah", "Nama Asal Sekolah"],
           ["kampung_perum_jalan", "Kampung/Perum/Jalan"],
           ["rt_no", "RT"],
           ["rw_no", "RW"],
@@ -1475,6 +1888,9 @@
       const kabKota = upper("kab_kota");
       const provinsi = upper("provinsi");
       const kategori = raw("kategori");
+      const asalAlumniVal = kategori === "Alumni"
+        ? (document.getElementById("jenjang").value === "MA" ? "MTs El-Syarief" : raw("asal_alumni"))
+        : "-";
 
       const alamatGabung = `${jalan} RT ${rt} RW ${rw}, ${desaKelurahan}, ${kecamatan}, ${kabKota}, ${provinsi}`;
 
@@ -1483,8 +1899,8 @@
         jenjang: raw("jenjang"),
         mondok: raw("mondok"),
         kategori,
-        asal_alumni: kategori === "Alumni" ? raw("asal_alumni") : "-",
-        jk: raw("jk"),
+        asal_alumni: asalAlumniVal || "-",
+        jk: normalizeJKFull(raw("jk")),
         nama_lengkap: upper("nama_lengkap"),
         nisn: raw("nisn"),
         nik: raw("nik"),
@@ -1492,6 +1908,8 @@
         tempat_lahir: tempat,
         tgl_lahir: tgl,
         ttl,
+        asal_sekolah_jenjang: raw("asal_sekolah_jenjang"),
+        daftar_kelas: raw("daftar_kelas"),
         asal_sekolah: upper("asal_sekolah"),
         kampung_perum_jalan: jalan,
         rt_no: rt,
@@ -1522,8 +1940,9 @@
       const p = buildPayloadFromForm();
       document.getElementById("ringkasanBox").innerHTML = `
         <div style="width:100%;">
-          <div><strong>${esc(p.nama_lengkap || "-")}</strong> <span class="badge-mini">${esc(p.jenjang || "-")} • ${esc(p.kategori || "-")}</span></div>
+          <div><strong>${esc(p.nama_lengkap || "-")}</strong> <span class="badge-mini">${esc(p.jenjang || "-")} • Kelas ${esc(p.daftar_kelas || "-")} • ${esc(p.kategori || "-")}</span></div>
           <div class="muted" style="margin-top:4px;">Gelombang: ${esc(p.gelombang)} • Pondok: ${esc(p.mondok || "-")}</div>
+          <div class="muted">Asal Sekolah: ${esc(p.asal_sekolah || "-")} (${esc(p.asal_sekolah_jenjang || "-")})</div>
           <div class="muted">KK: ${esc(p.no_kk || "-")} • TTL: ${esc(p.ttl || "-")}</div>
           <div class="muted">Alamat: ${esc(p.alamat || "-")}</div>
           <div class="muted">WA: ${esc(p.no_wa || "-")} • Seragam: ${esc(p.ukuran_seragam || "-")}</div>
@@ -1545,10 +1964,12 @@
         const data = await res.json();
         if (!data.ok) return toast(data.error || "Gagal menyimpan pendaftaran.");
 
+        saveKelasForStudent(data.no_reg, payload.daftar_kelas, payload.asal_sekolah_jenjang);
         localStorage.removeItem(DRAFT_KEY);
         const now = new Date();
         const bukti = Object.assign({}, payload, data.data || {}, {
           no_reg: data.no_reg,
+          daftar_kelas: payload.daftar_kelas,
           tgl_daftar: `${formatTanggalDDMMYYYY(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`,
           tahun_ajaran: (data.data && data.data.tahun_ajaran) || "2027/2028"
         });
@@ -1595,10 +2016,10 @@
     function renderBuktiA4Into(targetId, d, payments = []) {
       const payRows = Array.isArray(payments) ? payments : [];
       const bayarAwal = Number(d.dibayar_awal || 0);
-      const totalCicilan = payRows.reduce((acc, r) => acc + Number(r.nominal || 0), 0);
-      const grandTotal = bayarAwal + totalCicilan;
       const tglSurat = formatTanggalSuratID(new Date());
       const addr = parseAlamatParts(d);
+      const jkFull = normalizeJKFull(d.jk);
+      const kelasVal = getKelasForStudent(d);
 
       const row = (lbl, val, full = false) => `
         <div class="a4-row ${full ? "full" : ""}">
@@ -1621,9 +2042,15 @@
         `;
       }).join("");
 
-      const cicilanHtml = payRows.length
-        ? payRows.map(r => row(r.jenis || "Cicilan", `${fmtRp(r.nominal || 0)} (${r.metode || "-"})`)).join("")
-        : row("Cicilan Lanjutan", "Belum ada");
+      const extraPayments = payRows.filter(r => {
+        const j = String(r.jenis || r.keterangan || "").toLowerCase();
+        return j && !j.includes("awal") && !j.includes("dp");
+      });
+
+      const pembayaranHtml = `
+        ${row("Pembayaran Awal", `${fmtRp(bayarAwal)} (${d.metode_bayar || "-"})`, true)}
+        ${extraPayments.map((r, i) => row(r.jenis || `Pembayaran ke-${i + 2}`, `${fmtRp(r.nominal || 0)} (${r.metode || "-"})`, true)).join("")}
+      `;
 
       document.getElementById(targetId).innerHTML = `
         <div class="a4-kop">
@@ -1639,57 +2066,59 @@
             <span>${esc(d.gelombang || "-")}</span>
           </div>
 
-          <div class="a4-sec-title">A. Data Pendaftaran &amp; Identitas Murid</div>
+          <div class="a4-sec-title">A. Identitas Siswa</div>
           <div class="a4-grid">
-            ${row("Nama Lengkap", d.nama_lengkap)}
-            ${row("Daftar ke jenjang", d.jenjang)}
-            ${row("Daftar Pondok", d.mondok)}
-            ${row("Jalur", d.kategori)}
-            ${row("Asal Alumni", d.asal_alumni)}
-            ${row("Jenis Kelamin", d.jk)}
-            ${row("Ukuran Seragam", d.ukuran_seragam)}
-            ${row("Asal Sekolah", d.asal_sekolah)}
+            ${row("Nama Lengkap", d.nama_lengkap, true)}
+            ${row("Jenis Kelamin", jkFull)}
             ${row("NISN", d.nisn)}
-            ${row("NIK Siswa", d.nik)}
-            ${row("Nomor KK", d.no_kk)}
             ${row("TTL", d.ttl)}
+            ${row("NIK Siswa", d.nik)}
+            ${row("Ukuran Seragam", d.ukuran_seragam)}
+            ${row("Nomor KK", d.no_kk)}
+            ${row("Asal Sekolah", d.asal_sekolah, true)}
           </div>
 
-          <div class="a4-sec-title">B. Alamat Lengkap</div>
+          <div class="a4-sec-title">B. Data Pendaftaran</div>
+          <div class="a4-grid">
+            ${row("Daftar ke jenjang", d.jenjang)}
+            ${row("Jalur", d.kategori)}
+            ${row("Daftar ke Kelas", kelasVal)}
+            ${row("Daftar Pondok", d.mondok)}
+          </div>
+
+          <div class="a4-sec-title">C. Alamat Lengkap</div>
           <div class="a4-addr-stack">
-            <div class="a4-addr-line">${esc(addr.jalan)}</div>
+            <div class="a4-addr-line plain">${esc(addr.jalan)}</div>
             <div class="a4-addr-rtrw">
               <span>RT: ${esc(addr.rt)}</span>
               <span>RW: ${esc(addr.rw)}</span>
             </div>
-            <div class="a4-addr-line">Desa/Kel.: ${esc(addr.desa)}</div>
-            <div class="a4-addr-line">Kecamatan: ${esc(addr.kec)}</div>
-            <div class="a4-addr-line">Kab/Kota: ${esc(addr.kab)}</div>
-            <div class="a4-addr-line">Provinsi: ${esc(addr.prov)}</div>
+            <div class="a4-addr-line"><span class="a4-lbl">Desa/Kel.</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.desa)}</span></div>
+            <div class="a4-addr-line"><span class="a4-lbl">Kecamatan</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.kec)}</span></div>
+            <div class="a4-addr-line"><span class="a4-lbl">Kab/Kota</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.kab)}</span></div>
+            <div class="a4-addr-line"><span class="a4-lbl">Provinsi</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.prov)}</span></div>
           </div>
 
-          <div class="a4-sec-title">C. Data Orang Tua &amp; Kontak</div>
+          <div class="a4-sec-title">D. Data Orang Tua &amp; Kontak</div>
           <div class="a4-grid">
             ${row("Nama Ayah", d.nama_ayah)}
             ${row("NIK Ayah", d.nik_ayah)}
             ${row("Pekerjaan Ayah", d.kerja_ayah)}
-            ${row("No. WA Aktif", d.no_wa)}
+            ${row("No. WA Aktif", "")}
             ${row("Nama Ibu", d.nama_ibu)}
             ${row("NIK Ibu", d.nik_ibu)}
             ${row("Pekerjaan Ibu", d.kerja_ibu)}
-            ${row("Status", "Terdaftar")}
+            ${row("No. WA Aktif", d.no_wa)}
           </div>
 
-          <div class="a4-sec-title">D. BERKAS PERSYARATAN</div>
+          <div class="a4-sec-title">E. BERKAS PERSYARATAN</div>
           <div class="a4-cek-grid">
             ${checklistHtml}
           </div>
 
-          <div class="a4-sec-title">E. PEMBAYARAN</div>
+          <div class="a4-sec-title">F. PEMBAYARAN</div>
           <div class="a4-grid">
-            ${row("Pembayaran Awal", `${fmtRp(bayarAwal)} (${d.metode_bayar || "-"})`)}
-            ${cicilanHtml}
-            ${row("Total Terbayar", fmtRp(grandTotal), true)}
+            ${pembayaranHtml}
           </div>
 
           <div class="a4-ttd-wrap">
@@ -1702,7 +2131,7 @@
           </div>
         </div>
         <div class="a4-foot">
-          Dicetak: ${esc(d.tgl_daftar || formatTanggalDDMMYYYY(new Date()))} • Dokumen arsip resmi PMB MTs &amp; MA El-Syarief (Format A4).
+          Tahun Ajaran ${esc(d.tahun_ajaran || "2027/2028")}
         </div>
       `;
     }
@@ -1732,7 +2161,7 @@
       pdf.save((regNo || "BUKTI-PMB-A4") + ".pdf");
     }
 
-    /* ---------------- OPERATOR REKAP & JPG 4 TILE ---------------- */
+    /* ---------------- OPERATOR REKAP & JPG 4 TILE + 3 GELOMBANG ---------------- */
     async function loadOperatorRekap() {
       const [dashRes, listRes, payRes] = await Promise.all([
         apiGet("operator_dashboard"),
@@ -1766,6 +2195,14 @@
       document.getElementById("kpiYatim").textContent = opDashboard.total_yatim ?? 0;
       document.getElementById("subYatim").textContent = `MTs: ${opDashboard.yatim_mts ?? 0} | MA: ${opDashboard.yatim_ma ?? 0}`;
 
+      ["Gelombang 1", "Gelombang 2", "Gelombang 3"].forEach((g, idx) => {
+        const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
+        const mCount = list.filter(s => String(s.jenjang).toUpperCase() === "MTS").length;
+        const aCount = list.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
+        document.getElementById(`kpiGel${idx + 1}`).textContent = list.length;
+        document.getElementById(`subGel${idx + 1}`).textContent = `MTs: ${mCount} | MA: ${aCount}`;
+      });
+
       document.getElementById("kpiUang").textContent = fmtRp(opDashboard.uang_masuk_total || 0);
       document.getElementById("subUang").textContent = (opDashboard.jumlah_transaksi || 0) + " transaksi";
     }
@@ -1775,8 +2212,23 @@
       const jkMa = opDashboard?.jk_ma || { l: 0, p: 0 };
       const alumniMts = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MTS").length;
       const alumniMa = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MA").length;
+
+      const gelCards = ["Gelombang 1", "Gelombang 2", "Gelombang 3"].map(g => {
+        const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
+        const mCount = list.filter(s => String(s.jenjang).toUpperCase() === "MTS").length;
+        const aCount = list.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
+        return `
+          <div class="rekap-jpg-box">
+            <div class="t">${esc(g)}</div>
+            <div class="n">${list.length}</div>
+            <div class="s">MTs: ${mCount} | MA: ${aCount}</div>
+          </div>
+        `;
+      }).join("");
+
       const now = new Date();
-      const stamp = `${formatTanggalDDMMYYYY(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      const stampShort = formatTanggalUpdateShortID(now);
+      const jamShort = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
       document.getElementById("opRekapPrintCard").innerHTML = `
         <div class="rekap-jpg-kop">
@@ -1809,8 +2261,9 @@
               <div class="s">MTs: ${esc(opDashboard?.yatim_mts ?? 0)} | MA: ${esc(opDashboard?.yatim_ma ?? 0)}</div>
             </div>
           </div>
+          <div class="rekap-jpg-gel-grid">${gelCards}</div>
         </div>
-        <div class="rekap-jpg-foot">Dicetak: ${esc(stamp)}</div>
+        <div class="rekap-jpg-foot">Tanggal update : ${esc(stampShort)} pada pukul : ${esc(jamShort)}</div>
       `;
 
       const el = document.getElementById("opRekapPrintCard");
@@ -1824,26 +2277,49 @@
     function openJenjangList(jenjang) {
       activeJenjang = jenjang;
       activeFilter = "Semua";
+      activeGelFilter = "Semua";
       document.getElementById("listTitle").textContent = "Daftar Siswa " + jenjang;
-      document.querySelectorAll("#filterRow .filter-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.filter === "Semua");
-      });
+      syncListFilterButtons();
+      renderJenjangList();
+      showView("op-list");
+    }
+
+    function openGelombangList(gelName) {
+      activeJenjang = "Semua";
+      activeFilter = "Semua";
+      activeGelFilter = gelName;
+      document.getElementById("listTitle").textContent = "Daftar Siswa — " + gelName;
+      syncListFilterButtons();
       renderJenjangList();
       showView("op-list");
     }
 
     function setListFilter(filter) {
       activeFilter = filter;
-      document.querySelectorAll("#filterRow .filter-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.filter === filter);
-      });
+      syncListFilterButtons();
       renderJenjangList();
+    }
+
+    function setGelFilter(gel) {
+      activeGelFilter = gel;
+      syncListFilterButtons();
+      renderJenjangList();
+    }
+
+    function syncListFilterButtons() {
+      document.querySelectorAll("#filterRow .filter-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.filter === activeFilter);
+      });
+      document.querySelectorAll("#gelFilterRow .filter-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.gel === activeGelFilter);
+      });
     }
 
     function renderJenjangList() {
       const rows = opStudents.filter(s => {
-        if (String(s.jenjang || "").toUpperCase() !== activeJenjang.toUpperCase()) return false;
+        if (activeJenjang !== "Semua" && String(s.jenjang || "").toUpperCase() !== activeJenjang.toUpperCase()) return false;
         if (activeFilter !== "Semua" && String(s.kategori || "").toLowerCase() !== activeFilter.toLowerCase()) return false;
+        if (activeGelFilter !== "Semua" && normalizeGelombangKey(s.gelombang) !== activeGelFilter) return false;
         return true;
       });
 
@@ -1856,9 +2332,9 @@
         <div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')">
           <div>
             <strong>${esc(s.nama_lengkap)}</strong>
-            <div class="muted">${esc(s.no_reg)}</div>
+            <div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • ${esc(normalizeGelombangKey(s.gelombang))}</div>
           </div>
-          <span class="badge-mini">${esc(s.kategori || "Reguler")} • ${esc(s.jk || "-")}</span>
+          <span class="badge-mini">${esc(s.kategori || "Reguler")} • ${esc(normalizeJKFull(s.jk))}</span>
         </div>
       `).join("");
     }
@@ -1884,14 +2360,14 @@
       const fields = [
         ["Nama Lengkap", found.nama_lengkap],
         ["Gelombang / Pondok", `${found.gelombang || "-"} / ${found.mondok || "-"}`],
-        ["Jenjang / Jalur", `${found.jenjang || "-"} / ${found.kategori || "-"}`],
+        ["Jenjang / Kelas / Jalur", `${found.jenjang || "-"} / Kelas ${getKelasForStudent(found)} / ${found.kategori || "-"}`],
         ["Asal Alumni", found.asal_alumni || "-"],
-        ["JK / Seragam", `${found.jk || "-"} / ${found.ukuran_seragam || "-"}`],
+        ["JK / Seragam", `${normalizeJKFull(found.jk)} / ${found.ukuran_seragam || "-"}`],
         ["No. KK", found.no_kk],
         ["NIK / NISN", `${found.nik || "-"} / ${found.nisn || "-"}`],
         ["TTL", found.ttl],
         ["Alamat", found.alamat],
-        ["Asal Sekolah", found.asal_sekolah],
+        ["Nama Asal Sekolah", found.asal_sekolah],
         ["Ayah", `${found.nama_ayah || "-"} (${found.kerja_ayah || "-"})`],
         ["Ibu", `${found.nama_ibu || "-"} (${found.kerja_ibu || "-"})`],
         ["No. WA", found.no_wa],
@@ -1917,17 +2393,18 @@
       const s = selectedStudent;
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
 
-      setVal("ed_gelombang", s.gelombang || "Gelombang 1");
+      setVal("ed_gelombang", normalizeGelombangKey(s.gelombang || "Gelombang 1"));
       setVal("ed_jenjang", s.jenjang || "MTs");
       setVal("ed_mondok", s.mondok || "Tidak");
       setVal("ed_kategori", s.kategori || "Reguler");
       setVal("ed_asal_alumni", s.asal_alumni || "-");
       setVal("ed_nama_lengkap", s.nama_lengkap);
-      setVal("ed_jk", s.jk || "L");
+      setVal("ed_jk", normalizeJKFull(s.jk));
       setVal("ed_ukuran_seragam", s.ukuran_seragam || "M");
       setVal("ed_nisn", s.nisn);
       setVal("ed_nik", s.nik);
       setVal("ed_no_kk", s.no_kk);
+      setVal("ed_daftar_kelas", getKelasForStudent(s) === "-" ? "" : getKelasForStudent(s));
       setVal("ed_asal_sekolah", s.asal_sekolah);
       setVal("ed_tempat_lahir", s.tempat_lahir);
       setVal("ed_tgl_lahir", s.tgl_lahir);
@@ -1996,6 +2473,7 @@
       const U = (id) => document.getElementById(id).value.trim().toUpperCase();
       const R = (id) => document.getElementById(id).value.trim();
 
+      const kelasEdit = R("ed_daftar_kelas");
       const updates = {
         gelombang: R("ed_gelombang"),
         jenjang: R("ed_jenjang"),
@@ -2003,11 +2481,12 @@
         kategori: R("ed_kategori"),
         asal_alumni: U("ed_asal_alumni") || "-",
         nama_lengkap: U("ed_nama_lengkap"),
-        jk: R("ed_jk"),
+        jk: normalizeJKFull(R("ed_jk")),
         ukuran_seragam: R("ed_ukuran_seragam"),
         nisn: R("ed_nisn"),
         nik: R("ed_nik"),
         no_kk: R("ed_no_kk"),
+        daftar_kelas: kelasEdit,
         asal_sekolah: U("ed_asal_sekolah"),
         tempat_lahir: U("ed_tempat_lahir"),
         tgl_lahir: R("ed_tgl_lahir"),
@@ -2030,6 +2509,7 @@
       try {
         const res = await apiPost({ action: "edit_pendaftar", no_reg: selectedStudent.no_reg, updates });
         if (!res.ok) return toast(res.error || "Gagal menyimpan perubahan.");
+        saveKelasForStudent(selectedStudent.no_reg, kelasEdit, "");
         await loadOperatorRekap();
         selectedStudent = opStudents.find(s => String(s.no_reg) === String(selectedStudent.no_reg)) || selectedStudent;
         openStudentDetail(selectedStudent.no_reg, detailReturnView);
@@ -2053,7 +2533,7 @@
           ? rows.map(s => `
               <div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')">
                 <div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)}</div></div>
-                <span class="badge-mini">${esc(s.jenjang)} • ${esc(s.jk || "-")}</span>
+                <span class="badge-mini">${esc(s.jenjang)} • ${esc(normalizeJKFull(s.jk))}</span>
               </div>
             `).join("")
           : `<div class="muted">Belum ada data.</div>`;
