@@ -956,6 +956,7 @@
           <div class="section-head">Edit Data Entri Formulir</div>
 
           <div class="sub-group-title">Jalur &amp; Gelombang</div>
+          <div class="field"><label>No. Registrasi (Terkunci)</label><input id="ed_no_reg_locked" type="text" readonly /></div>
           <div class="field"><label>Gelombang</label><select id="ed_gelombang"><option value="Gelombang 1">Gelombang 1</option><option value="Gelombang 2">Gelombang 2</option><option value="Gelombang 3">Gelombang 3</option></select></div>
           <div class="row-2">
             <div class="field"><label>Daftar ke jenjang</label><select id="ed_jenjang"><option value="MTs">MTs</option><option value="MA">MA</option></select></div>
@@ -1014,7 +1015,7 @@
             <div class="field">
               <label>Penghasilan Ortu</label>
               <select id="ed_penghasilan_ortu">
-                <option value="">-</option>
+                <option value="">- Pilih -</option>
                 <option value="≤ Rp. 1.000.000">≤ Rp. 1.000.000</option>
                 <option value="≤ Rp. 3.000.000">≤ Rp. 3.000.000</option>
                 <option value="≤ Rp. 5.000.000">≤ Rp. 5.000.000</option>
@@ -1028,7 +1029,11 @@
           <div class="field"><label>Catatan Operator</label><input id="ed_catatan_operator" class="upper-input" type="text" /></div>
 
           <div class="sub-group-title">Pembayaran (DP Awal Terkunci)</div>
-          <div class="field"><label>Bayar Awal (Terkunci / Anti-Timpa)</label><input id="ed_bayar_awal_locked" type="text" readonly /></div>
+          <div class="row-2">
+            <div class="field"><label>Bayar Awal (Terkunci)</label><input id="ed_bayar_awal_locked" type="text" readonly /></div>
+            <div class="field"><label>Metode Awal (Terkunci)</label><input id="ed_metode_awal_locked" type="text" readonly /></div>
+          </div>
+          <div id="edPayHistoryBox" class="info-note" style="margin-top:0;">Riwayat pembayaran lanjutan: -</div>
           <div class="row-2">
             <div class="field">
               <label>Pembayaran Lanjutan</label>
@@ -1195,8 +1200,15 @@
       return clean ? Number(clean) : 0;
     }
 
+    function parseSheetNumber(v) {
+      if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+      const cleaned = String(v ?? "0").replace(/[^\d.-]/g, "");
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
     function fmtRp(n) {
-      return "Rp " + Number(n || 0).toLocaleString("id-ID");
+      return "Rp " + parseSheetNumber(n).toLocaleString("id-ID");
     }
 
     function pad2(n) {
@@ -1257,6 +1269,11 @@
       return formatPenghasilanLabel(raw);
     }
 
+    function getStudentSuratKet(s) {
+      const v = pickStudentField(s, ["cek_surat_ket", "surat_kematian_fisik"], "Belum Diserahkan");
+      return v || "Belum Diserahkan";
+    }
+
     function formatTTLDDMMYYYY(ttl) {
       const s = String(ttl || "").trim();
       if (!s || s === "-") return "-";
@@ -1265,18 +1282,6 @@
       });
     }
 
-    function normalizeDateInputYYYYMMDD(val) {
-      const s = String(val || "").trim();
-      if (!s || s === "-") return "";
-      const iso = s.match(/^(\d{4}-\d{2}-\d{2})T/);
-      if (iso) return iso[1];
-      const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-      if (ymd) return `${ymd[1]}-${pad2(ymd[2])}-${pad2(ymd[3])}`;
-      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-      if (dmy) return `${dmy[3]}-${pad2(dmy[2])}-${pad2(dmy[1])}`;
-      return "";
-    }
-    
     function normalizeJKFull(val) {
       const s = String(val || "").trim().toLowerCase();
       if (s === "l" || s.startsWith("laki")) return "Laki-laki";
@@ -1851,13 +1856,15 @@
         nik_ibu: raw("nik_ibu"),
         kerja_ibu: upper("kerja_ibu"),
         no_wa: raw("no_wa"),
-        penghasilan_ortu: raw("penghasilan_ortu") || "-",
+        penghasilan_ortu: formatPenghasilanLabel(raw("penghasilan_ortu") || "-"),
         dibayar_awal: parseRupiahNumber(raw("dibayar_awal")),
         metode_bayar: raw("metode_bayar")
       };
 
       CHECKLIST_BASE_ITEMS.forEach(c => { payload[c.key] = raw(c.key); });
-      payload[SURAT_KET_ITEM.key] = showSurat ? (raw(SURAT_KET_ITEM.key) || "Belum Diserahkan") : "-";
+      const suratVal = showSurat ? (raw(SURAT_KET_ITEM.key) || "Belum Diserahkan") : "-";
+      payload[SURAT_KET_ITEM.key] = suratVal;
+      payload.surat_kematian_fisik = suratVal;
       return payload;
     }
 
@@ -1995,7 +2002,7 @@
     /* ---------------- BUKTI / ARSIP A4 ---------------- */
     function renderBuktiA4Into(targetId, d, payments = []) {
       const payRows = Array.isArray(payments) ? payments : [];
-      const bayarAwal = Number(d.dibayar_awal || 0);
+      const bayarAwal = parseSheetNumber(d.dibayar_awal);
       const now = new Date();
       const tglSurat = formatTanggalSuratID(now);
       const dicetakStamp = formatPrintTimestamp(now);
@@ -2025,7 +2032,8 @@
         `;
       }).join("");
 
-      const suratDone = showSurat && String(d[SURAT_KET_ITEM.key] || "").toLowerCase() === "sudah diserahkan";
+      const suratVal = getStudentSuratKet(d);
+      const suratDone = showSurat && suratVal.toLowerCase() === "sudah diserahkan";
       const suratHtml = `
         <div class="a4-cek-item full">
           <span><strong>${esc(SURAT_KET_ITEM.label)}</strong><span class="a4-note-italic">${esc(SURAT_KET_ITEM.note)}</span></span>
@@ -2036,14 +2044,13 @@
         </div>
       `;
 
-      const extraPayments = payRows.filter(r => {
-        const j = String(r.jenis || r.keterangan || "").toLowerCase();
-        return j && !j.includes("awal") && !j.includes("dp");
-      });
+      const firstPay = payRows[0];
+      const metodeAwal = firstPay?.metode || d.metode_bayar || "-";
+      const extraPayments = payRows.slice(1);
 
       const pembayaranHtml = `
-        ${row("Pembayaran Awal", `${fmtRp(bayarAwal)} (${d.metode_bayar || "-"})`, true)}
-        ${extraPayments.map((r, i) => row(r.jenis || `Pembayaran ke-${i + 2}`, `${fmtRp(r.nominal || 0)} (${r.metode || "-"})`, true)).join("")}
+        ${row("Pembayaran Awal", `${fmtRp(bayarAwal)} (${metodeAwal})`, true)}
+        ${extraPayments.map((r, i) => row(r.jenis || `Pembayaran ke-${i + 2}`, `${fmtRp(parseSheetNumber(r.nominal))} (${r.metode || "-"})`, true)).join("")}
       `;
 
       document.getElementById(targetId).innerHTML = `
@@ -2067,7 +2074,7 @@
             ${row("NISN", d.nisn)}
             ${row("TTL", formatTTLDDMMYYYY(d.ttl))}
             ${row("NIK Siswa", d.nik)}
-            ${row("Nomor HP Siswa", d.no_hp_siswa || d.no_wa_siswa || "-")}
+            ${row("Nomor HP Siswa", getStudentHpSiswa(d))}
             ${row("Nomor KK", d.no_kk)}
             ${row("Asal Sekolah", d.asal_sekolah, true)}
           </div>
@@ -2370,9 +2377,10 @@
       document.getElementById("detailViewCard").classList.remove("hidden");
 
       const pays = getStudentPayments(found.no_reg);
-      const totalBayar = pays.reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const firstPay = pays[0];
+      const extraPays = pays.slice(1);
+      const totalExtraBayar = extraPays.reduce((a, b) => a + parseSheetNumber(b.nominal), 0);
       const hpSiswa = getStudentHpSiswa(found);
-      const tglLahir = getStudentTglLahir(found);
       const penghasilan = getStudentPenghasilan(found);
       const addr = parseAlamatParts(found);
 
@@ -2386,12 +2394,12 @@
 
       const checklistRows = ALL_CHECKLIST_ITEMS
         .filter(c => c.key !== SURAT_KET_ITEM.key || needsSuratKeterangan(found.kategori))
-        .map(c => rRow(c.label, found[c.key] || "Belum Diserahkan"))
+        .map(c => rRow(c.label, c.key === SURAT_KET_ITEM.key ? getStudentSuratKet(found) : (found[c.key] || "Belum Diserahkan")))
         .join("");
 
-      const payHistoryRows = pays.length
-        ? pays.map((p, i) => rRow(p.jenis || `Pembayaran ke-${i + 1}`, `${fmtRp(p.nominal || 0)} (${p.metode || "-"})`)).join("")
-        : rRow("Riwayat Cicilan", "Belum ada cicilan tambahan");
+      const payHistoryRows = extraPays.length
+        ? extraPays.map((p, i) => rRow(p.jenis || `Pembayaran ke-${i + 2}`, `${fmtRp(parseSheetNumber(p.nominal))} (${p.metode || "-"})`)).join("")
+        : rRow("Riwayat Cicilan", "Belum ada pembayaran lanjutan");
 
       document.getElementById("detailKvBox").innerHTML = `
         <div class="review-wrap">
@@ -2438,8 +2446,8 @@
           ${rRow("Catatan Operator", found.catatan_operator || "-")}
 
           <div class="review-sec">F. Pembayaran</div>
-          ${rRow("Bayar Awal", `${fmtRp(found.dibayar_awal || 0)} (${found.metode_bayar || "-"})`)}
-          ${rRow("Total Cicilan", `${fmtRp(totalBayar)} (${pays.length} trx)`)}
+          ${rRow("Bayar Awal", `${fmtRp(found.dibayar_awal || 0)} (${firstPay?.metode || found.metode_bayar || "-"})`)}
+          ${rRow("Total Lanjutan", `${fmtRp(totalExtraBayar)} (${extraPays.length} trx)`)}
           ${payHistoryRows}
         </div>
       `;
@@ -2456,6 +2464,7 @@
       const s = selectedStudent;
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
 
+      setVal("ed_no_reg_locked", s.no_reg || "");
       setVal("ed_gelombang", normalizeGelombangKey(s.gelombang || "Gelombang 1"));
       setVal("ed_jenjang", s.jenjang || "MTs");
       setVal("ed_mondok", s.mondok || "Tidak");
@@ -2472,7 +2481,7 @@
       setVal("ed_daftar_kelas", getKelasForStudent(s) === "-" ? "" : getKelasForStudent(s));
       setVal("ed_asal_sekolah", s.asal_sekolah);
       setVal("ed_tempat_lahir", s.tempat_lahir);
-      setVal("ed_tgl_lahir", normalizeDateInputYYYYMMDD(getStudentTglLahir(s)));
+      setVal("ed_tgl_lahir", getStudentTglLahir(s));
       setVal("ed_kampung_rt_rw", s.kampung_rt_rw);
       setVal("ed_desa_kelurahan", s.desa_kelurahan);
       setVal("ed_kecamatan", s.kecamatan);
@@ -2488,9 +2497,26 @@
       const penghasilanNorm = getStudentPenghasilan(s);
       setVal("ed_penghasilan_ortu", penghasilanNorm === "-" ? "" : penghasilanNorm);
       setVal("ed_catatan_operator", s.catatan_operator);
-      ALL_CHECKLIST_ITEMS.forEach(c => setVal("ed_" + c.key, s[c.key] || "Belum Diserahkan"));
 
+      const suratVal = getStudentSuratKet(s);
+      ALL_CHECKLIST_ITEMS.forEach(c => {
+        const val = c.key === SURAT_KET_ITEM.key ? suratVal : (s[c.key] || "Belum Diserahkan");
+        setVal("ed_" + c.key, val);
+      });
+
+      const pays = getStudentPayments(s.no_reg);
+      const firstPay = pays[0];
+      const extraPays = pays.slice(1);
       setVal("ed_bayar_awal_locked", fmtRp(s.dibayar_awal || 0));
+      setVal("ed_metode_awal_locked", firstPay?.metode || s.metode_bayar || "-");
+
+      const histEl = document.getElementById("edPayHistoryBox");
+      if (histEl) {
+        histEl.textContent = extraPays.length
+          ? "Riwayat lanjutan: " + extraPays.map(p => `${p.jenis || "Cicilan"} ${fmtRp(parseSheetNumber(p.nominal))} (${p.metode || "-"})`).join(" • ")
+          : "Riwayat pembayaran lanjutan: belum ada";
+      }
+
       setVal("ed_nominal_bayar", "0");
 
       document.getElementById("detailViewCard").classList.add("hidden");
@@ -2524,6 +2550,7 @@
         document.getElementById("ed_nominal_bayar").value = "0";
         await loadOperatorRekap();
         selectedStudent = opStudents.find(s => String(s.no_reg) === String(selectedStudent.no_reg)) || selectedStudent;
+        openEditMode();
         renderBuktiA4Into("opBuktiCard", selectedStudent, getStudentPayments(selectedStudent.no_reg));
         document.getElementById("opBuktiWrap").classList.remove("hidden");
         toast(jenis + " berhasil dicatat.");
@@ -2535,15 +2562,18 @@
 
     async function saveEditStudent() {
       if (!selectedStudent) return;
+      const nominalTambahan = parseRupiahNumber(document.getElementById("ed_nominal_bayar").value);
+      if (nominalTambahan > 0) {
+        toast("Nominal cicilan baru terisi: klik '+ Catat Pembayaran Lanjutan' dulu atau kosongkan jadi 0.");
+        return;
+      }
+
       const btn = document.getElementById("btnSaveEdit");
       btn.disabled = true;
       const U = (id) => document.getElementById(id).value.trim().toUpperCase();
       const R = (id) => document.getElementById(id).value.trim();
 
       const kelasEdit = R("ed_daftar_kelas");
-      const tempatEdit = U("ed_tempat_lahir");
-      const tglEdit = normalizeDateInputYYYYMMDD(R("ed_tgl_lahir"));
-      const ttlEdit = [tempatEdit, tglEdit].filter(Boolean).join(", ");
       const updates = {
         gelombang: R("ed_gelombang"),
         jenjang: R("ed_jenjang"),
@@ -2559,9 +2589,8 @@
         no_hp_siswa: R("ed_no_hp_siswa") || "-",
         daftar_kelas: kelasEdit,
         asal_sekolah: U("ed_asal_sekolah"),
-        tempat_lahir: tempatEdit,
-        tgl_lahir: tglEdit,
-        ttl: ttlEdit,
+        tempat_lahir: U("ed_tempat_lahir"),
+        tgl_lahir: R("ed_tgl_lahir"),
         kampung_rt_rw: U("ed_kampung_rt_rw"),
         desa_kelurahan: U("ed_desa_kelurahan"),
         kecamatan: U("ed_kecamatan"),
@@ -2574,10 +2603,11 @@
         nik_ibu: R("ed_nik_ibu"),
         kerja_ibu: U("ed_kerja_ibu"),
         no_wa: R("ed_no_wa"),
-        penghasilan_ortu: R("ed_penghasilan_ortu") || "-",
+        penghasilan_ortu: formatPenghasilanLabel(R("ed_penghasilan_ortu") || "-"),
         catatan_operator: U("ed_catatan_operator")
       };
       ALL_CHECKLIST_ITEMS.forEach(c => { updates[c.key] = R("ed_" + c.key); });
+      updates.surat_kematian_fisik = updates.cek_surat_ket;
 
       try {
         const res = await apiPost({ action: "edit_pendaftar", no_reg: selectedStudent.no_reg, updates });
