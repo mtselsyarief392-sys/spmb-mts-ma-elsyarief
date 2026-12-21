@@ -493,7 +493,7 @@
     }
     .a4-addr-line.plain { display: block; font-weight: 800; color: #102a49; }
     .a4-addr-line:last-child { border-bottom: none; }
-    .a4-addr-rtrw { display: flex; gap: 28px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 800; }
+    .a4-addr-rtrw { display: flex; gap: 28px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 800; color: #102a49; }
     .a4-addr-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
 
     .a4-cek-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin-top: 4px; padding-left: 12px; }
@@ -776,9 +776,9 @@
               <label>Penghasilan Orang Tua Perbulan *</label>
               <select id="penghasilan_ortu" required onchange="saveDraft()">
                 <option value="">- Pilih -</option>
-                <option value="< Rp. 1.000.000">&lt; Rp. 1.000.000</option>
-                <option value="< Rp. 3.000.000">&lt; Rp. 3.000.000</option>
-                <option value="< Rp. 5.000.000">&lt; Rp. 5.000.000</option>
+                <option value="≤ Rp. 1.000.000">≤ Rp. 1.000.000</option>
+                <option value="≤ Rp. 3.000.000">≤ Rp. 3.000.000</option>
+                <option value="≤ Rp. 5.000.000">≤ Rp. 5.000.000</option>
                 <option value="> Rp. 5.000.000">&gt; Rp. 5.000.000</option>
               </select>
             </div>
@@ -1221,7 +1221,13 @@
     }
 
     function formatPrintTimestamp(date = new Date()) {
-      return `${formatTanggalDDMMYYYY(date)} ${pad2(date.getHours())}, ${pad2(date.getMinutes())}, ${pad2(date.getSeconds())}`;
+      return `${formatTanggalDDMMYYYY(date)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+    }
+
+    function formatPenghasilanLabel(val) {
+      const s = String(val || "").trim();
+      if (!s || s === "-") return "-";
+      return s.replace(/^<\s*Rp\./i, "≤ Rp.");
     }
 
     function normalizeJKFull(val) {
@@ -1866,7 +1872,7 @@
         ${rRow("NIK Ibu", p.nik_ibu)}
         ${rRow("Pekerjaan Ibu", p.kerja_ibu)}
         ${rRow("Nomor WA Orang Tua", p.no_wa)}
-        ${rRow("Penghasilan Ortu", p.penghasilan_ortu)}
+        ${rRow("Penghasilan Ortu", formatPenghasilanLabel(p.penghasilan_ortu))}
 
         <div class="review-sec">D. Checklist Berkas</div>
         ${berkasRows.join("")}
@@ -2013,9 +2019,9 @@
             ${row("Jenis Kelamin", jkFull)}
             ${row("NISN", d.nisn)}
             ${row("TTL", d.ttl)}
+            ${row("Nomor HP Siswa", d.no_hp_siswa || "-")}
             ${row("NIK Siswa", d.nik)}
             ${row("Nomor KK", d.no_kk)}
-            ${row("Nomor HP Siswa", d.no_hp_siswa || "-")}
             ${row("Asal Sekolah", d.asal_sekolah, true)}
           </div>
 
@@ -2050,7 +2056,7 @@
             ${row("NIK Ibu", d.nik_ibu)}
             ${row("Pekerjaan Ayah", d.kerja_ayah)}
             ${row("Pekerjaan Ibu", d.kerja_ibu)}
-            ${row("Penghasilan Orang Tua", d.penghasilan_ortu || "-")}
+            ${row("Penghasilan Orang Tua", formatPenghasilanLabel(d.penghasilan_ortu))}
             ${row("No WA Orang Tua", d.no_wa)}
           </div>
 
@@ -2333,7 +2339,7 @@
         ["Nama Asal Sekolah", found.asal_sekolah],
         ["Ayah", `${found.nama_ayah || "-"} (${found.kerja_ayah || "-"})`],
         ["Ibu", `${found.nama_ibu || "-"} (${found.kerja_ibu || "-"})`],
-        ["Penghasilan Ortu", found.penghasilan_ortu || "-"],
+        ["Penghasilan Ortu", formatPenghasilanLabel(found.penghasilan_ortu)],
         ["No. WA Orang Tua", found.no_wa],
         ["Bayar Awal", fmtRp(found.dibayar_awal || 0)],
         ["Total Cicilan", `${fmtRp(totalBayar)} (${pays.length} trx)`],
