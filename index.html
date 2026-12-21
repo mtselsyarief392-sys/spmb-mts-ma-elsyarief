@@ -1014,11 +1014,11 @@
             <div class="field">
               <label>Penghasilan Ortu</label>
               <select id="ed_penghasilan_ortu">
-                <option value="">-</option>
-                <option value="< Rp. 1.000.000">&lt; Rp. 1.000.000</option>
-                <option value="< Rp. 3.000.000">&lt; Rp. 3.000.000</option>
-                <option value="< Rp. 5.000.000">&lt; Rp. 5.000.000</option>
-                <option value="> Rp. 5.000.000">&gt; Rp. 5.000.000</option>
+              <option value="">-</option>
+              <option value="≤ Rp. 1.000.000">≤ Rp. 1.000.000</option>
+              <option value="≤ Rp. 3.000.000">≤ Rp. 3.000.000</option>
+              <option value="≤ Rp. 5.000.000">≤ Rp. 5.000.000</option>
+              <option value="> Rp. 5.000.000">&gt; Rp. 5.000.000</option>
               </select>
             </div>
           </div>
@@ -2053,9 +2053,9 @@
             ${row("Nama Lengkap", d.nama_lengkap, true)}
             ${row("Jenis Kelamin", jkFull)}
             ${row("NISN", d.nisn)}
-            ${row("TTL", d.ttl)}
-            ${row("NIK Siswa", d.nik)}
+            ${row("TTL", formatTTLDDMMYYYY(d.ttl))}
             ${row("Nomor HP Siswa", d.no_hp_siswa || "-")}
+            ${row("NIK Siswa", d.nik)}
             ${row("Nomor KK", d.no_kk)}
             ${row("Asal Sekolah", d.asal_sekolah, true)}
           </div>
@@ -2399,8 +2399,8 @@
           ${rRow("NIK Siswa", found.nik)}
           ${rRow("Nomor KK", found.no_kk)}
           ${rRow("Nomor HP Siswa", hpSiswa)}
-          ${rRow("TTL", found.ttl)}
-          ${rRow("Tanggal Lahir", tglLahir || "-")}
+          ${rRow("TTL", formatTTLDDMMYYYY(found.ttl))}
+          ${rRow("Tanggal Lahir", tglLahir ? formatTTLDDMMYYYY(tglLahir) : "-")}
           ${rRow("Daftar ke Kelas", getKelasForStudent(found))}
           ${rRow("Nama Asal Sekolah", found.asal_sekolah)}
 
