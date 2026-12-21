@@ -1014,11 +1014,11 @@
             <div class="field">
               <label>Penghasilan Ortu</label>
               <select id="ed_penghasilan_ortu">
-              <option value="">-</option>
-              <option value="≤ Rp. 1.000.000">≤ Rp. 1.000.000</option>
-              <option value="≤ Rp. 3.000.000">≤ Rp. 3.000.000</option>
-              <option value="≤ Rp. 5.000.000">≤ Rp. 5.000.000</option>
-              <option value="> Rp. 5.000.000">&gt; Rp. 5.000.000</option>
+                <option value="">-</option>
+                <option value="≤ Rp. 1.000.000">≤ Rp. 1.000.000</option>
+                <option value="≤ Rp. 3.000.000">≤ Rp. 3.000.000</option>
+                <option value="≤ Rp. 5.000.000">≤ Rp. 5.000.000</option>
+                <option value="> Rp. 5.000.000">&gt; Rp. 5.000.000</option>
               </select>
             </div>
           </div>
@@ -1263,6 +1263,18 @@
       return s.replace(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/g, (_, y, m, d) => {
         return `${String(d).padStart(2, "0")}-${String(m).padStart(2, "0")}-${y}`;
       });
+    }
+
+    function normalizeDateInputYYYYMMDD(val) {
+      const s = String(val || "").trim();
+      if (!s || s === "-") return "";
+      const iso = s.match(/^(\d{4}-\d{2}-\d{2})T/);
+      if (iso) return iso[1];
+      const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (ymd) return `${ymd[1]}-${pad2(ymd[2])}-${pad2(ymd[3])}`;
+      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmy) return `${dmy[3]}-${pad2(dmy[2])}-${pad2(dmy[1])}`;
+      return "";
     }
     
     function normalizeJKFull(val) {
@@ -2054,8 +2066,8 @@
             ${row("Jenis Kelamin", jkFull)}
             ${row("NISN", d.nisn)}
             ${row("TTL", formatTTLDDMMYYYY(d.ttl))}
-            ${row("Nomor HP Siswa", d.no_hp_siswa || "-")}
             ${row("NIK Siswa", d.nik)}
+            ${row("Nomor HP Siswa", d.no_hp_siswa || d.no_wa_siswa || "-")}
             ${row("Nomor KK", d.no_kk)}
             ${row("Asal Sekolah", d.asal_sekolah, true)}
           </div>
@@ -2461,7 +2473,7 @@
       setVal("ed_daftar_kelas", getKelasForStudent(s) === "-" ? "" : getKelasForStudent(s));
       setVal("ed_asal_sekolah", s.asal_sekolah);
       setVal("ed_tempat_lahir", s.tempat_lahir);
-      setVal("ed_tgl_lahir", getStudentTglLahir(s));
+      setVal("ed_tgl_lahir", normalizeDateInputYYYYMMDD(getStudentTglLahir(s)));
       setVal("ed_kampung_rt_rw", s.kampung_rt_rw);
       setVal("ed_desa_kelurahan", s.desa_kelurahan);
       setVal("ed_kecamatan", s.kecamatan);
@@ -2530,6 +2542,9 @@
       const R = (id) => document.getElementById(id).value.trim();
 
       const kelasEdit = R("ed_daftar_kelas");
+      const tempatEdit = U("ed_tempat_lahir");
+      const tglEdit = normalizeDateInputYYYYMMDD(R("ed_tgl_lahir"));
+      const ttlEdit = [tempatEdit, tglEdit].filter(Boolean).join(", ");
       const updates = {
         gelombang: R("ed_gelombang"),
         jenjang: R("ed_jenjang"),
@@ -2545,8 +2560,9 @@
         no_hp_siswa: R("ed_no_hp_siswa") || "-",
         daftar_kelas: kelasEdit,
         asal_sekolah: U("ed_asal_sekolah"),
-        tempat_lahir: U("ed_tempat_lahir"),
-        tgl_lahir: R("ed_tgl_lahir"),
+        tempat_lahir: tempatEdit,
+        tgl_lahir: tglEdit,
+        ttl: ttlEdit,
         kampung_rt_rw: U("ed_kampung_rt_rw"),
         desa_kelurahan: U("ed_desa_kelurahan"),
         kecamatan: U("ed_kecamatan"),
