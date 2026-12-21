@@ -369,90 +369,143 @@
     }
     .sub-group-title:first-child { margin-top: 0; }
 
-    /* Kartu Bukti / Formulir A4 */
+    /* Preview di HP: scroll horizontal agar tidak menyempit */
+    .a4-preview-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    /* Kartu Bukti / Formulir A4 (lebar tetap 794px saat render) */
     .a4-sheet {
       width: 794px;
-      max-width: 100%;
+      min-width: 794px;
       background: #ffffff;
       color: var(--navy-ink);
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
       border: 2px solid #102a49;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
     }
     .a4-kop {
       background: linear-gradient(135deg, #102a49 0%, #1b436e 100%);
       color: #ffffff;
-      padding: 18px 22px;
+      padding: 18px 24px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
       border-bottom: 4px solid #d4af37;
     }
-    .a4-kop img { width: 56px; height: 56px; object-fit: contain; flex-shrink: 0; }
-    .a4-kop h3 { margin: 0; font-size: 16px; letter-spacing: 0.06em; color: #f0cf65; }
-    .a4-kop .meta { font-size: 12px; color: #dce8f5; margin-top: 3px; }
-    .a4-body { padding: 18px 22px 20px; }
+    .a4-kop img { width: 58px; height: 58px; object-fit: contain; flex-shrink: 0; }
+    .a4-kop h3 { margin: 0; font-size: 17px; letter-spacing: 0.06em; color: #f0cf65; }
+    .a4-kop .meta { font-size: 12.5px; color: #dce8f5; margin-top: 3px; }
+    .a4-body { padding: 18px 24px 20px; }
     .a4-reg-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       background: #f1f5f9;
       border-left: 5px solid #d4af37;
       padding: 10px 14px;
       border-radius: 8px;
       margin-bottom: 14px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #102a49;
     }
     .a4-sec-title {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #102a49;
       background: #eef4fa;
-      padding: 6px 10px;
+      padding: 7px 12px;
       border-radius: 6px;
-      margin: 12px 0 6px;
+      margin: 14px 0 7px;
       border-bottom: 1px solid #cbd5e1;
     }
     .a4-sec-title:first-child { margin-top: 0; }
-    .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    .a4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
     .a4-row {
       display: flex;
       align-items: flex-start;
-      gap: 6px;
-      font-size: 11.5px;
-      padding: 5px 0;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 6px 0;
       border-bottom: 1px dashed #cbd5e1;
       color: var(--navy-ink);
     }
     .a4-row.full { grid-column: 1 / -1; }
-    .a4-lbl { width: 118px; flex-shrink: 0; font-weight: 800; color: #102a49; }
+    .a4-lbl { width: 155px; flex-shrink: 0; font-weight: 800; color: #102a49; white-space: nowrap; }
     .a4-sep { flex-shrink: 0; font-weight: 800; }
-    .a4-val { flex: 1; font-weight: 600; word-break: break-word; }
+    .a4-val { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+
+    /* Alamat vertikal tanpa label Kampung/Perum/Jalan */
+    .a4-addr-stack {
+      border: 1px solid #dbe4ee;
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #fcfdff;
+      font-size: 12.5px;
+      color: var(--navy-ink);
+      line-height: 1.55;
+    }
+    .a4-addr-line { padding: 3px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 700; }
+    .a4-addr-line:last-child { border-bottom: none; }
+    .a4-addr-rtrw { display: flex; gap: 28px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 800; }
+
+    /* Bagian D: Ceklis kotak */
+    .a4-cek-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin-top: 4px; }
+    .a4-cek-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 12px;
+      background: #f8fafc;
+    }
+    .a4-cek-boxes { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 700; }
+    .cek-box { display: inline-flex; align-items: center; gap: 4px; }
+    .cek-sq {
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid #102a49;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      background: #ffffff;
+    }
+    .cek-sq.checked { background: #102a49; color: #f0cf65; }
+
     .a4-ttd-wrap {
       display: flex;
       justify-content: flex-end;
       margin-top: 22px;
     }
     .a4-ttd-box {
-      width: 240px;
+      width: 260px;
       text-align: center;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--navy-ink);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .a4-ttd-space { height: 64px; }
     .a4-ttd-line { border-bottom: 2px dotted #102a49; height: 2px; width: 100%; }
     .a4-foot {
       background: #f8fafc;
       border-top: 1px solid #cbd5e1;
-      padding: 9px 22px;
-      font-size: 10.5px;
-      color: #475569;
+      padding: 10px 24px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
       text-align: center;
     }
 
@@ -491,12 +544,12 @@
     .rekap-jpg-box .s { font-size: 13px; font-weight: 700; color: #475569; }
     .rekap-jpg-foot {
       background: #f1f5f9;
-      padding: 10px 20px;
-      font-size: 11.5px;
-      font-weight: 700;
+      padding: 13px 20px;
+      font-size: 16px;
+      font-weight: 900;
       color: #102a49;
       text-align: center;
-      border-top: 1px solid #cbd5e1;
+      border-top: 2px solid #cbd5e1;
     }
 
     .offscreen-holder {
@@ -648,7 +701,11 @@
               <div class="field"><label>Tanggal Lahir *</label><input id="tgl_lahir" type="date" required /></div>
             </div>
             <div class="field"><label>Asal Sekolah *</label><input id="asal_sekolah" class="upper-input" type="text" required /></div>
-            <div class="field"><label>Kampung / RT / RW *</label><input id="kampung_rt_rw" class="upper-input" type="text" required /></div>
+            <div class="field"><label>Kampung/Perum/Jalan *</label><input id="kampung_perum_jalan" class="upper-input" type="text" required /></div>
+            <div class="row-2">
+              <div class="field"><label>RT (3 angka) *</label><input id="rt_no" type="text" inputmode="numeric" maxlength="3" placeholder="001" required /></div>
+              <div class="field"><label>RW (3 angka) *</label><input id="rw_no" type="text" inputmode="numeric" maxlength="3" placeholder="001" required /></div>
+            </div>
             <div class="row-2">
               <div class="field"><label>Desa / Kelurahan *</label><input id="desa_kelurahan" class="upper-input" type="text" required /></div>
               <div class="field"><label>Kecamatan *</label><input id="kecamatan" class="upper-input" type="text" required /></div>
@@ -710,7 +767,9 @@
           <button class="btn-back" type="button" onclick="showView('home')">← Kembali</button>
         </div>
         <div class="card">
-          <div id="buktiCard" class="a4-sheet"></div>
+          <div class="a4-preview-scroll">
+            <div id="buktiCard" class="a4-sheet"></div>
+          </div>
           <div class="nav-actions" style="margin-top:14px;">
             <button class="btn btn-gold" type="button" onclick="downloadBuktiPDF('buktiCard', lastBuktiData?.no_reg)">Unduh PDF (A4)</button>
             <button class="btn btn-blue" type="button" onclick="downloadBuktiJPG('buktiCard', lastBuktiData?.no_reg)">Unduh JPG</button>
@@ -831,7 +890,7 @@
             <div class="field"><label>Tempat Lahir</label><input id="ed_tempat_lahir" class="upper-input" type="text" /></div>
             <div class="field"><label>Tanggal Lahir</label><input id="ed_tgl_lahir" type="date" /></div>
           </div>
-          <div class="field"><label>Kampung / RT / RW</label><input id="ed_kampung_rt_rw" class="upper-input" type="text" /></div>
+          <div class="field"><label>Kampung/Perum/Jalan</label><input id="ed_kampung_rt_rw" class="upper-input" type="text" /></div>
           <div class="row-2">
             <div class="field"><label>Desa / Kelurahan</label><input id="ed_desa_kelurahan" class="upper-input" type="text" /></div>
             <div class="field"><label>Kecamatan</label><input id="ed_kecamatan" class="upper-input" type="text" /></div>
@@ -890,7 +949,9 @@
 
         <div class="card hidden" id="opBuktiWrap">
           <div class="section-head">Bukti Terupdate A4 (Termasuk Riwayat Bayar)</div>
-          <div id="opBuktiCard" class="a4-sheet"></div>
+          <div class="a4-preview-scroll">
+            <div id="opBuktiCard" class="a4-sheet"></div>
+          </div>
           <div class="nav-actions" style="margin-top:12px;">
             <button class="btn btn-gold" type="button" onclick="downloadBuktiPDF('opBuktiCard', selectedStudent?.no_reg)">Unduh PDF (A4)</button>
             <button class="btn btn-blue" type="button" onclick="downloadBuktiJPG('opBuktiCard', selectedStudent?.no_reg)">Unduh JPG</button>
@@ -952,7 +1013,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS-U_gbSCq1v0jDUuuiMcBuEaJ9nq3RsFNhzIaLmtEKW1G/exec";
-    const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V2";
+    const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V3";
     const TOKEN_KEY = "PMB_OP_TOKEN_2728";
     const USER_KEY = "PMB_OP_USER_2728";
     const RESET_PWD_EXPECTED = "pmb2027";
@@ -1017,15 +1078,24 @@
       return String(n).padStart(2, "0");
     }
 
+    function pad3(n) {
+      const d = digitsOnly(n).slice(0, 3);
+      return d ? d.padStart(3, "0") : "000";
+    }
+
+    function formatTanggalDDMMYYYY(date = new Date()) {
+      return `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}`;
+    }
+
     function formatTanggalSuratID(date = new Date()) {
-      return `${pad2(date.getDate())}-${BULAN_ID[date.getMonth()]}-${date.getFullYear()}`;
+      return `${pad2(date.getDate())} ${BULAN_ID[date.getMonth()]} ${date.getFullYear()}`;
     }
 
     function updateClockBar() {
       const el = document.getElementById("opClockBar");
       if (!el) return;
       const now = new Date();
-      const tgl = `${pad2(now.getDate())}-${pad2(now.getMonth() + 1)}-${now.getFullYear()}`;
+      const tgl = formatTanggalDDMMYYYY(now);
       const jam = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
       el.textContent = `TANGGAL: ${tgl} • ${jam}`;
     }
@@ -1036,7 +1106,7 @@
       const d = now.getDate();
 
       if (y === 2027) {
-        if ((m === 1 || m === 2 || m === 3)) return "Gelombang 1";
+        if (m >= 1 && m <= 3) return "Gelombang 1";
         if (m === 4 || m === 5 || (m === 6 && d <= 15)) return "Gelombang 2";
         if (m >= 6) return "Gelombang 3";
       }
@@ -1278,7 +1348,7 @@
       return [
         "jenjang", "mondok", "kategori", "asal_alumni",
         "nama_lengkap", "jk", "ukuran_seragam", "nisn", "nik", "no_kk",
-        "tempat_lahir", "tgl_lahir", "asal_sekolah", "kampung_rt_rw",
+        "tempat_lahir", "tgl_lahir", "asal_sekolah", "kampung_perum_jalan", "rt_no", "rw_no",
         "desa_kelurahan", "kecamatan", "kab_kota", "provinsi",
         "nama_ayah", "nik_ayah", "kerja_ayah", "nama_ibu", "nik_ibu", "kerja_ibu",
         "no_wa", "dibayar_awal", "metode_bayar"
@@ -1338,7 +1408,9 @@
           ["tempat_lahir", "Tempat Lahir"],
           ["tgl_lahir", "Tanggal Lahir"],
           ["asal_sekolah", "Asal Sekolah"],
-          ["kampung_rt_rw", "Kampung / RT / RW"],
+          ["kampung_perum_jalan", "Kampung/Perum/Jalan"],
+          ["rt_no", "RT"],
+          ["rw_no", "RW"],
           ["desa_kelurahan", "Desa / Kelurahan"],
           ["kecamatan", "Kecamatan"],
           ["kab_kota", "Kabupaten / Kota"],
@@ -1395,13 +1467,16 @@
       const tgl = raw("tgl_lahir");
       const ttl = [tempat, tgl].filter(Boolean).join(", ");
 
-      const kampungRtRw = upper("kampung_rt_rw");
+      const jalan = upper("kampung_perum_jalan");
+      const rt = pad3(raw("rt_no"));
+      const rw = pad3(raw("rw_no"));
       const desaKelurahan = upper("desa_kelurahan");
       const kecamatan = upper("kecamatan");
       const kabKota = upper("kab_kota");
       const provinsi = upper("provinsi");
-      const alamatParts = [kampungRtRw, desaKelurahan, kecamatan, kabKota, provinsi].filter(Boolean);
       const kategori = raw("kategori");
+
+      const alamatGabung = `${jalan} RT ${rt} RW ${rw}, ${desaKelurahan}, ${kecamatan}, ${kabKota}, ${provinsi}`;
 
       const payload = {
         gelombang: detectLockedGelombang(new Date()),
@@ -1418,12 +1493,15 @@
         tgl_lahir: tgl,
         ttl,
         asal_sekolah: upper("asal_sekolah"),
-        kampung_rt_rw: kampungRtRw,
+        kampung_perum_jalan: jalan,
+        rt_no: rt,
+        rw_no: rw,
+        kampung_rt_rw: `${jalan} RT ${rt} RW ${rw}`,
         desa_kelurahan: desaKelurahan,
         kecamatan,
         kab_kota: kabKota,
         provinsi,
-        alamat: alamatParts.join(", "),
+        alamat: alamatGabung,
         ukuran_seragam: raw("ukuran_seragam"),
         nama_ayah: upper("nama_ayah"),
         nik_ayah: raw("nik_ayah"),
@@ -1468,9 +1546,10 @@
         if (!data.ok) return toast(data.error || "Gagal menyimpan pendaftaran.");
 
         localStorage.removeItem(DRAFT_KEY);
+        const now = new Date();
         const bukti = Object.assign({}, payload, data.data || {}, {
           no_reg: data.no_reg,
-          tgl_daftar: data.tgl_daftar || new Date().toLocaleString("id-ID"),
+          tgl_daftar: `${formatTanggalDDMMYYYY(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`,
           tahun_ajaran: (data.data && data.data.tahun_ajaran) || "2027/2028"
         });
         lastBuktiData = bukti;
@@ -1485,11 +1564,41 @@
       }
     }
 
+    function parseAlamatParts(d) {
+      let jalan = String(d.kampung_perum_jalan || "").trim();
+      let rt = String(d.rt_no || "").trim();
+      let rw = String(d.rw_no || "").trim();
+
+      if ((!jalan || !rt || !rw) && d.kampung_rt_rw) {
+        const raw = String(d.kampung_rt_rw);
+        const mRt = raw.match(/\bRT\s*0*(\d{1,3})\b/i);
+        const mRw = raw.match(/\bRW\s*0*(\d{1,3})\b/i);
+        if (!rt && mRt) rt = pad3(mRt[1]);
+        if (!rw && mRw) rw = pad3(mRw[1]);
+        if (!jalan) {
+          jalan = raw.replace(/\bRT\s*0*\d{1,3}\b/gi, "").replace(/\bRW\s*0*\d{1,3}\b/gi, "").trim();
+        }
+      }
+
+      return {
+        jalan: jalan || "-",
+        rt: rt ? pad3(rt) : "000",
+        rw: rw ? pad3(rw) : "000",
+        desa: d.desa_kelurahan || "-",
+        kec: d.kecamatan || "-",
+        kab: d.kab_kota || "-",
+        prov: d.provinsi || "-"
+      };
+    }
+
     /* ---------------- BUKTI / ARSIP A4 ---------------- */
     function renderBuktiA4Into(targetId, d, payments = []) {
       const payRows = Array.isArray(payments) ? payments : [];
+      const bayarAwal = Number(d.dibayar_awal || 0);
       const totalCicilan = payRows.reduce((acc, r) => acc + Number(r.nominal || 0), 0);
+      const grandTotal = bayarAwal + totalCicilan;
       const tglSurat = formatTanggalSuratID(new Date());
+      const addr = parseAlamatParts(d);
 
       const row = (lbl, val, full = false) => `
         <div class="a4-row ${full ? "full" : ""}">
@@ -1499,11 +1608,22 @@
         </div>
       `;
 
-      const payDetailHtml = payRows.length
-        ? payRows.map(r => row(r.jenis || "Cicilan", `${fmtRp(r.nominal || 0)} (${r.metode || "-"})`)).join("")
-        : "";
+      const checklistHtml = CHECKLIST_ITEMS.map(c => {
+        const isDone = String(d[c.key] || "").toLowerCase() === "sudah diserahkan";
+        return `
+          <div class="a4-cek-item">
+            <span><strong>${esc(c.label)}</strong></span>
+            <span class="a4-cek-boxes">
+              <span class="cek-box"><span class="cek-sq ${isDone ? "checked" : ""}">${isDone ? "✓" : ""}</span>Sudah</span>
+              <span class="cek-box"><span class="cek-sq ${!isDone ? "checked" : ""}">${!isDone ? "✓" : ""}</span>Belum</span>
+            </span>
+          </div>
+        `;
+      }).join("");
 
-      const checklistHtml = CHECKLIST_ITEMS.map(c => row(c.label, d[c.key] || "Belum Diserahkan")).join("");
+      const cicilanHtml = payRows.length
+        ? payRows.map(r => row(r.jenis || "Cicilan", `${fmtRp(r.nominal || 0)} (${r.metode || "-"})`)).join("")
+        : row("Cicilan Lanjutan", "Belum ada");
 
       document.getElementById(targetId).innerHTML = `
         <div class="a4-kop">
@@ -1522,7 +1642,7 @@
           <div class="a4-sec-title">A. Data Pendaftaran &amp; Identitas Murid</div>
           <div class="a4-grid">
             ${row("Nama Lengkap", d.nama_lengkap)}
-            ${row("Jenjang", d.jenjang)}
+            ${row("Daftar ke jenjang", d.jenjang)}
             ${row("Daftar Pondok", d.mondok)}
             ${row("Jalur", d.kategori)}
             ${row("Asal Alumni", d.asal_alumni)}
@@ -1536,12 +1656,16 @@
           </div>
 
           <div class="a4-sec-title">B. Alamat Lengkap</div>
-          <div class="a4-grid">
-            ${row("Kampung/RT/RW", d.kampung_rt_rw)}
-            ${row("Desa/Kelurahan", d.desa_kelurahan)}
-            ${row("Kecamatan", d.kecamatan)}
-            ${row("Kabupaten/Kota", d.kab_kota)}
-            ${row("Provinsi", d.provinsi, true)}
+          <div class="a4-addr-stack">
+            <div class="a4-addr-line">${esc(addr.jalan)}</div>
+            <div class="a4-addr-rtrw">
+              <span>RT: ${esc(addr.rt)}</span>
+              <span>RW: ${esc(addr.rw)}</span>
+            </div>
+            <div class="a4-addr-line">Desa/Kel.: ${esc(addr.desa)}</div>
+            <div class="a4-addr-line">Kecamatan: ${esc(addr.kec)}</div>
+            <div class="a4-addr-line">Kab/Kota: ${esc(addr.kab)}</div>
+            <div class="a4-addr-line">Provinsi: ${esc(addr.prov)}</div>
           </div>
 
           <div class="a4-sec-title">C. Data Orang Tua &amp; Kontak</div>
@@ -1553,14 +1677,19 @@
             ${row("Nama Ibu", d.nama_ibu)}
             ${row("NIK Ibu", d.nik_ibu)}
             ${row("Pekerjaan Ibu", d.kerja_ibu)}
-            ${row("Bayar Awal", `${fmtRp(d.dibayar_awal || 0)} (${d.metode_bayar || "-"})`)}
+            ${row("Status", "Terdaftar")}
           </div>
 
-          <div class="a4-sec-title">D. Checklist Berkas &amp; Pembayaran Lanjutan</div>
-          <div class="a4-grid">
+          <div class="a4-sec-title">D. BERKAS PERSYARATAN</div>
+          <div class="a4-cek-grid">
             ${checklistHtml}
-            ${payDetailHtml}
-            ${payRows.length ? row("Total Cicilan", fmtRp(totalCicilan), true) : ""}
+          </div>
+
+          <div class="a4-sec-title">E. PEMBAYARAN</div>
+          <div class="a4-grid">
+            ${row("Pembayaran Awal", `${fmtRp(bayarAwal)} (${d.metode_bayar || "-"})`)}
+            ${cicilanHtml}
+            ${row("Total Terbayar", fmtRp(grandTotal), true)}
           </div>
 
           <div class="a4-ttd-wrap">
@@ -1573,14 +1702,14 @@
           </div>
         </div>
         <div class="a4-foot">
-          Dicetak: ${esc(d.tgl_daftar || new Date().toLocaleString("id-ID"))} • Dokumen arsip resmi PMB MTs &amp; MA El-Syarief (Format A4).
+          Dicetak: ${esc(d.tgl_daftar || formatTanggalDDMMYYYY(new Date()))} • Dokumen arsip resmi PMB MTs &amp; MA El-Syarief (Format A4).
         </div>
       `;
     }
 
     async function downloadBuktiJPG(targetId, regNo) {
       const el = document.getElementById(targetId);
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900 });
       const link = document.createElement("a");
       link.download = (regNo || "BUKTI-PMB-A4") + ".jpg";
       link.href = canvas.toDataURL("image/jpeg", 0.94);
@@ -1589,7 +1718,7 @@
 
     async function downloadBuktiPDF(targetId, regNo) {
       const el = document.getElementById(targetId);
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900 });
       const imgData = canvas.toDataURL("image/jpeg", 0.95);
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -1647,7 +1776,7 @@
       const alumniMts = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MTS").length;
       const alumniMa = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MA").length;
       const now = new Date();
-      const stamp = `${pad2(now.getDate())}-${pad2(now.getMonth() + 1)}-${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      const stamp = `${formatTanggalDDMMYYYY(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
 
       document.getElementById("opRekapPrintCard").innerHTML = `
         <div class="rekap-jpg-kop">
@@ -2021,6 +2150,9 @@
     document.addEventListener("input", (e) => {
       const el = e.target;
       if (!el) return;
+      if (el.id === "rt_no" || el.id === "rw_no") {
+        el.value = digitsOnly(el.value).slice(0, 3);
+      }
       if (el.classList.contains("upper-input")) {
         const pos = el.selectionStart;
         el.value = el.value.toUpperCase();
