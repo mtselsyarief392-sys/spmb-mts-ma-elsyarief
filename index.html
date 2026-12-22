@@ -245,8 +245,9 @@
     .gel-item span { color: var(--text-muted); font-weight: 700; text-align: left; }
     .gel-item strong { color: var(--gold-400); text-align: left; font-size: 13px; }
 
-    /* Stepper 6 Tahap & Form */
+    /* Stepper 6 Tahap & Edit 5 Tahap */
     .stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 12px; }
+    .stepper.stepper-5 { grid-template-columns: repeat(5, 1fr); }
     .step-pill { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.16); }
     .step-pill.active { background: var(--gold-400); }
     .step-pill.done { background: rgba(212, 175, 55, 0.55); }
@@ -941,7 +942,7 @@
         </div>
       </section>
 
-      <!-- OPERATOR DETAIL & EDIT (LEVEL 3) -->
+      <!-- OPERATOR DETAIL & EDIT MULTI-TAHAP (LEVEL 3) -->
       <section id="view-op-detail" class="hidden">
         <div class="sub-nav">
           <span class="sub-nav-title" id="detailRegTitle">Detail Siswa</span>
@@ -953,67 +954,94 @@
         </div>
 
         <div class="card hidden" id="editFormCard">
-          <div class="section-head">Edit Data Entri Formulir</div>
+          <div class="section-head">Edit Data Entri Formulir (Mode Bertahap)</div>
+          <div class="stepper stepper-5" id="editStepper"></div>
 
-          <div class="sub-group-title">Jalur &amp; Gelombang</div>
-          <div class="field"><label>No. Registrasi (Terkunci)</label><input id="ed_no_reg_locked" type="text" readonly /></div>
-          <div class="field"><label>Gelombang</label><select id="ed_gelombang"><option value="Gelombang 1">Gelombang 1</option><option value="Gelombang 2">Gelombang 2</option><option value="Gelombang 3">Gelombang 3</option></select></div>
-          <div class="row-2">
-            <div class="field"><label>Daftar ke jenjang</label><select id="ed_jenjang"><option value="MTs">MTs</option><option value="MA">MA</option></select></div>
-            <div class="field"><label>Daftar Pondok</label><select id="ed_mondok"><option value="Ya">Ya</option><option value="Tidak">Tidak</option></select></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>Jalur</label><select id="ed_kategori"><option value="Reguler">Reguler</option><option value="Alumni">Alumni</option><option value="Yatim">Yatim</option></select></div>
-            <div class="field"><label>Asal Alumni</label><input id="ed_asal_alumni" class="upper-input" type="text" /></div>
-          </div>
-
-          <div class="sub-group-title">Identitas &amp; Alamat</div>
-          <div class="field"><label>Nama Lengkap</label><input id="ed_nama_lengkap" class="upper-input" type="text" /></div>
-          <div class="row-2">
-            <div class="field"><label>JK</label><select id="ed_jk"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
-            <div class="field"><label>Seragam</label><select id="ed_ukuran_seragam"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>NISN</label><input id="ed_nisn" type="text" inputmode="numeric" /></div>
-            <div class="field"><label>NIK Siswa</label><input id="ed_nik" type="text" inputmode="numeric" maxlength="16" /></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>No. KK</label><input id="ed_no_kk" type="text" inputmode="numeric" maxlength="16" /></div>
-            <div class="field"><label>No. WA Siswa</label><input id="ed_no_hp_siswa" type="tel" /></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>Daftar ke Kelas</label><input id="ed_daftar_kelas" type="text" inputmode="numeric" placeholder="7 / 8 / 9 / 10 / 11 / 12" /></div>
-            <div class="field"><label>Nama Asal Sekolah</label><input id="ed_asal_sekolah" class="upper-input" type="text" /></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>Tempat Lahir</label><input id="ed_tempat_lahir" class="upper-input" type="text" /></div>
-            <div class="field"><label>Tanggal Lahir</label><input id="ed_tgl_lahir" type="date" /></div>
-          </div>
-          <div class="field"><label>Kampung/Perum/Jalan</label><input id="ed_kampung_rt_rw" class="upper-input" type="text" /></div>
-          <div class="row-2">
-            <div class="field"><label>Desa / Kelurahan</label><input id="ed_desa_kelurahan" class="upper-input" type="text" /></div>
-            <div class="field"><label>Kecamatan</label><input id="ed_kecamatan" class="upper-input" type="text" /></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>Kab / Kota</label><input id="ed_kab_kota" class="upper-input" type="text" /></div>
-            <div class="field"><label>Provinsi</label><input id="ed_provinsi" class="upper-input" type="text" /></div>
+          <!-- Edit Tahap 1: Jalur & Gelombang -->
+          <div class="edit-step" data-edit-step="1">
+            <div class="sub-group-title">1. Jalur &amp; Gelombang</div>
+            <div class="field"><label>No. Registrasi (Terkunci)</label><input id="ed_no_reg_locked" type="text" readonly /></div>
+            <div class="field"><label>Gelombang</label><select id="ed_gelombang"><option value="Gelombang 1">Gelombang 1</option><option value="Gelombang 2">Gelombang 2</option><option value="Gelombang 3">Gelombang 3</option></select></div>
+            <div class="row-2">
+              <div class="field"><label>Daftar ke jenjang *</label><select id="ed_jenjang" onchange="onEditJenjangOrJalurChange()"><option value="MTs">MTs</option><option value="MA">MA</option></select></div>
+              <div class="field"><label>Daftar Pondok *</label><select id="ed_mondok"><option value="Ya">Ya</option><option value="Tidak">Tidak</option></select></div>
+            </div>
+            <div class="field"><label>Jalur Pendaftaran *</label><select id="ed_kategori" onchange="onEditJenjangOrJalurChange()"><option value="Reguler">Reguler</option><option value="Alumni">Alumni</option><option value="Yatim">Yatim</option></select></div>
+            <div id="edInfoJalurNote" class="info-note hidden"></div>
+            <div class="field hidden" id="edWrapAlumni">
+              <label>Asal Alumni *</label>
+              <select id="ed_asal_alumni"><option value="">- Pilih -</option></select>
+            </div>
           </div>
 
-          <div class="sub-group-title">Orang Tua &amp; Kontak</div>
-          <div class="field"><label>Nama Ayah</label><input id="ed_nama_ayah" class="upper-input" type="text" /></div>
-          <div class="row-2">
-            <div class="field"><label>NIK Ayah</label><input id="ed_nik_ayah" type="text" inputmode="numeric" maxlength="16" /></div>
-            <div class="field"><label>Pekerjaan Ayah</label><input id="ed_kerja_ayah" class="upper-input" type="text" /></div>
+          <!-- Edit Tahap 2: Identitas & Alamat -->
+          <div class="edit-step hidden" data-edit-step="2">
+            <div class="sub-group-title">2. Identitas &amp; Alamat</div>
+            <div class="field"><label>Nama Lengkap *</label><input id="ed_nama_lengkap" class="upper-input" type="text" /></div>
+            <div class="row-2">
+              <div class="field"><label>JK *</label><select id="ed_jk"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+              <div class="field"><label>Seragam *</label><select id="ed_ukuran_seragam"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>NISN *</label><input id="ed_nisn" type="text" inputmode="numeric" /></div>
+              <div class="field"><label>NIK Siswa *</label><input id="ed_nik" type="text" inputmode="numeric" maxlength="16" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>No. KK *</label><input id="ed_no_kk" type="text" inputmode="numeric" maxlength="16" /></div>
+              <div class="field"><label>No. WA Siswa</label><input id="ed_no_hp_siswa" type="tel" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Tempat Lahir *</label><input id="ed_tempat_lahir" class="upper-input" type="text" /></div>
+              <div class="field"><label>Tanggal Lahir *</label><input id="ed_tgl_lahir" type="date" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Asal Sekolah *</label>
+                <select id="ed_asal_sekolah_jenjang" onchange="onEditAsalSekolahChange()">
+                  <option value="">- Pilih -</option>
+                  <option value="SD/MI">SD/MI</option>
+                  <option value="SMP/MTs">SMP/MTs</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Daftar ke Kelas *</label>
+                <select id="ed_daftar_kelas">
+                  <option value="">- Pilih -</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>Nama Asal Sekolah *</label><input id="ed_asal_sekolah" class="upper-input" type="text" /></div>
+            <div class="field"><label>Kampung/Perum/Jalan *</label><input id="ed_kampung_jalan" class="upper-input" type="text" /></div>
+            <div class="row-2">
+              <div class="field"><label>RT (3 angka) *</label><input id="ed_rt_no" type="text" inputmode="numeric" maxlength="3" placeholder="001" /></div>
+              <div class="field"><label>RW (3 angka) *</label><input id="ed_rw_no" type="text" inputmode="numeric" maxlength="3" placeholder="001" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Desa / Kelurahan *</label><input id="ed_desa_kelurahan" class="upper-input" type="text" /></div>
+              <div class="field"><label>Kecamatan *</label><input id="ed_kecamatan" class="upper-input" type="text" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Kab / Kota *</label><input id="ed_kab_kota" class="upper-input" type="text" /></div>
+              <div class="field"><label>Provinsi *</label><input id="ed_provinsi" class="upper-input" type="text" /></div>
+            </div>
           </div>
-          <div class="field"><label>Nama Ibu</label><input id="ed_nama_ibu" class="upper-input" type="text" /></div>
-          <div class="row-2">
-            <div class="field"><label>NIK Ibu</label><input id="ed_nik_ibu" type="text" inputmode="numeric" maxlength="16" /></div>
-            <div class="field"><label>Pekerjaan Ibu</label><input id="ed_kerja_ibu" class="upper-input" type="text" /></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>No. WA Orang Tua</label><input id="ed_no_wa" type="tel" /></div>
+
+          <!-- Edit Tahap 3: Orang Tua & Kontak -->
+          <div class="edit-step hidden" data-edit-step="3">
+            <div class="sub-group-title">3. Orang Tua &amp; Kontak</div>
+            <div class="field"><label>Nama Ayah *</label><input id="ed_nama_ayah" class="upper-input" type="text" /></div>
+            <div class="row-2">
+              <div class="field"><label>NIK Ayah *</label><input id="ed_nik_ayah" type="text" inputmode="numeric" maxlength="16" /></div>
+              <div class="field"><label>Pekerjaan Ayah *</label><input id="ed_kerja_ayah" class="upper-input" type="text" /></div>
+            </div>
+            <div class="field"><label>Nama Ibu *</label><input id="ed_nama_ibu" class="upper-input" type="text" /></div>
+            <div class="row-2">
+              <div class="field"><label>NIK Ibu *</label><input id="ed_nik_ibu" type="text" inputmode="numeric" maxlength="16" /></div>
+              <div class="field"><label>Pekerjaan Ibu *</label><input id="ed_kerja_ibu" class="upper-input" type="text" /></div>
+            </div>
+            <div class="field"><label>No. WA Orang Tua *</label><input id="ed_no_wa" type="tel" /></div>
             <div class="field">
-              <label>Penghasilan Ortu</label>
+              <label>Penghasilan Ortu *</label>
               <select id="ed_penghasilan_ortu">
                 <option value="">- Pilih -</option>
                 <option value="≤ Rp. 1.000.000">≤ Rp. 1.000.000</option>
@@ -1024,41 +1052,47 @@
             </div>
           </div>
 
-          <div class="sub-group-title">Checklist Berkas &amp; Catatan</div>
-          <div id="edChecklistContainer"></div>
-          <div class="field"><label>Catatan Operator</label><input id="ed_catatan_operator" class="upper-input" type="text" /></div>
+          <!-- Edit Tahap 4: Checklist Berkas & Catatan -->
+          <div class="edit-step hidden" data-edit-step="4">
+            <div class="sub-group-title">4. Checklist Berkas &amp; Catatan</div>
+            <div id="edChecklistContainer"></div>
+            <div class="field"><label>Catatan Operator</label><input id="ed_catatan_operator" class="upper-input" type="text" /></div>
+          </div>
 
-          <div class="sub-group-title">Pembayaran (DP Awal Terkunci)</div>
-          <div class="row-2">
-            <div class="field"><label>Bayar Awal (Terkunci)</label><input id="ed_bayar_awal_locked" type="text" readonly /></div>
-            <div class="field"><label>Metode Awal (Terkunci)</label><input id="ed_metode_awal_locked" type="text" readonly /></div>
-          </div>
-          <div id="edPayHistoryBox" class="info-note" style="margin-top:0;">Riwayat pembayaran lanjutan: -</div>
-          <div class="row-2">
-            <div class="field">
-              <label>Pembayaran Lanjutan</label>
-              <select id="ed_jenis_bayar">
-                <option value="Pembayaran ke-2">Pembayaran ke-2</option>
-                <option value="Pembayaran ke-3">Pembayaran ke-3</option>
-                <option value="Pembayaran ke-4">Pembayaran ke-4</option>
-                <option value="Pembayaran ke-5">Pembayaran ke-5</option>
-              </select>
+          <!-- Edit Tahap 5: Pembayaran & Simpan -->
+          <div class="edit-step hidden" data-edit-step="5">
+            <div class="sub-group-title">5. Pembayaran (DP Awal Terkunci)</div>
+            <div class="row-2">
+              <div class="field"><label>Bayar Awal (Terkunci)</label><input id="ed_bayar_awal_locked" type="text" readonly /></div>
+              <div class="field"><label>Metode Awal (Terkunci)</label><input id="ed_metode_awal_locked" type="text" readonly /></div>
             </div>
-            <div class="field">
-              <label>Metode</label>
-              <select id="ed_metode_bayar">
-                <option value="Tunai">Tunai</option>
-                <option value="Transfer">Transfer</option>
-                <option value="QRIS">QRIS</option>
-              </select>
+            <div id="edPayHistoryBox" class="info-note" style="margin-top:0;">Riwayat pembayaran lanjutan: -</div>
+            <div class="row-2">
+              <div class="field">
+                <label>Pembayaran Lanjutan</label>
+                <select id="ed_jenis_bayar">
+                  <option value="Pembayaran ke-2">Pembayaran ke-2</option>
+                  <option value="Pembayaran ke-3">Pembayaran ke-3</option>
+                  <option value="Pembayaran ke-4">Pembayaran ke-4</option>
+                  <option value="Pembayaran ke-5">Pembayaran ke-5</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Metode</label>
+                <select id="ed_metode_bayar">
+                  <option value="Tunai">Tunai</option>
+                  <option value="Transfer">Transfer</option>
+                  <option value="QRIS">QRIS</option>
+                </select>
+              </div>
             </div>
+            <div class="field"><label>Nominal Cicilan Baru (Rp)</label><input id="ed_nominal_bayar" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
+            <button id="btnAddPay" class="btn btn-blue" type="button" style="width:100%;" onclick="submitCicilanOperator()">+ Catat Pembayaran Lanjutan</button>
           </div>
-          <div class="field"><label>Nominal Cicilan Baru (Rp)</label><input id="ed_nominal_bayar" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
-          <button id="btnAddPay" class="btn btn-blue" type="button" style="width:100%;" onclick="submitCicilanOperator()">+ Catat Pembayaran Lanjutan</button>
 
           <div class="nav-actions">
-            <button class="btn btn-blue" type="button" onclick="cancelEditMode()">Batal</button>
-            <button id="btnSaveEdit" class="btn btn-gold" type="button" onclick="saveEditStudent()">Simpan &amp; Cetak</button>
+            <button id="btnEditPrev" class="btn btn-blue" type="button" onclick="prevEditStep()">Batal</button>
+            <button id="btnEditNext" class="btn btn-gold" type="button" onclick="nextEditStep()">Lanjut</button>
           </div>
         </div>
 
@@ -1127,6 +1161,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
+
     const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS-U_gbSCq1v0jDUuuiMcBuEaJ9nq3RsFNhzIaLmtEKW1G/exec";
     const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V5";
     const KELAS_MAP_KEY = "PMB_ELSYARIEF_2728_KELAS_MAP_V1";
@@ -1162,6 +1197,7 @@
     ];
 
     let currentStep = 1;
+    let editStep = 1;
     let currentView = "home";
     let opToken = localStorage.getItem(TOKEN_KEY) || "";
     let opUser = JSON.parse(localStorage.getItem(USER_KEY) || "null");
@@ -1258,10 +1294,16 @@
 
     function getStudentTglLahir(s) {
       const direct = pickStudentField(s, ["tgl_lahir", "tanggal_lahir", "dob"], "");
-      if (direct) return direct;
-      const ttl = String(s?.ttl || "");
-      const parts = ttl.split(",");
-      return parts.length > 1 ? parts.slice(1).join(",").trim() : "";
+      const raw = direct || String(s?.ttl || "");
+      const mIso = raw.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
+      if (mIso) {
+        return `${mIso[1]}-${String(mIso[2]).padStart(2, "0")}-${String(mIso[3]).padStart(2, "0")}`;
+      }
+      const mId = raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{4})\b/);
+      if (mId) {
+        return `${mId[3]}-${String(mId[2]).padStart(2, "0")}-${String(mId[1]).padStart(2, "0")}`;
+      }
+      return "";
     }
 
     function getStudentPenghasilan(s) {
@@ -1527,7 +1569,7 @@
       document.getElementById("edChecklistContainer").innerHTML = `
         <div class="row-2">
           ${ALL_CHECKLIST_ITEMS.map(item => `
-            <div class="field">
+            <div class="field" id="edWrap_${item.key}">
               <label>${esc(item.label)}</label>
               <select id="ed_${item.key}">${optionsHtml}</select>
             </div>
@@ -1557,6 +1599,37 @@
       if (el) el.value = detectLockedGelombang(new Date());
     }
 
+    function buildAlumniOptionsHtml(jenjang) {
+      if (jenjang === "MA") {
+        return `<option value="MTs El-Syarief">MTs El-Syarief</option>`;
+      }
+      return `
+        <option value="">- Pilih -</option>
+        <option value="MI El-Syarief">MI El-Syarief</option>
+        <option value="SDIT El-Syarief">SDIT El-Syarief</option>
+      `;
+    }
+
+    function buildKelasOptionsHtml(asalSekolahJenjang) {
+      if (asalSekolahJenjang === "SD/MI") {
+        return `
+          <option value="">- Pilih -</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+        `;
+      }
+      if (asalSekolahJenjang === "SMP/MTs") {
+        return `
+          <option value="">- Pilih -</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+        `;
+      }
+      return `<option value="">- Pilih -</option>`;
+    }
+
     function onJenjangOrJalurChange(presetAlumni = "", presetSuratKet = "") {
       const jenjang = document.getElementById("jenjang").value;
       const kat = document.getElementById("kategori").value;
@@ -1578,23 +1651,14 @@
       }
 
       if (kat === "Alumni") {
+        selAlumni.innerHTML = buildAlumniOptionsHtml(jenjang);
         if (jenjang === "MA") {
-          selAlumni.innerHTML = `<option value="MTs El-Syarief">MTs El-Syarief</option>`;
           selAlumni.value = "MTs El-Syarief";
           selAlumni.disabled = true;
         } else {
           selAlumni.disabled = false;
-          selAlumni.innerHTML = `
-            <option value="">- Pilih -</option>
-            <option value="MI El-Syarief">MI El-Syarief</option>
-            <option value="SDIT El-Syarief">SDIT El-Syarief</option>
-          `;
           const candidate = presetAlumni || selAlumni.value;
-          if (candidate === "MI El-Syarief" || candidate === "SDIT El-Syarief") {
-            selAlumni.value = candidate;
-          } else {
-            selAlumni.value = "";
-          }
+          selAlumni.value = (candidate === "MI El-Syarief" || candidate === "SDIT El-Syarief") ? candidate : "";
         }
       } else {
         selAlumni.disabled = false;
@@ -1609,23 +1673,7 @@
     function onAsalSekolahChange(presetKelas = "") {
       const asal = document.getElementById("asal_sekolah_jenjang").value;
       const selKelas = document.getElementById("daftar_kelas");
-      if (asal === "SD/MI") {
-        selKelas.innerHTML = `
-          <option value="">- Pilih -</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-        `;
-      } else if (asal === "SMP/MTs") {
-        selKelas.innerHTML = `
-          <option value="">- Pilih -</option>
-          <option value="10">10</option>
-          <option value="11">11</option>
-          <option value="12">12</option>
-        `;
-      } else {
-        selKelas.innerHTML = `<option value="">- Pilih -</option>`;
-      }
+      selKelas.innerHTML = buildKelasOptionsHtml(asal);
       if (presetKelas) selKelas.value = String(presetKelas);
       saveDraft();
     }
@@ -2365,6 +2413,42 @@
       return opPayments.filter(p => String(p.no_reg || "").trim() === String(noReg || "").trim());
     }
 
+    function syncJenisBayarOptions(noReg) {
+      const sel = document.getElementById("ed_jenis_bayar");
+      if (!sel) return;
+
+      const allStages = [
+        "Pembayaran ke-2",
+        "Pembayaran ke-3",
+        "Pembayaran ke-4",
+        "Pembayaran ke-5"
+      ];
+
+      const pays = getStudentPayments(noReg);
+      const usedSet = new Set(
+        pays
+          .map(p => String(p.jenis || "").trim().toLowerCase())
+          .filter(Boolean)
+      );
+
+      const available = allStages.filter(st => !usedSet.has(st.toLowerCase()));
+
+      if (!available.length) {
+        const nextNum = pays.length + 1;
+        const fallbackLabel = `Pembayaran ke-${nextNum}`;
+        sel.innerHTML = `<option value="${esc(fallbackLabel)}">${esc(fallbackLabel)}</option>`;
+        sel.value = fallbackLabel;
+        sel.disabled = false;
+        return;
+      }
+
+      sel.innerHTML = available
+        .map(st => `<option value="${esc(st)}">${esc(st)}</option>`)
+        .join("");
+      sel.value = available[0];
+      sel.disabled = false;
+    }
+
     function openStudentDetail(noReg, returnView) {
       const found = opStudents.find(s => String(s.no_reg) === String(noReg));
       if (!found) return;
@@ -2459,6 +2543,65 @@
       showView(detailReturnView);
     }
 
+    function renderEditStep() {
+      document.querySelectorAll("#editFormCard .edit-step").forEach(el => {
+        el.classList.toggle("hidden", Number(el.dataset.editStep) !== editStep);
+      });
+      document.getElementById("editStepper").innerHTML = [1, 2, 3, 4, 5].map(n => {
+        const cls = n === editStep ? "active" : (n < editStep ? "done" : "");
+        return `<div class="step-pill ${cls}"></div>`;
+      }).join("");
+
+      document.getElementById("btnEditPrev").textContent = editStep === 1 ? "Batal" : "Kembali";
+      document.getElementById("btnEditNext").textContent = editStep === 5 ? "Simpan & Cetak" : "Lanjut";
+    }
+
+    function onEditJenjangOrJalurChange(presetAlumni = "") {
+      const jenjang = document.getElementById("ed_jenjang").value;
+      const kat = document.getElementById("ed_kategori").value;
+      const wrapAlumni = document.getElementById("edWrapAlumni");
+      const selAlumni = document.getElementById("ed_asal_alumni");
+      const noteEl = document.getElementById("edInfoJalurNote");
+      const wrapSurat = document.getElementById("edWrap_" + SURAT_KET_ITEM.key);
+
+      wrapAlumni.classList.toggle("hidden", kat !== "Alumni");
+      if (wrapSurat) wrapSurat.classList.toggle("hidden", !needsSuratKeterangan(kat));
+
+      if (kat === "Yatim") {
+        noteEl.textContent = "Wajib melampirkan surat keterangan kematian dari desa atau kelurahan saat pemberkasan.";
+        noteEl.classList.remove("hidden");
+      } else if (kat === "Alumni") {
+        noteEl.textContent = "Wajib melampirkan surat keterangan/rekomendasi yang diberikan madrasah saat pemberkasan.";
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.textContent = "";
+        noteEl.classList.add("hidden");
+      }
+
+      if (kat === "Alumni") {
+        selAlumni.innerHTML = buildAlumniOptionsHtml(jenjang);
+        if (jenjang === "MA") {
+          selAlumni.value = "MTs El-Syarief";
+          selAlumni.disabled = true;
+        } else {
+          selAlumni.disabled = false;
+          const candidate = presetAlumni || selAlumni.value;
+          selAlumni.value = (candidate === "MI El-Syarief" || candidate === "SDIT El-Syarief") ? candidate : "";
+        }
+      } else {
+        selAlumni.disabled = false;
+        selAlumni.innerHTML = `<option value="">- Pilih -</option>`;
+        selAlumni.value = "";
+      }
+    }
+
+    function onEditAsalSekolahChange(presetKelas = "") {
+      const asal = document.getElementById("ed_asal_sekolah_jenjang").value;
+      const selKelas = document.getElementById("ed_daftar_kelas");
+      selKelas.innerHTML = buildKelasOptionsHtml(asal);
+      if (presetKelas) selKelas.value = String(presetKelas);
+    }
+
     function openEditMode() {
       if (!selectedStudent) return;
       const s = selectedStudent;
@@ -2469,7 +2612,8 @@
       setVal("ed_jenjang", s.jenjang || "MTs");
       setVal("ed_mondok", s.mondok || "Tidak");
       setVal("ed_kategori", s.kategori || "Reguler");
-      setVal("ed_asal_alumni", s.asal_alumni || "-");
+      onEditJenjangOrJalurChange(s.asal_alumni || "");
+
       setVal("ed_nama_lengkap", s.nama_lengkap);
       setVal("ed_jk", normalizeJKFull(s.jk));
       setVal("ed_ukuran_seragam", s.ukuran_seragam || "M");
@@ -2478,15 +2622,26 @@
       setVal("ed_no_kk", s.no_kk);
       const hpVal = getStudentHpSiswa(s);
       setVal("ed_no_hp_siswa", hpVal === "-" ? "" : hpVal);
-      setVal("ed_daftar_kelas", getKelasForStudent(s) === "-" ? "" : getKelasForStudent(s));
+
+      const kelasVal = getKelasForStudent(s);
+      const kelasNum = parseInt(kelasVal, 10);
+      const asalJenjangGuess = (kelasNum >= 10 && kelasNum <= 12) ? "SMP/MTs" : ((kelasNum >= 7 && kelasNum <= 9) ? "SD/MI" : (String(s.jenjang).toUpperCase() === "MA" ? "SMP/MTs" : "SD/MI"));
+      setVal("ed_asal_sekolah_jenjang", asalJenjangGuess);
+      onEditAsalSekolahChange(kelasVal === "-" ? "" : kelasVal);
+
       setVal("ed_asal_sekolah", s.asal_sekolah);
       setVal("ed_tempat_lahir", s.tempat_lahir);
       setVal("ed_tgl_lahir", getStudentTglLahir(s));
-      setVal("ed_kampung_rt_rw", s.kampung_rt_rw);
+
+      const addr = parseAlamatParts(s);
+      setVal("ed_kampung_jalan", addr.jalan === "-" ? "" : addr.jalan);
+      setVal("ed_rt_no", addr.rt === "000" ? "" : addr.rt);
+      setVal("ed_rw_no", addr.rw === "000" ? "" : addr.rw);
       setVal("ed_desa_kelurahan", s.desa_kelurahan);
       setVal("ed_kecamatan", s.kecamatan);
       setVal("ed_kab_kota", s.kab_kota);
       setVal("ed_provinsi", s.provinsi);
+
       setVal("ed_nama_ayah", s.nama_ayah);
       setVal("ed_nik_ayah", s.nik_ayah);
       setVal("ed_kerja_ayah", s.kerja_ayah);
@@ -2517,8 +2672,11 @@
           : "Riwayat pembayaran lanjutan: belum ada";
       }
 
+      syncJenisBayarOptions(s.no_reg);
       setVal("ed_nominal_bayar", "0");
 
+      editStep = 1;
+      renderEditStep();
       document.getElementById("detailViewCard").classList.add("hidden");
       document.getElementById("editFormCard").classList.remove("hidden");
     }
@@ -2526,6 +2684,21 @@
     function cancelEditMode() {
       document.getElementById("editFormCard").classList.add("hidden");
       document.getElementById("detailViewCard").classList.remove("hidden");
+    }
+
+    function prevEditStep() {
+      if (editStep === 1) return cancelEditMode();
+      editStep--;
+      renderEditStep();
+    }
+
+    async function nextEditStep() {
+      if (editStep < 5) {
+        editStep++;
+        renderEditStep();
+        return;
+      }
+      await saveEditStudent();
     }
 
     async function submitCicilanOperator() {
@@ -2551,6 +2724,8 @@
         await loadOperatorRekap();
         selectedStudent = opStudents.find(s => String(s.no_reg) === String(selectedStudent.no_reg)) || selectedStudent;
         openEditMode();
+        editStep = 5;
+        renderEditStep();
         renderBuktiA4Into("opBuktiCard", selectedStudent, getStudentPayments(selectedStudent.no_reg));
         document.getElementById("opBuktiWrap").classList.remove("hidden");
         toast(jenis + " berhasil dicatat.");
@@ -2568,18 +2743,29 @@
         return;
       }
 
-      const btn = document.getElementById("btnSaveEdit");
+      const btn = document.getElementById("btnEditNext");
       btn.disabled = true;
       const U = (id) => document.getElementById(id).value.trim().toUpperCase();
       const R = (id) => document.getElementById(id).value.trim();
 
       const kelasEdit = R("ed_daftar_kelas");
+      const jalanEdit = U("ed_kampung_jalan");
+      const rtEdit = pad3(R("ed_rt_no"));
+      const rwEdit = pad3(R("ed_rw_no"));
+      const tempatEdit = U("ed_tempat_lahir");
+      const tglEdit = R("ed_tgl_lahir");
+      const katEdit = R("ed_kategori");
+      const jenjangEdit = R("ed_jenjang");
+      const asalAlumniEdit = katEdit === "Alumni"
+        ? (jenjangEdit === "MA" ? "MTs El-Syarief" : (R("ed_asal_alumni") || "-"))
+        : "-";
+
       const updates = {
         gelombang: R("ed_gelombang"),
-        jenjang: R("ed_jenjang"),
+        jenjang: jenjangEdit,
         mondok: R("ed_mondok"),
-        kategori: R("ed_kategori"),
-        asal_alumni: U("ed_asal_alumni") || "-",
+        kategori: katEdit,
+        asal_alumni: asalAlumniEdit,
         nama_lengkap: U("ed_nama_lengkap"),
         jk: normalizeJKFull(R("ed_jk")),
         ukuran_seragam: R("ed_ukuran_seragam"),
@@ -2589,9 +2775,10 @@
         no_hp_siswa: R("ed_no_hp_siswa") || "-",
         daftar_kelas: kelasEdit,
         asal_sekolah: U("ed_asal_sekolah"),
-        tempat_lahir: U("ed_tempat_lahir"),
-        tgl_lahir: R("ed_tgl_lahir"),
-        kampung_rt_rw: U("ed_kampung_rt_rw"),
+        tempat_lahir: tempatEdit,
+        tgl_lahir: tglEdit,
+        ttl: [tempatEdit, tglEdit].filter(Boolean).join(", "),
+        kampung_rt_rw: `${jalanEdit} RT ${rtEdit} RW ${rwEdit}`,
         desa_kelurahan: U("ed_desa_kelurahan"),
         kecamatan: U("ed_kecamatan"),
         kab_kota: U("ed_kab_kota"),
@@ -2612,7 +2799,7 @@
       try {
         const res = await apiPost({ action: "edit_pendaftar", no_reg: selectedStudent.no_reg, updates });
         if (!res.ok) return toast(res.error || "Gagal menyimpan perubahan.");
-        saveKelasForStudent(selectedStudent.no_reg, kelasEdit, "");
+        saveKelasForStudent(selectedStudent.no_reg, kelasEdit, R("ed_asal_sekolah_jenjang"));
         await loadOperatorRekap();
         selectedStudent = opStudents.find(s => String(s.no_reg) === String(selectedStudent.no_reg)) || selectedStudent;
         openStudentDetail(selectedStudent.no_reg, detailReturnView);
@@ -2735,7 +2922,7 @@
     document.addEventListener("input", (e) => {
       const el = e.target;
       if (!el) return;
-      if (el.id === "rt_no" || el.id === "rw_no") {
+      if (el.id === "rt_no" || el.id === "rw_no" || el.id === "ed_rt_no" || el.id === "ed_rw_no") {
         el.value = digitsOnly(el.value).slice(0, 3);
       }
       if (el.classList.contains("upper-input")) {
