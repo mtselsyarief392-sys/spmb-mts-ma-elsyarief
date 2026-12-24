@@ -322,7 +322,7 @@
       line-height: 1.45;
     }
 
-    /* Review Tahap 6 memanjang ke bawah (label : nilai sejajar) */
+    /* Review & Detail memanjang ke bawah (label : nilai sejajar) */
     .review-wrap {
       background: var(--blue-950);
       border: 1px solid rgba(212, 175, 55, 0.35);
@@ -345,7 +345,7 @@
       align-items: flex-start;
       gap: 8px;
       padding: 6px 0;
-      border-bottom: 1px dashed rgba(255,255,255,0.12);
+      border-bottom: 0.5px dashed rgba(255,255,255,0.14);
       font-size: 12px;
       line-height: 1.4;
     }
@@ -353,6 +353,23 @@
     .review-lbl { width: 138px; flex-shrink: 0; color: var(--text-muted); font-weight: 700; }
     .review-sep { flex-shrink: 0; color: var(--gold-400); font-weight: 800; }
     .review-val { flex: 1; color: var(--text-main); font-weight: 700; overflow-wrap: anywhere; }
+
+    /* Detail F. PEMBAYARAN (disamakan dengan bukti A4, tema gelap) */
+    .detail-pay-group { font-size: 12.5px; font-weight: 900; color: var(--gold-400); margin: 8px 0 4px; }
+    .detail-pay-group:first-of-type { margin-top: 2px; }
+    .detail-pay-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 5px 0 5px 12px;
+      border-bottom: 0.5px dashed rgba(255,255,255,0.14);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .detail-pay-item:last-child { border-bottom: none; }
+    .detail-pay-lbl { width: 152px; flex-shrink: 0; color: var(--text-muted); font-weight: 700; }
+    .detail-pay-sep { flex-shrink: 0; color: var(--gold-400); font-weight: 800; }
+    .detail-pay-val { flex: 1; color: var(--text-main); font-weight: 700; overflow-wrap: anywhere; }
 
     /* Operator Icon Grid */
     .op-header-center { text-align: center; }
@@ -402,12 +419,12 @@
     .kelas-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
     .kelas-filter-row:last-of-type { margin-bottom: 12px; }
     .filter-btn {
-      padding: 8px 6px;
+      padding: 8px 5px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--blue-950);
       color: var(--text-muted);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -429,7 +446,7 @@
     .badge-mini { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-400); font-weight: 800; }
 
     .kv-list { display: grid; gap: 6px; font-size: 12px; }
-    .kv-item { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,0.12); }
+    .kv-item { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 0.5px dashed rgba(255,255,255,0.14); }
     .kv-item span:first-child { color: var(--text-muted); flex-shrink: 0; }
     .kv-item span:last-child { text-align: right; font-weight: 700; word-break: break-word; }
 
@@ -473,15 +490,53 @@
       color: var(--gold-400);
       margin: 12px 0 6px;
       padding-bottom: 4px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      border-bottom: 0.5px solid rgba(212, 175, 55, 0.35);
     }
     .sub-group-title:first-child { margin-top: 0; }
 
-    .table-scroll { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3); }
-    table.fin-table { width: 100%; border-collapse: collapse; font-size: 11.5px; background: var(--blue-950); }
-    table.fin-table th, table.fin-table td { padding: 8px 9px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; white-space: nowrap; }
-    table.fin-table th { background: rgba(212, 175, 55, 0.16); color: var(--gold-400); font-weight: 900; }
-    table.fin-table tr.total-row td { background: rgba(212, 175, 55, 0.14); color: var(--gold-400); font-weight: 900; border-top: 1.5px solid var(--gold-400); }
+    /* Tabel Keuangan Layar: muat tanpa geser, garis tipis, zebra */
+    .table-scroll {
+      width: 100%;
+      overflow-x: hidden;
+      border-radius: 12px;
+      border: 0.5px solid rgba(212, 175, 55, 0.45);
+    }
+    table.fin-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      background: var(--blue-950);
+    }
+    table.fin-table th,
+    table.fin-table td {
+      padding: 7px 4px;
+      border-right: 0.5px solid rgba(255,255,255,0.14);
+      border-bottom: 0.5px solid rgba(255,255,255,0.14);
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    table.fin-table th:last-child,
+    table.fin-table td:last-child { border-right: none; }
+    table.fin-table th {
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-400);
+      font-weight: 900;
+      text-align: center;
+    }
+    table.fin-table tbody tr:nth-child(even) td { background: rgba(27, 67, 110, 0.34); }
+    table.fin-table td.c-center { text-align: center; }
+    table.fin-table td.c-left { text-align: left; }
+    table.fin-table td.c-right { text-align: right; font-weight: 700; }
+    table.fin-table tr.total-row td {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-400);
+      font-weight: 900;
+      border-top: 0.5px solid var(--gold-400);
+      border-bottom: none;
+    }
 
     .a4-preview-scroll { width: 100%; overflow-x: auto; padding-bottom: 6px; }
 
@@ -541,7 +596,7 @@
       gap: 8px;
       font-size: 12.5px;
       padding: 6px 0;
-      border-bottom: 1px dashed #cbd5e1;
+      border-bottom: 0.5px dashed #cbd5e1;
       color: var(--navy-ink);
     }
     .a4-row.full { grid-column: 1 / -1; }
@@ -551,7 +606,7 @@
 
     .a4-addr-stack {
       margin-left: 12px;
-      border: 1px solid #dbe4ee;
+      border: 0.5px solid #cbd5e1;
       border-radius: 8px;
       padding: 10px 14px;
       background: #fcfdff;
@@ -564,12 +619,12 @@
       align-items: flex-start;
       gap: 8px;
       padding: 4px 0;
-      border-bottom: 1px dashed #e2e8f0;
+      border-bottom: 0.5px dashed #e2e8f0;
       font-weight: 700;
     }
     .a4-addr-line.plain { display: block; font-weight: 800; color: #102a49; }
     .a4-addr-line:last-child { border-bottom: none; }
-    .a4-addr-rtrw { display: flex; gap: 28px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 800; color: #102a49; }
+    .a4-addr-rtrw { display: flex; gap: 28px; padding: 4px 0; border-bottom: 0.5px dashed #e2e8f0; font-weight: 800; color: #102a49; }
     .a4-addr-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
 
     .a4-cek-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin-top: 4px; padding-left: 12px; }
@@ -579,7 +634,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 7px 10px;
-      border: 1px solid #cbd5e1;
+      border: 0.5px solid #cbd5e1;
       border-radius: 7px;
       font-size: 12px;
       background: #f8fafc;
@@ -603,7 +658,7 @@
     }
     .cek-sq.checked { background: #102a49; color: #f0cf65; }
 
-    /* Bagian F: 2 kolom ala Word (pembayaran di kiri memanjang, TTD di kanan) */
+    /* Bagian F: 2 kolom ala Word */
     .a4-pay-ttd-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 255px;
@@ -620,7 +675,7 @@
       align-items: flex-start;
       gap: 6px;
       padding: 4px 0 4px 14px;
-      border-bottom: 1px dashed #cbd5e1;
+      border-bottom: 0.5px dashed #cbd5e1;
       line-height: 1.4;
     }
     .a4-pay-item:last-child { border-bottom: none; }
@@ -631,7 +686,7 @@
     .a4-ttd-wrap { display: flex; justify-content: flex-end; margin-top: 0; }
     .a4-ttd-box { width: 255px; text-align: center; font-size: 12.5px; color: var(--navy-ink); line-height: 1.55; }
     .a4-ttd-space { height: 76px; }
-    .a4-ttd-line { border-bottom: 2px dotted #102a49; height: 2px; width: 100%; }
+    .a4-ttd-line { border-bottom: 1.5px dotted #102a49; height: 2px; width: 100%; }
     .a4-foot {
       background: #f8fafc;
       border-top: 1px solid #cbd5e1;
@@ -648,7 +703,7 @@
       color: var(--navy-ink);
       border-radius: 16px;
       overflow: hidden;
-      border: 3px solid #102a49;
+      border: 2px solid #102a49;
     }
     .rekap-jpg-kop {
       background: linear-gradient(135deg, #102a49 0%, #1b436e 100%);
@@ -657,7 +712,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      border-bottom: 4px solid #d4af37;
+      border-bottom: 3px solid #d4af37;
     }
     .rekap-jpg-kop img { width: 54px; height: 54px; object-fit: contain; }
     .rekap-jpg-kop h3 { margin: 0; font-size: 17px; color: #f0cf65; letter-spacing: 0.04em; }
@@ -667,7 +722,7 @@
     .rekap-jpg-grid-3, .rekap-jpg-gel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
     .rekap-jpg-box {
       background: #f8fafc;
-      border: 2px solid #d4af37;
+      border: 1.5px solid #d4af37;
       border-radius: 14px;
       padding: 16px 14px;
       text-align: center;
@@ -682,7 +737,42 @@
       font-weight: 900;
       color: #102a49;
       text-align: center;
-      border-top: 2px solid #cbd5e1;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    /* Tabel JPG Keuangan: grid tipis, zebra, alignment presisi */
+    table.jpg-fin-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      color: #071122;
+      border: 0.5px solid #94a3b8;
+    }
+    table.jpg-fin-table th,
+    table.jpg-fin-table td {
+      padding: 8px 8px;
+      border-right: 0.5px solid #cbd5e1;
+      border-bottom: 0.5px solid #cbd5e1;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    table.jpg-fin-table th:last-child,
+    table.jpg-fin-table td:last-child { border-right: none; }
+    table.jpg-fin-table thead tr {
+      background: #dbeafe;
+      color: #102a49;
+      font-weight: 900;
+      border-bottom: 0.5px solid #64748b;
+    }
+    table.jpg-fin-table tbody tr:nth-child(even) td { background: #f8fafc; }
+    table.jpg-fin-table tfoot tr {
+      background: #eef4fa;
+      font-weight: 900;
+      color: #102a49;
+      border-top: 0.5px solid #64748b;
     }
 
     .offscreen-holder { position: fixed; left: -9999px; top: 0; pointer-events: none; }
@@ -1127,7 +1217,6 @@
           <div class="section-head">Edit Data Entri Formulir (Mode Bertahap)</div>
           <div class="stepper stepper-5" id="editStepper"></div>
 
-          <!-- Edit Tahap 1: Jalur & Gelombang -->
           <div class="edit-step" data-edit-step="1">
             <div class="sub-group-title">1. Jalur &amp; Gelombang</div>
             <div class="field"><label>No. Registrasi (Terkunci)</label><input id="ed_no_reg_locked" type="text" readonly /></div>
@@ -1144,7 +1233,6 @@
             </div>
           </div>
 
-          <!-- Edit Tahap 2: Identitas & Alamat -->
           <div class="edit-step hidden" data-edit-step="2">
             <div class="sub-group-title">2. Identitas &amp; Alamat</div>
             <div class="field"><label>Nama Lengkap *</label><input id="ed_nama_lengkap" class="upper-input" type="text" /></div>
@@ -1196,7 +1284,6 @@
             </div>
           </div>
 
-          <!-- Edit Tahap 3: Orang Tua & Kontak -->
           <div class="edit-step hidden" data-edit-step="3">
             <div class="sub-group-title">3. Orang Tua &amp; Kontak</div>
             <div class="field"><label>Nama Ayah *</label><input id="ed_nama_ayah" class="upper-input" type="text" /></div>
@@ -1222,14 +1309,12 @@
             </div>
           </div>
 
-          <!-- Edit Tahap 4: Checklist Berkas & Catatan -->
           <div class="edit-step hidden" data-edit-step="4">
             <div class="sub-group-title">4. Checklist Berkas &amp; Catatan</div>
             <div id="edChecklistContainer"></div>
             <div class="field"><label>Catatan Operator</label><input id="ed_catatan_operator" class="upper-input" type="text" /></div>
           </div>
 
-          <!-- Edit Tahap 5: Pembayaran (Disamakan dengan Formulir + Cicilan Sekolah & Pondok) -->
           <div class="edit-step hidden" data-edit-step="5">
             <div class="sub-group-title">5. Pembayaran (Sekolah &amp; Pondok)</div>
 
@@ -2420,52 +2505,12 @@
       return jenis.includes("pondok") || catatan.includes("pondok");
     }
 
-    function renderBuktiA4Into(targetId, d, payments = []) {
+    function buildPaymentGroupsForStudent(d, payments = []) {
       const payRows = Array.isArray(payments) ? payments : [];
-      const now = new Date();
-      const tglSurat = formatTanggalSuratID(now);
-      const dicetakStamp = formatPrintTimestamp(now);
-      const addr = parseAlamatParts(d);
-      const jkFull = normalizeJKFull(d.jk);
-      const kelasVal = getKelasForStudent(d);
-      const showSurat = needsSuratKeterangan(d.kategori);
       const gelKey = normalizeGelombangKey(d.gelombang);
       const isGratisSekolah = (String(d.kategori).toLowerCase() === "yatim") ||
         (String(d.kategori).toLowerCase() === "alumni" && isAlumniGratisForGelombang(gelKey));
       const mondokAktif = isMondokStudent(d);
-
-      const row = (lbl, val, full = false) => `
-        <div class="a4-row ${full ? "full" : ""}">
-          <span class="a4-lbl">${esc(lbl)}</span>
-          <span class="a4-sep">:</span>
-          <span class="a4-val">${esc(val || "-")}</span>
-        </div>
-      `;
-
-      const baseChecklistHtml = CHECKLIST_BASE_ITEMS.map(c => {
-        const isDone = String(d[c.key] || "").toLowerCase() === "sudah diserahkan";
-        return `
-          <div class="a4-cek-item">
-            <span><strong>${esc(c.label)}</strong></span>
-            <span class="a4-cek-boxes">
-              <span class="cek-box"><span class="cek-sq ${isDone ? "checked" : ""}">${isDone ? "✓" : ""}</span>Sudah</span>
-              <span class="cek-box"><span class="cek-sq ${!isDone ? "checked" : ""}">${!isDone ? "✓" : ""}</span>Belum</span>
-            </span>
-          </div>
-        `;
-      }).join("");
-
-      const suratVal = getStudentSuratKet(d);
-      const suratDone = showSurat && suratVal.toLowerCase() === "sudah diserahkan";
-      const suratHtml = `
-        <div class="a4-cek-item full">
-          <span><strong>${esc(SURAT_KET_ITEM.label)}</strong><span class="a4-note-italic">${esc(SURAT_KET_ITEM.note)}</span></span>
-          <span class="a4-cek-boxes">
-            <span class="cek-box"><span class="cek-sq ${suratDone ? "checked" : ""}">${suratDone ? "✓" : ""}</span>Sudah</span>
-            <span class="cek-box"><span class="cek-sq ${showSurat && !suratDone ? "checked" : ""}">${showSurat && !suratDone ? "✓" : ""}</span>Belum</span>
-          </span>
-        </div>
-      `;
 
       const dpSekolahRow = payRows.find(r => /^dp\s+awal\s+sekolah$/i.test(String(r.jenis || "").trim()));
       const dpPondokRow = payRows.find(r => /^dp\s+awal\s+pondok$/i.test(String(r.jenis || "").trim()));
@@ -2504,6 +2549,52 @@
           sekolahItems.push({ label: `${idx}. Pembayaran ${ordinalId(idx)}`, text: nominalText });
         }
       });
+
+      return { mondokAktif, sekolahItems, pondokItems };
+    }
+
+    function renderBuktiA4Into(targetId, d, payments = []) {
+      const now = new Date();
+      const tglSurat = formatTanggalSuratID(now);
+      const dicetakStamp = formatPrintTimestamp(now);
+      const addr = parseAlamatParts(d);
+      const jkFull = normalizeJKFull(d.jk);
+      const kelasVal = getKelasForStudent(d);
+      const showSurat = needsSuratKeterangan(d.kategori);
+      const { mondokAktif, sekolahItems, pondokItems } = buildPaymentGroupsForStudent(d, payments);
+
+      const row = (lbl, val, full = false) => `
+        <div class="a4-row ${full ? "full" : ""}">
+          <span class="a4-lbl">${esc(lbl)}</span>
+          <span class="a4-sep">:</span>
+          <span class="a4-val">${esc(val || "-")}</span>
+        </div>
+      `;
+
+      const baseChecklistHtml = CHECKLIST_BASE_ITEMS.map(c => {
+        const isDone = String(d[c.key] || "").toLowerCase() === "sudah diserahkan";
+        return `
+          <div class="a4-cek-item">
+            <span><strong>${esc(c.label)}</strong></span>
+            <span class="a4-cek-boxes">
+              <span class="cek-box"><span class="cek-sq ${isDone ? "checked" : ""}">${isDone ? "✓" : ""}</span>Sudah</span>
+              <span class="cek-box"><span class="cek-sq ${!isDone ? "checked" : ""}">${!isDone ? "✓" : ""}</span>Belum</span>
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const suratVal = getStudentSuratKet(d);
+      const suratDone = showSurat && suratVal.toLowerCase() === "sudah diserahkan";
+      const suratHtml = `
+        <div class="a4-cek-item full">
+          <span><strong>${esc(SURAT_KET_ITEM.label)}</strong><span class="a4-note-italic">${esc(SURAT_KET_ITEM.note)}</span></span>
+          <span class="a4-cek-boxes">
+            <span class="cek-box"><span class="cek-sq ${suratDone ? "checked" : ""}">${suratDone ? "✓" : ""}</span>Sudah</span>
+            <span class="cek-box"><span class="cek-sq ${showSurat && !suratDone ? "checked" : ""}">${showSurat && !suratDone ? "✓" : ""}</span>Belum</span>
+          </span>
+        </div>
+      `;
 
       const renderPayGroup = (title, items) => `
         <div class="a4-pay-group-title">&bull; ${esc(title)}:</div>
@@ -2809,7 +2900,6 @@
       document.querySelectorAll("#filterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === activeFilter));
       document.querySelectorAll("#gelFilterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.gel === activeGelFilter));
 
-      // Kedua baris (MTs & MA) tetap tampil agar tidak menyembunyikan opsi jenjang lain
       document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b => {
         const isAll = b.dataset.kelas === "Semua";
         const active = isAll ? (activeJenjang === "MTs" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas);
@@ -2886,113 +2976,200 @@
       document.getElementById("edWrapPayPondok")?.classList.toggle("hidden", mondokVal !== "Ya");
     }
 
-    function openStudentDetail(noReg, returnView) {
-      const found = opStudents.find(s => String(s.no_reg) === String(noReg));
-      if (!found) return;
-      selectedStudent = found;
-      detailReturnView = returnView || "op-rekap";
+    async function openStudentDetail(noReg, returnView = "op-list") {
+      detailReturnView = returnView;
+      const res = await apiGet("operator_detail", { no_reg: noReg });
+      if (!res.ok) return toast(res.error || "Gagal memuat detail.");
 
-      document.getElementById("detailRegTitle").textContent = found.no_reg;
-      document.getElementById("editFormCard").classList.add("hidden");
-      document.getElementById("opBuktiWrap").classList.add("hidden");
-      document.getElementById("detailViewCard").classList.remove("hidden");
+      selectedStudent = res.data;
+      const payments = res.payments || [];
+      opPayments = opPayments.filter(p => String(p.no_reg) !== String(noReg)).concat(payments);
+      const d = selectedStudent;
+      const kelasVal = getKelasForStudent(d);
+      const addr = parseAlamatParts(d);
+      const showSurat = needsSuratKeterangan(d.kategori);
+      const { mondokAktif, sekolahItems, pondokItems } = buildPaymentGroupsForStudent(d, payments);
 
-      const pays = getStudentPayments(found.no_reg);
-      const extraPays = pays.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
-      const totalExtraBayar = extraPays.reduce((a, b) => a + parseSheetNumber(b.nominal), 0);
-      const addr = parseAlamatParts(found);
+      document.getElementById("detailRegTitle").textContent = "Detail " + d.no_reg;
+      const kv = (k, v) => `<div class="kv-item"><span>${esc(k)}</span><span>${esc(v || "-")}</span></div>`;
 
-      const rRow = (lbl, val) => `<div class="review-row"><span class="review-lbl">${esc(lbl)}</span><span class="review-sep">:</span><span class="review-val">${esc(val || "-")}</span></div>`;
-
-      const checklistRows = ALL_CHECKLIST_ITEMS
-        .filter(c => c.key !== SURAT_KET_ITEM.key || needsSuratKeterangan(found.kategori))
-        .map(c => rRow(c.label, c.key === SURAT_KET_ITEM.key ? getStudentSuratKet(found) : (found[c.key] || "Belum Diserahkan")))
-        .join("");
-
-      const payHistoryRows = extraPays.length
-        ? extraPays.map((p, i) => rRow(p.jenis || `Pembayaran ke-${i + 2}`, `${fmtRp(parseSheetNumber(p.nominal))} (${p.metode || "-"})`)).join("")
-        : rRow("Riwayat Cicilan", "Belum ada pembayaran lanjutan");
-
-      document.getElementById("detailKvBox").innerHTML = `
-        <div class="review-wrap">
-          <div class="review-sec">A. Jalur &amp; Gelombang</div>
-          ${rRow("No. Registrasi", found.no_reg)}
-          ${rRow("Gelombang", normalizeGelombangKey(found.gelombang))}
-          ${rRow("Daftar ke jenjang", found.jenjang)}
-          ${rRow("Daftar Pondok", found.mondok)}
-          ${rRow("Jalur Pendaftaran", found.kategori)}
-          ${found.kategori === "Alumni" ? rRow("Asal Alumni", found.asal_alumni) : ""}
-          <div class="review-sec">B. Identitas Siswa</div>
-          ${rRow("Nama Lengkap", found.nama_lengkap)}
-          ${rRow("Jenis Kelamin", normalizeJKFull(found.jk))}
-          ${rRow("Ukuran Seragam", found.ukuran_seragam)}
-          ${rRow("NISN", found.nisn)}
-          ${rRow("NIK Siswa", found.nik)}
-          ${rRow("Nomor KK", found.no_kk)}
-          ${rRow("Nomor HP Siswa", getStudentHpSiswa(found))}
-          ${rRow("TTL", formatTTLDDMMYYYY(found.ttl))}
-          ${rRow("Daftar ke Kelas", getKelasForStudent(found))}
-          ${rRow("Nama Asal Sekolah", found.asal_sekolah)}
-          <div class="review-sec">C. Alamat Lengkap</div>
-          ${rRow("Kampung/Perum/Jalan", addr.jalan)}
-          ${rRow("RT / RW", `${addr.rt} / ${addr.rw}`)}
-          ${rRow("Desa / Kelurahan", addr.desa)}
-          ${rRow("Kecamatan", addr.kec)}
-          ${rRow("Kabupaten / Kota", addr.kab)}
-          ${rRow("Provinsi", addr.prov)}
-          <div class="review-sec">D. Orang Tua &amp; Kontak</div>
-          ${rRow("Nama Ayah", found.nama_ayah)}
-          ${rRow("NIK Ayah", found.nik_ayah)}
-          ${rRow("Pekerjaan Ayah", found.kerja_ayah)}
-          ${rRow("Nama Ibu", found.nama_ibu)}
-          ${rRow("NIK Ibu", found.nik_ibu)}
-          ${rRow("Pekerjaan Ibu", found.kerja_ibu)}
-          ${rRow("No. WA Orang Tua", found.no_wa)}
-          ${rRow("Penghasilan Ortu", getStudentPenghasilan(found))}
-          <div class="review-sec">E. Checklist Berkas &amp; Catatan</div>
-          ${checklistRows}
-          ${rRow("Catatan Operator", found.catatan_operator || "-")}
-          <div class="review-sec">F. Pembayaran</div>
-          ${rRow("Bayar Awal", fmtRp(found.dibayar_awal || 0))}
-          ${rRow("Total Lanjutan", `${fmtRp(totalExtraBayar)} (${extraPays.length} trx)`)}
-          ${payHistoryRows}
-        </div>
+      const payDetailHtml = `
+        <div class="detail-pay-group">&bull; Pembayaran Sekolah:</div>
+        ${sekolahItems.map(it => `
+          <div class="detail-pay-item">
+            <span class="detail-pay-lbl">${esc(it.label)}</span>
+            <span class="detail-pay-sep">:</span>
+            <span class="detail-pay-val">${esc(it.text)}</span>
+          </div>
+        `).join("")}
+        ${mondokAktif ? `
+          <div class="detail-pay-group">&bull; Pembayaran Pondok:</div>
+          ${pondokItems.map(it => `
+            <div class="detail-pay-item">
+              <span class="detail-pay-lbl">${esc(it.label)}</span>
+              <span class="detail-pay-sep">:</span>
+              <span class="detail-pay-val">${esc(it.text)}</span>
+            </div>
+          `).join("")}
+        ` : ""}
       `;
 
+      document.getElementById("detailKvBox").innerHTML = `
+        <div class="sub-group-title">A. Identitas &amp; Pendaftaran</div>
+        ${kv("No. Registrasi", d.no_reg)}
+        ${kv("Nama Lengkap", d.nama_lengkap)}
+        ${kv("Jenjang", d.jenjang)}
+        ${kv("Kelas", kelasVal)}
+        ${kv("Gelombang", d.gelombang)}
+        ${kv("Jalur", d.kategori)}
+        ${kv("Asal Alumni", d.asal_alumni)}
+        ${kv("Mondok", d.mondok)}
+        ${kv("Jenis Kelamin", normalizeJKFull(d.jk))}
+        ${kv("Ukuran Seragam", d.ukuran_seragam)}
+        ${kv("NISN", d.nisn)}
+        ${kv("NIK Siswa", d.nik)}
+        ${kv("Nomor KK", d.no_kk)}
+        ${kv("No. HP Siswa", getStudentHpSiswa(d))}
+        ${kv("TTL", formatTTLDDMMYYYY(d.ttl))}
+        ${kv("Asal Sekolah", d.asal_sekolah)}
+
+        <div class="sub-group-title">B. Alamat Lengkap</div>
+        ${kv("Kampung/Perum/Jalan", addr.jalan)}
+        ${kv("RT / RW", `${addr.rt} / ${addr.rw}`)}
+        ${kv("Desa/Kelurahan", addr.desa)}
+        ${kv("Kecamatan", addr.kec)}
+        ${kv("Kab/Kota", addr.kab)}
+        ${kv("Provinsi", addr.prov)}
+
+        <div class="sub-group-title">C. Orang Tua &amp; Berkas</div>
+        ${kv("Nama Ayah", d.nama_ayah)}
+        ${kv("NIK Ayah", d.nik_ayah)}
+        ${kv("Pekerjaan Ayah", d.kerja_ayah)}
+        ${kv("Nama Ibu", d.nama_ibu)}
+        ${kv("NIK Ibu", d.nik_ibu)}
+        ${kv("Pekerjaan Ibu", d.kerja_ibu)}
+        ${kv("No. WA Orang Tua", d.no_wa)}
+        ${kv("Penghasilan Ortu", getStudentPenghasilan(d))}
+        ${CHECKLIST_BASE_ITEMS.map(c => kv(c.label, d[c.key])).join("")}
+        ${showSurat ? kv(SURAT_KET_ITEM.label, getStudentSuratKet(d)) : ""}
+        ${kv("Catatan Operator", d.catatan_operator)}
+
+        <div class="sub-group-title">F. PEMBAYARAN</div>
+        ${payDetailHtml}
+      `;
+
+      document.getElementById("detailViewCard").classList.remove("hidden");
+      document.getElementById("editFormCard").classList.add("hidden");
+      document.getElementById("opBuktiWrap").classList.remove("hidden");
+      renderBuktiA4Into("opBuktiCard", d, payments);
       showView("op-detail");
     }
 
-    function backFromDetail() { showView(detailReturnView); }
-
-    function renderEditStep() {
-      document.querySelectorAll("#editFormCard .edit-step").forEach(el => {
-        el.classList.toggle("hidden", Number(el.dataset.editStep) !== editStep);
-      });
-      document.getElementById("editStepper").innerHTML = [1, 2, 3, 4, 5].map(n => {
-        const cls = n === editStep ? "active" : (n < editStep ? "done" : "");
-        return `<div class="step-pill ${cls}"></div>`;
-      }).join("");
-      document.getElementById("btnEditPrev").textContent = editStep === 1 ? "Batal" : "Kembali";
-      document.getElementById("btnEditNext").textContent = editStep === 5 ? "Simpan & Cetak" : "Lanjut";
-      if (editStep === 5) syncEditPaymentBlocks();
+    function backFromDetail() {
+      if (detailReturnView === "op-sub") handleBackFromSub();
+      else showView("op-list");
     }
 
-    function onEditJenjangOrJalurChange(presetAlumni = "") {
+    function openEditMode() {
+      if (!selectedStudent) return;
+      const d = selectedStudent;
+      const addr = parseAlamatParts(d);
+      const tglLahir = getStudentTglLahir(d);
+      const kelasVal = getKelasForStudent(d);
+      const asalJenjang = d.asal_sekolah_jenjang || (Number(kelasVal) >= 10 ? "SMP/MTs" : "SD/MI");
+      const mondokAktif = isMondokStudent(d);
+
+      document.getElementById("ed_no_reg_locked").value = d.no_reg || "";
+      document.getElementById("ed_gelombang").value = normalizeGelombangKey(d.gelombang);
+      document.getElementById("ed_jenjang").value = d.jenjang || "MTs";
+      document.getElementById("ed_mondok").value = mondokAktif ? "Ya" : "Tidak";
+      document.getElementById("ed_kategori").value = d.kategori || "Reguler";
+      onEditJenjangOrJalurChange(d.asal_alumni || "", getStudentSuratKet(d));
+
+      document.getElementById("ed_nama_lengkap").value = d.nama_lengkap || "";
+      document.getElementById("ed_jk").value = normalizeJKFull(d.jk);
+      document.getElementById("ed_ukuran_seragam").value = d.ukuran_seragam || "M";
+      document.getElementById("ed_nisn").value = d.nisn || "";
+      document.getElementById("ed_nik").value = d.nik || "";
+      document.getElementById("ed_no_kk").value = d.no_kk || "";
+      document.getElementById("ed_no_hp_siswa").value = getStudentHpSiswa(d) === "-" ? "" : getStudentHpSiswa(d);
+      document.getElementById("ed_tempat_lahir").value = d.tempat_lahir || "";
+      document.getElementById("ed_tgl_lahir").value = tglLahir;
+      document.getElementById("ed_asal_sekolah_jenjang").value = asalJenjang;
+      onEditAsalSekolahChange(kelasVal);
+      document.getElementById("ed_asal_sekolah").value = d.asal_sekolah || "";
+      document.getElementById("ed_kampung_jalan").value = addr.jalan === "-" ? "" : addr.jalan;
+      document.getElementById("ed_rt_no").value = addr.rt;
+      document.getElementById("ed_rw_no").value = addr.rw;
+      document.getElementById("ed_desa_kelurahan").value = addr.desa === "-" ? "" : addr.desa;
+      document.getElementById("ed_kecamatan").value = addr.kec === "-" ? "" : addr.kec;
+      document.getElementById("ed_kab_kota").value = addr.kab === "-" ? "" : addr.kab;
+      document.getElementById("ed_provinsi").value = addr.prov === "-" ? "" : addr.prov;
+
+      document.getElementById("ed_nama_ayah").value = d.nama_ayah || "";
+      document.getElementById("ed_nik_ayah").value = d.nik_ayah || "";
+      document.getElementById("ed_kerja_ayah").value = d.kerja_ayah || "";
+      document.getElementById("ed_nama_ibu").value = d.nama_ibu || "";
+      document.getElementById("ed_nik_ibu").value = d.nik_ibu || "";
+      document.getElementById("ed_kerja_ibu").value = d.kerja_ibu || "";
+      document.getElementById("ed_no_wa").value = d.no_wa || "";
+      document.getElementById("ed_penghasilan_ortu").value = getStudentPenghasilan(d) === "-" ? "" : getStudentPenghasilan(d);
+
+      ALL_CHECKLIST_ITEMS.forEach(c => {
+        const el = document.getElementById("ed_" + c.key);
+        if (el) el.value = c.key === SURAT_KET_ITEM.key ? getStudentSuratKet(d) : (d[c.key] || "Belum Diserahkan");
+      });
+      document.getElementById("ed_catatan_operator").value = d.catatan_operator || "";
+
+      const pays = getStudentPayments(d.no_reg);
+      const dpSekolahRow = pays.find(r => /^dp\s+awal\s+sekolah$/i.test(String(r.jenis || "").trim()));
+      const dpPondokRow = pays.find(r => /^dp\s+awal\s+pondok$/i.test(String(r.jenis || "").trim()));
+      const extraPayments = pays.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
+      const extraSekolah = extraPayments.filter(r => !isPondokPaymentRow(r));
+      const extraPondok = extraPayments.filter(r => isPondokPaymentRow(r));
+
+      const bayarSekolahVal = d.dibayar_awal_sekolah !== undefined ? parseSheetNumber(d.dibayar_awal_sekolah) : (dpSekolahRow ? parseSheetNumber(dpSekolahRow.nominal) : parseSheetNumber(d.dibayar_awal));
+      const metodeSekolahVal = d.metode_bayar_sekolah || dpSekolahRow?.metode || d.metode_bayar || "-";
+      document.getElementById("ed_bayar_awal_sekolah_locked").value = fmtRp(bayarSekolahVal);
+      document.getElementById("ed_metode_awal_sekolah_locked").value = metodeSekolahVal;
+      document.getElementById("edPayHistorySekolah").innerHTML = extraSekolah.length
+        ? extraSekolah.map(r => `• <strong>${esc(r.jenis)}</strong>: ${esc(fmtRp(r.nominal))} (${esc(r.metode)})`).join("<br>")
+        : "Riwayat cicilan sekolah: belum ada";
+      document.getElementById("ed_nominal_bayar_sekolah").value = "0";
+      document.getElementById("edMetaBiayaSekolah").textContent = `Tagihan: ${fmtRp(getBiayaSekolahFor(d.jenjang, d.kategori, d.gelombang))}`;
+
+      const bayarPondokVal = d.dibayar_awal_pondok !== undefined ? parseSheetNumber(d.dibayar_awal_pondok) : (dpPondokRow ? parseSheetNumber(dpPondokRow.nominal) : 0);
+      const metodePondokVal = d.metode_bayar_pondok || dpPondokRow?.metode || "Belum Bayar";
+      document.getElementById("ed_bayar_awal_pondok_locked").value = fmtRp(bayarPondokVal);
+      document.getElementById("ed_metode_awal_pondok_locked").value = metodePondokVal;
+      document.getElementById("edPayHistoryPondok").innerHTML = extraPondok.length
+        ? extraPondok.map(r => `• <strong>${esc(r.jenis)}</strong>: ${esc(fmtRp(r.nominal))} (${esc(r.metode)})`).join("<br>")
+        : "Riwayat cicilan pondok: belum ada";
+      document.getElementById("ed_nominal_bayar_pondok").value = "0";
+      document.getElementById("edMetaBiayaPondok").textContent = `Tagihan: ${fmtRp(getBiayaPondokFor(mondokAktif ? "Ya" : "Tidak", d.gelombang))}`;
+
+      syncEditCicilanOptions(d.no_reg);
+      syncEditPaymentBlocks();
+
+      editStep = 1;
+      renderEditStep();
+      document.getElementById("detailViewCard").classList.add("hidden");
+      document.getElementById("editFormCard").classList.remove("hidden");
+    }
+
+    function onEditJenjangOrJalurChange(presetAlumni = "", presetSuratKet = "") {
       const jenjang = document.getElementById("ed_jenjang").value;
       const kat = document.getElementById("ed_kategori").value;
       const wrapAlumni = document.getElementById("edWrapAlumni");
       const selAlumni = document.getElementById("ed_asal_alumni");
       const noteEl = document.getElementById("edInfoJalurNote");
-      const wrapSurat = document.getElementById("edWrap_" + SURAT_KET_ITEM.key);
 
       wrapAlumni.classList.toggle("hidden", kat !== "Alumni");
-      if (wrapSurat) wrapSurat.classList.toggle("hidden", !needsSuratKeterangan(kat));
-
       if (kat === "Yatim") {
-        noteEl.textContent = "Wajib melampirkan surat keterangan kematian dari desa atau kelurahan saat pemberkasan.";
+        noteEl.textContent = "Komponen sekolah gratis (Yatim). Jika mondok, biaya pondok tetap berlaku.";
         noteEl.classList.remove("hidden");
       } else if (kat === "Alumni") {
-        noteEl.textContent = "Wajib melampirkan surat keterangan/rekomendasi yang diberikan madrasah saat pemberkasan.";
+        noteEl.textContent = "Jalur Alumni. Wajib melampirkan surat keterangan/rekomendasi madrasah.";
         noteEl.classList.remove("hidden");
       } else {
         noteEl.textContent = "";
@@ -3002,7 +3179,8 @@
       if (kat === "Alumni") {
         selAlumni.innerHTML = buildAlumniOptionsHtml(jenjang);
         if (jenjang === "MA") {
-          selAlumni.value = "MTs El-Syarief"; selAlumni.disabled = true;
+          selAlumni.value = "MTs El-Syarief";
+          selAlumni.disabled = true;
         } else {
           selAlumni.disabled = false;
           const candidate = presetAlumni || selAlumni.value;
@@ -3013,6 +3191,15 @@
         selAlumni.innerHTML = `<option value="">- Pilih -</option>`;
         selAlumni.value = "";
       }
+
+      const showSurat = needsSuratKeterangan(kat);
+      const wrapSurat = document.getElementById("edWrap_" + SURAT_KET_ITEM.key);
+      const selSurat = document.getElementById("ed_" + SURAT_KET_ITEM.key);
+      if (wrapSurat) wrapSurat.classList.toggle("hidden", !showSurat);
+      if (selSurat) {
+        if (!showSurat) selSurat.value = "";
+        else if (presetSuratKet) selSurat.value = presetSuratKet;
+      }
     }
 
     function onEditAsalSekolahChange(presetKelas = "") {
@@ -3022,113 +3209,114 @@
       if (presetKelas) selKelas.value = normalizeKelasCode(presetKelas);
     }
 
-    function openEditMode() {
-      if (!selectedStudent) return;
-      const s = selectedStudent;
-      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
-
-      setVal("ed_no_reg_locked", s.no_reg || "");
-      setVal("ed_gelombang", normalizeGelombangKey(s.gelombang || "Gelombang 1"));
-      setVal("ed_jenjang", s.jenjang || "MTs");
-      setVal("ed_mondok", isMondokStudent(s) ? "Ya" : "Tidak");
-      setVal("ed_kategori", s.kategori || "Reguler");
-      onEditJenjangOrJalurChange(s.asal_alumni || "");
-
-      setVal("ed_nama_lengkap", s.nama_lengkap);
-      setVal("ed_jk", normalizeJKFull(s.jk));
-      setVal("ed_ukuran_seragam", s.ukuran_seragam || "M");
-      setVal("ed_nisn", s.nisn);
-      setVal("ed_nik", s.nik);
-      setVal("ed_no_kk", s.no_kk);
-      const hpVal = getStudentHpSiswa(s);
-      setVal("ed_no_hp_siswa", hpVal === "-" ? "" : hpVal);
-
-      const kelasVal = getKelasForStudent(s);
-      const kelasNum = parseInt(kelasVal, 10);
-      const asalJenjangGuess = (kelasNum >= 10 && kelasNum <= 12) ? "SMP/MTs" : ((kelasNum >= 7 && kelasNum <= 9) ? "SD/MI" : (String(s.jenjang).toUpperCase() === "MA" ? "SMP/MTs" : "SD/MI"));
-      setVal("ed_asal_sekolah_jenjang", asalJenjangGuess);
-      onEditAsalSekolahChange(kelasVal === "-" ? "" : kelasVal);
-
-      setVal("ed_asal_sekolah", s.asal_sekolah);
-      setVal("ed_tempat_lahir", s.tempat_lahir);
-      setVal("ed_tgl_lahir", getStudentTglLahir(s));
-
-      const addr = parseAlamatParts(s);
-      setVal("ed_kampung_jalan", addr.jalan === "-" ? "" : addr.jalan);
-      setVal("ed_rt_no", addr.rt === "000" ? "" : addr.rt);
-      setVal("ed_rw_no", addr.rw === "000" ? "" : addr.rw);
-      setVal("ed_desa_kelurahan", s.desa_kelurahan);
-      setVal("ed_kecamatan", s.kecamatan);
-      setVal("ed_kab_kota", s.kab_kota);
-      setVal("ed_provinsi", s.provinsi);
-
-      setVal("ed_nama_ayah", s.nama_ayah);
-      setVal("ed_nik_ayah", s.nik_ayah);
-      setVal("ed_kerja_ayah", s.kerja_ayah);
-      setVal("ed_nama_ibu", s.nama_ibu);
-      setVal("ed_nik_ibu", s.nik_ibu);
-      setVal("ed_kerja_ibu", s.kerja_ibu);
-      setVal("ed_no_wa", s.no_wa);
-      const penghasilanNorm = getStudentPenghasilan(s);
-      setVal("ed_penghasilan_ortu", penghasilanNorm === "-" ? "" : penghasilanNorm);
-      setVal("ed_catatan_operator", s.catatan_operator);
-
-      const suratVal = getStudentSuratKet(s);
-      ALL_CHECKLIST_ITEMS.forEach(c => {
-        const val = c.key === SURAT_KET_ITEM.key ? suratVal : (s[c.key] || "Belum Diserahkan");
-        setVal("ed_" + c.key, val);
+    function renderEditStep() {
+      document.querySelectorAll(".edit-step").forEach(el => {
+        el.classList.toggle("hidden", Number(el.dataset.editStep) !== editStep);
       });
-
-      const pays = getStudentPayments(s.no_reg);
-      const dpSekolah = pays.find(p => /^dp\s+awal\s+sekolah$/i.test(String(p.jenis || "").trim()));
-      const dpPondok = pays.find(p => /^dp\s+awal\s+pondok$/i.test(String(p.jenis || "").trim()));
-      const extraPays = pays.filter(p => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(p.jenis || "").trim()));
-
-      const extraSekolah = extraPays.filter(p => !isPondokPaymentRow(p));
-      const extraPondok = extraPays.filter(p => isPondokPaymentRow(p));
-
-      const gelKey = normalizeGelombangKey(s.gelombang);
-      const biayaSekolah = getBiayaSekolahFor(s.jenjang, s.kategori, gelKey);
-      const biayaPondok = getBiayaPondokFor(isMondokStudent(s) ? "Ya" : "Tidak", gelKey);
-      document.getElementById("edMetaBiayaSekolah").textContent = biayaSekolah > 0 ? `Tagihan: ${fmtRp(biayaSekolah)}` : "Tagihan: Sesuai Gelombang";
-      document.getElementById("edMetaBiayaPondok").textContent = `Tagihan: ${fmtRp(biayaPondok || BIAYA_PONDOK_TETAP)}`;
-
-      setVal("ed_bayar_awal_sekolah_locked", fmtRp(dpSekolah ? parseSheetNumber(dpSekolah.nominal) : (s.dibayar_awal || 0)));
-      setVal("ed_metode_awal_sekolah_locked", dpSekolah?.metode || s.metode_bayar || "-");
-      document.getElementById("edPayHistorySekolah").textContent = extraSekolah.length
-        ? "Riwayat cicilan sekolah: " + extraSekolah.map(p => `${p.jenis} ${fmtRp(parseSheetNumber(p.nominal))} (${p.metode || "-"})`).join(" • ")
-        : "Riwayat cicilan sekolah: belum ada";
-
-      setVal("ed_bayar_awal_pondok_locked", fmtRp(dpPondok ? parseSheetNumber(dpPondok.nominal) : 0));
-      setVal("ed_metode_awal_pondok_locked", dpPondok?.metode || "Belum Bayar");
-      document.getElementById("edPayHistoryPondok").textContent = extraPondok.length
-        ? "Riwayat cicilan pondok: " + extraPondok.map(p => `${p.jenis} ${fmtRp(parseSheetNumber(p.nominal))} (${p.metode || "-"})`).join(" • ")
-        : "Riwayat cicilan pondok: belum ada";
-
-      syncEditCicilanOptions(s.no_reg);
-      setVal("ed_nominal_bayar_sekolah", "0");
-      setVal("ed_nominal_bayar_pondok", "0");
-
-      editStep = 1;
-      renderEditStep();
-      document.getElementById("detailViewCard").classList.add("hidden");
-      document.getElementById("editFormCard").classList.remove("hidden");
-    }
-
-    function cancelEditMode() {
-      document.getElementById("editFormCard").classList.add("hidden");
-      document.getElementById("detailViewCard").classList.remove("hidden");
+      document.getElementById("editStepper").innerHTML = [1, 2, 3, 4, 5].map(n => {
+        const cls = n === editStep ? "active" : (n < editStep ? "done" : "");
+        return `<div class="step-pill ${cls}"></div>`;
+      }).join("");
+      document.getElementById("btnEditPrev").textContent = editStep === 1 ? "Batal" : "Kembali";
+      document.getElementById("btnEditNext").textContent = editStep === 5 ? "Simpan Perubahan" : "Lanjut";
     }
 
     function prevEditStep() {
-      if (editStep === 1) return cancelEditMode();
+      if (editStep === 1) {
+        document.getElementById("editFormCard").classList.add("hidden");
+        document.getElementById("detailViewCard").classList.remove("hidden");
+        return;
+      }
       editStep--;
       renderEditStep();
     }
 
     async function nextEditStep() {
-      if (editStep < 5) { editStep++; renderEditStep(); return; }
+      if (editStep < 5) {
+        editStep++;
+        renderEditStep();
+        return;
+      }
       await saveEditStudent();
+    }
+
+    async function saveEditStudent() {
+      if (!selectedStudent) return;
+      const up = (id) => (document.getElementById(id)?.value || "").trim().toUpperCase();
+      const raw = (id) => (document.getElementById(id)?.value || "").trim();
+
+      const jalan = up("ed_kampung_jalan");
+      const rt = pad3(raw("ed_rt_no"));
+      const rw = pad3(raw("ed_rw_no"));
+      const desa = up("ed_desa_kelurahan");
+      const kec = up("ed_kecamatan");
+      const kab = up("ed_kab_kota");
+      const prov = up("ed_provinsi");
+      const tempat = up("ed_tempat_lahir");
+      const tgl = raw("ed_tgl_lahir");
+      const jenjang = raw("ed_jenjang");
+      const kategori = raw("ed_kategori");
+      const asalJenjang = raw("ed_asal_sekolah_jenjang");
+      const daftarKelas = normalizeKelasCode(raw("ed_daftar_kelas"));
+      const mondokVal = raw("ed_mondok");
+      const showSurat = needsSuratKeterangan(kategori);
+
+      const fields = {
+        gelombang: raw("ed_gelombang"),
+        jenjang,
+        mondok: mondokVal,
+        kategori,
+        asal_alumni: kategori === "Alumni" ? (jenjang === "MA" ? "MTs El-Syarief" : raw("ed_asal_alumni")) : "-",
+        nama_lengkap: up("ed_nama_lengkap"),
+        jk: normalizeJKFull(raw("ed_jk")),
+        ukuran_seragam: raw("ed_ukuran_seragam"),
+        nisn: raw("ed_nisn"),
+        nik: raw("ed_nik"),
+        no_kk: raw("ed_no_kk"),
+        no_hp_siswa: raw("ed_no_hp_siswa") || "-",
+        tempat_lahir: tempat,
+        tgl_lahir: tgl,
+        ttl: [tempat, tgl].filter(Boolean).join(", "),
+        asal_sekolah_jenjang: asalJenjang,
+        daftar_kelas: daftarKelas,
+        asal_sekolah: up("ed_asal_sekolah"),
+        kampung_perum_jalan: jalan,
+        rt_no: rt,
+        rw_no: rw,
+        kampung_rt_rw: `${jalan} RT ${rt} RW ${rw}`,
+        desa_kelurahan: desa,
+        kecamatan: kec,
+        kab_kota: kab,
+        provinsi: prov,
+        alamat: `${jalan} RT ${rt} RW ${rw}, ${desa}, ${kec}, ${kab}, ${prov}`,
+        nama_ayah: up("ed_nama_ayah"),
+        nik_ayah: raw("ed_nik_ayah"),
+        kerja_ayah: up("ed_kerja_ayah"),
+        nama_ibu: up("ed_nama_ibu"),
+        nik_ibu: raw("ed_nik_ibu"),
+        kerja_ibu: up("ed_kerja_ibu"),
+        no_wa: raw("ed_no_wa"),
+        penghasilan_ortu: formatPenghasilanLabel(raw("ed_penghasilan_ortu") || "-"),
+        catatan_operator: up("ed_catatan_operator")
+      };
+
+      ALL_CHECKLIST_ITEMS.forEach(c => {
+        if (c.key === SURAT_KET_ITEM.key) {
+          const val = showSurat ? (raw("ed_" + c.key) || "Belum Diserahkan") : "-";
+          fields[c.key] = val;
+          fields.surat_kematian_fisik = val;
+        } else {
+          fields[c.key] = raw("ed_" + c.key);
+        }
+      });
+
+      const res = await apiPost({ action: "operator_update_siswa", no_reg: selectedStudent.no_reg, fields });
+      if (!res.ok) return toast(res.error || "Gagal menyimpan perubahan.");
+
+      saveKelasForStudent(selectedStudent.no_reg, daftarKelas, asalJenjang);
+      await loadOperatorRekap();
+      await openStudentDetail(selectedStudent.no_reg, detailReturnView);
+      toast("Data siswa diperbarui.");
     }
 
     async function submitCicilanOperator(target) {
@@ -3137,232 +3325,180 @@
       const jenis = document.getElementById(isPondok ? "ed_jenis_bayar_pondok" : "ed_jenis_bayar_sekolah").value;
       const metode = document.getElementById(isPondok ? "ed_metode_bayar_pondok" : "ed_metode_bayar_sekolah").value;
       const nominal = parseRupiahNumber(document.getElementById(isPondok ? "ed_nominal_bayar_pondok" : "ed_nominal_bayar_sekolah").value);
-      if (nominal <= 0) return toast("Masukkan nominal cicilan lebih dari 0.");
+      if (!nominal || nominal <= 0) return toast(`Nominal cicilan ${isPondok ? "pondok" : "sekolah"} harus lebih dari 0.`);
 
-      const btn = document.getElementById(isPondok ? "btnAddPayPondok" : "btnAddPaySekolah");
-      btn.disabled = true;
-      try {
-        const res = await apiPost({
-          action: "tambah_pembayaran",
-          no_reg: selectedStudent.no_reg,
-          jenis,
-          metode,
-          nominal,
-          catatan: `${jenis} via menu edit operator`
-        });
-        if (!res.ok) return toast(res.error || "Gagal mencatat pembayaran.");
-        await loadOperatorRekap();
-        selectedStudent = opStudents.find(s => String(s.no_reg) === String(selectedStudent.no_reg)) || selectedStudent;
-        openEditMode();
-        editStep = 5;
-        renderEditStep();
-        renderBuktiA4Into("opBuktiCard", selectedStudent, getStudentPayments(selectedStudent.no_reg));
-        document.getElementById("opBuktiWrap").classList.remove("hidden");
-        toast(jenis + " berhasil dicatat.");
-      } catch (_) {
-      } finally {
-        btn.disabled = false;
-      }
+      const res = await apiPost({
+        action: "operator_tambah_pembayaran",
+        no_reg: selectedStudent.no_reg,
+        jenis,
+        metode,
+        nominal,
+        catatan: isPondok ? "Cicilan lanjutan Pondok" : "Cicilan lanjutan Sekolah"
+      });
+      if (!res.ok) return toast(res.error || "Gagal mencatat cicilan.");
+
+      await loadOperatorRekap();
+      await openStudentDetail(selectedStudent.no_reg, detailReturnView);
+      toast(`Cicilan ${isPondok ? "pondok" : "sekolah"} tercatat.`);
     }
 
-    async function saveEditStudent() {
-      if (!selectedStudent) return;
-      const nomS = parseRupiahNumber(document.getElementById("ed_nominal_bayar_sekolah").value);
-      const nomP = parseRupiahNumber(document.getElementById("ed_nominal_bayar_pondok").value);
-      if (nomS > 0 || nomP > 0) {
-        toast("Nominal cicilan baru terisi: klik tombol '+ Catat Cicilan' dulu atau kosongkan jadi 0.");
-        return;
-      }
-
-      const btn = document.getElementById("btnEditNext");
-      btn.disabled = true;
-      const U = (id) => document.getElementById(id).value.trim().toUpperCase();
-      const R = (id) => document.getElementById(id).value.trim();
-
-      const kelasEdit = normalizeKelasCode(R("ed_daftar_kelas"));
-      const jalanEdit = U("ed_kampung_jalan");
-      const rtEdit = pad3(R("ed_rt_no"));
-      const rwEdit = pad3(R("ed_rw_no"));
-      const tempatEdit = U("ed_tempat_lahir");
-      const tglEdit = R("ed_tgl_lahir");
-      const katEdit = R("ed_kategori");
-      const jenjangEdit = R("ed_jenjang");
-      const asalAlumniEdit = katEdit === "Alumni"
-        ? (jenjangEdit === "MA" ? "MTs El-Syarief" : (R("ed_asal_alumni") || "-"))
-        : "-";
-
-      const updates = {
-        gelombang: R("ed_gelombang"), jenjang: jenjangEdit, mondok: R("ed_mondok"),
-        kategori: katEdit, asal_alumni: asalAlumniEdit,
-        nama_lengkap: U("ed_nama_lengkap"), jk: normalizeJKFull(R("ed_jk")),
-        ukuran_seragam: R("ed_ukuran_seragam"),
-        nisn: R("ed_nisn"), nik: R("ed_nik"), no_kk: R("ed_no_kk"),
-        no_hp_siswa: R("ed_no_hp_siswa") || "-",
-        daftar_kelas: kelasEdit, asal_sekolah: U("ed_asal_sekolah"),
-        tempat_lahir: tempatEdit, tgl_lahir: tglEdit,
-        ttl: [tempatEdit, tglEdit].filter(Boolean).join(", "),
-        kampung_rt_rw: `${jalanEdit} RT ${rtEdit} RW ${rwEdit}`,
-        desa_kelurahan: U("ed_desa_kelurahan"), kecamatan: U("ed_kecamatan"),
-        kab_kota: U("ed_kab_kota"), provinsi: U("ed_provinsi"),
-        nama_ayah: U("ed_nama_ayah"), nik_ayah: R("ed_nik_ayah"), kerja_ayah: U("ed_kerja_ayah"),
-        nama_ibu: U("ed_nama_ibu"), nik_ibu: R("ed_nik_ibu"), kerja_ibu: U("ed_kerja_ibu"),
-        no_wa: R("ed_no_wa"),
-        penghasilan_ortu: formatPenghasilanLabel(R("ed_penghasilan_ortu") || "-"),
-        catatan_operator: U("ed_catatan_operator")
-      };
-      ALL_CHECKLIST_ITEMS.forEach(c => { updates[c.key] = R("ed_" + c.key); });
-      updates.surat_kematian_fisik = updates.cek_surat_ket;
-
-      try {
-        const res = await apiPost({ action: "edit_pendaftar", no_reg: selectedStudent.no_reg, updates });
-        if (!res.ok) return toast(res.error || "Gagal menyimpan perubahan.");
-        saveKelasForStudent(selectedStudent.no_reg, kelasEdit, R("ed_asal_sekolah_jenjang"));
-        await loadOperatorRekap();
-        selectedStudent = opStudents.find(s => String(s.no_reg) === String(selectedStudent.no_reg)) || selectedStudent;
-        openStudentDetail(selectedStudent.no_reg, detailReturnView);
-        renderBuktiA4Into("opBuktiCard", selectedStudent, getStudentPayments(selectedStudent.no_reg));
-        document.getElementById("opBuktiWrap").classList.remove("hidden");
-        toast("Data siswa diperbarui. Bukti A4 siap diunduh.");
-      } catch (_) {
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    /* ---------------- SUB-REKAP & KEUANGAN TERPISAH ---------------- */
+    /* ---------------- SUB-REKAP & KEUANGAN (LAYAR + JPG) ---------------- */
     function handleBackFromSub() {
-      if (currentView === "op-sub" && activeFinBucket) {
+      if (activeFinBucket) {
         activeFinBucket = "";
         activeFinJalurFilter = "Semua";
-        openOpSub("uang");
+        renderFinanceHub();
         return;
       }
       showView("op-rekap");
     }
 
     function openOpSub(type) {
-      const box = document.getElementById("opSubContainer");
+      activeFinBucket = "";
+      activeFinJalurFilter = "Semua";
+      const wrap = document.getElementById("opSubContainer");
       const title = document.getElementById("subTitle");
 
       if (type === "alumni" || type === "yatim" || type === "mondok") {
-        activeFinBucket = "";
-        title.textContent = type === "alumni" ? "Daftar Alumni" : (type === "yatim" ? "Daftar Yatim" : "Daftar Mondok");
-        const rows = type === "mondok"
-          ? opStudents.filter(s => isMondokStudent(s))
-          : opStudents.filter(s => String(s.kategori || "").toLowerCase() === type);
-        box.innerHTML = rows.length
-          ? rows.map(s => `
-              <div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')">
-                <div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)}</div></div>
-                <span class="badge-mini">${esc(s.jenjang)} • ${esc(normalizeJKFull(s.jk))}</span>
-              </div>
-            `).join("")
-          : `<div class="muted">Belum ada data.</div>`;
-      } else if (type === "seragam") {
-        activeFinBucket = "";
-        title.textContent = "Rekap Seragam (MTs & MA)";
-        const buildGroup = (jenjang) => {
-          const map = {};
-          opStudents
-            .filter(s => String(s.jenjang || "").toUpperCase() === jenjang.toUpperCase())
-            .forEach(s => {
-              const k = String(s.ukuran_seragam || "-").trim() || "-";
-              map[k] = (map[k] || 0) + 1;
-            });
-          const keys = Object.keys(map);
-          if (!keys.length) return `<div class="muted">Belum ada data seragam ${esc(jenjang)}.</div>`;
-          return `<div class="kv-list">${keys.map(k => `<div class="kv-item"><span>Ukuran ${esc(k)}</span><span>${esc(map[k])} siswa</span></div>`).join("")}</div>`;
-        };
-        box.innerHTML = `<div class="sub-group-title">MTs</div>${buildGroup("MTs")}<div class="sub-group-title">MA</div>${buildGroup("MA")}`;
-      } else {
-        activeFinBucket = "";
-        title.textContent = "Akumulasi Uang Masuk";
-        const fin = getFinanceTotals();
-        box.innerHTML = `
-          <button class="money-btn-tile" type="button" onclick="openFinanceDetail('MTS')">
-            <span>Uang Masuk MTs</span><strong>${esc(fmtRp(fin.mts))}</strong>
-          </button>
-          <button class="money-btn-tile" type="button" onclick="openFinanceDetail('MA')">
-            <span>Uang Masuk MA</span><strong>${esc(fmtRp(fin.ma))}</strong>
-          </button>
-          <button class="money-btn-tile" type="button" onclick="openFinanceDetail('PONDOK')">
-            <span>Uang Masuk Pondok</span><strong>${esc(fmtRp(fin.pondok))}</strong>
-          </button>
-          <div class="money-total-bar">
-            <span>Total Uang Masuk</span>
-            <span>${esc(fmtRp(fin.total))}</span>
+        const labelMap = { alumni: "Alumni", yatim: "Yatim", mondok: "Mondok" };
+        title.textContent = "Rincian " + labelMap[type];
+        const rows = opStudents.filter(s => {
+          if (type === "mondok") return isMondokStudent(s);
+          return String(s.kategori || "").toLowerCase() === type;
+        });
+        const mtsCount = rows.filter(s => String(s.jenjang || "").toUpperCase() === "MTS").length;
+        const maCount = rows.filter(s => String(s.jenjang || "").toUpperCase() === "MA").length;
+        wrap.innerHTML = `
+          <div class="section-head">${esc(labelMap[type])} — Total ${rows.length} (MTs: ${mtsCount} | MA: ${maCount})</div>
+          ${rows.length ? rows.map(s => `
+            <div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')">
+              <div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang)} • Kelas ${esc(getKelasForStudent(s))}</div></div>
+              <span class="badge-mini">${esc(s.gelombang)}</span>
+            </div>
+          `).join("") : `<div class="muted">Belum ada data.</div>`}
+        `;
+        showView("op-sub");
+        return;
+      }
+
+      if (type === "seragam") {
+        title.textContent = "Rekap Ukuran Seragam";
+        const sizes = ["S", "M", "L", "XL", "XXL"];
+        wrap.innerHTML = `
+          <div class="section-head">Rekap Ukuran Seragam</div>
+          <div class="kv-list">
+            ${sizes.map(sz => {
+              const cnt = opStudents.filter(s => String(s.ukuran_seragam || "").toUpperCase() === sz).length;
+              return `<div class="kv-item"><span>Ukuran ${sz}</span><span>${cnt} siswa</span></div>`;
+            }).join("")}
           </div>
         `;
+        showView("op-sub");
+        return;
       }
-      showView("op-sub");
+
+      if (type === "uang") {
+        renderFinanceHub();
+        showView("op-sub");
+      }
     }
 
-    function buildFinanceRows(bucket) {
-      const isPondok = bucket === "PONDOK";
-      const students = isPondok
-        ? opStudents.filter(s => isMondokStudent(s))
-        : opStudents.filter(s => String(s.jenjang || "").toUpperCase() === bucket);
+    function renderFinanceHub() {
+      const wrap = document.getElementById("opSubContainer");
+      const title = document.getElementById("subTitle");
+      const fin = getFinanceTotals();
 
-      return students.map(s => {
-        const pays = getStudentPayments(s.no_reg);
-        const amount = pays.reduce((sum, r) => {
-          const rIsPondok = isPondokPaymentRow(r);
-          if (isPondok && rIsPondok) return sum + parseSheetNumber(r.nominal);
-          if (!isPondok && !rIsPondok) return sum + parseSheetNumber(r.nominal);
-          return sum;
-        }, 0);
-
-        return {
-          no_reg: s.no_reg,
-          nama: s.nama_lengkap || "-",
-          jk: normalizeJKShort(s.jk),
-          jenjang: s.jenjang || "-",
-          kelas: getKelasForStudent(s),
-          gel: normalizeGelombangKey(s.gelombang).replace("Gelombang ", "Gel. "),
-          jalur: s.kategori || "Reguler",
-          uang_masuk: amount
-        };
-      });
+      title.textContent = "Uang Masuk";
+      wrap.innerHTML = `
+        <div class="section-head">Pilih Rincian Uang Masuk</div>
+        <button class="money-btn-tile" type="button" onclick="openFinanceBucket('MTs')">
+          <span>Uang Masuk MTs</span>
+          <strong>${esc(fmtRp(fin.mts))}</strong>
+        </button>
+        <button class="money-btn-tile" type="button" onclick="openFinanceBucket('MA')">
+          <span>Uang Masuk MA</span>
+          <strong>${esc(fmtRp(fin.ma))}</strong>
+        </button>
+        <button class="money-btn-tile" type="button" onclick="openFinanceBucket('Pondok')">
+          <span>Uang Masuk Pondok</span>
+          <strong>${esc(fmtRp(fin.pondok))}</strong>
+        </button>
+        <div class="money-total-bar">
+          <span>Total Keseluruhan</span>
+          <span>${esc(fmtRp(fin.total))}</span>
+        </div>
+      `;
     }
 
-    function openFinanceDetail(bucket) {
+    function openFinanceBucket(bucket) {
       activeFinBucket = bucket;
       activeFinJalurFilter = "Semua";
-      renderFinanceDetailView();
-      showView("op-sub");
+      renderFinanceBucketDetail();
     }
 
     function setFinanceJalurFilter(jalur) {
       activeFinJalurFilter = jalur;
-      renderFinanceDetailView();
+      renderFinanceBucketDetail();
     }
 
-    function renderFinanceDetailView() {
-      const bucket = activeFinBucket;
-      const isPondok = bucket === "PONDOK";
-      const title = document.getElementById("subTitle");
-      const box = document.getElementById("opSubContainer");
-      title.textContent = isPondok ? "Rincian Uang Masuk Pondok" : `Rincian Uang Masuk ${bucket}`;
+    function getFinanceBucketRows(bucket, jalurFilter = "Semua") {
+      const studentMap = {};
+      opStudents.forEach(s => { studentMap[String(s.no_reg || "").trim()] = s; });
 
-      let rows = buildFinanceRows(bucket);
-      if (!isPondok && activeFinJalurFilter !== "Semua") {
-        if (activeFinJalurFilter === "NOL") rows = rows.filter(r => r.uang_masuk === 0);
-        else rows = rows.filter(r => String(r.jalur).toLowerCase() === activeFinJalurFilter.toLowerCase());
+      const rows = [];
+      if (opPayments.length > 0) {
+        opPayments.forEach(r => {
+          const reg = String(r.no_reg || "").trim();
+          const s = studentMap[reg] || {};
+          const isPondok = isPondokPaymentRow(r);
+          const jenjang = String(s.jenjang || "").toUpperCase();
+          if (bucket === "Pondok" && !isPondok) return;
+          if (bucket === "MTs" && (isPondok || jenjang !== "MTS")) return;
+          if (bucket === "MA" && (isPondok || jenjang !== "MA")) return;
+
+          const nom = parseSheetNumber(r.nominal);
+          const jalur = String(s.kategori || "Reguler");
+          if (bucket !== "Pondok") {
+            if (jalurFilter === "Rp 0" && nom !== 0) return;
+            if (jalurFilter !== "Semua" && jalurFilter !== "Rp 0" && jalur.toLowerCase() !== jalurFilter.toLowerCase()) return;
+          }
+
+          rows.push({
+            no_reg: reg,
+            nama: s.nama_lengkap || reg,
+            jk: normalizeJKShort(s.jk),
+            jenjang: jenjang || "-",
+            kelas: getKelasForStudent(s),
+            gel: normalizeGelombangKey(s.gelombang).replace("Gelombang ", "Gel. "),
+            jalur,
+            nominal: nom
+          });
+        });
       }
+      return rows;
+    }
 
-      const totalAmount = rows.reduce((a, b) => a + b.uang_masuk, 0);
+    function renderFinanceBucketDetail() {
+      const wrap = document.getElementById("opSubContainer");
+      const title = document.getElementById("subTitle");
+      const bucket = activeFinBucket;
+      const isPondok = bucket === "Pondok";
+      const rows = getFinanceBucketRows(bucket, activeFinJalurFilter);
+      const total = rows.reduce((acc, r) => acc + r.nominal, 0);
 
-      const filterHtml = isPondok ? "" : `
+      title.textContent = `Rincian Uang Masuk ${bucket}`;
+
+      const filterBarHtml = isPondok ? "" : `
         <div class="filter-row" style="grid-template-columns: repeat(5, 1fr); margin-bottom:10px;">
-          ${[
-            ["Semua", "Semua"],
-            ["NOL", "Rp 0"],
-            ["Reguler", "Reguler"],
-            ["Alumni", "Alumni"],
-            ["Yatim", "Yatim"]
-          ].map(([k, lbl]) => `<button class="filter-btn ${activeFinJalurFilter === k ? "active" : ""}" type="button" onclick="setFinanceJalurFilter('${k}')">${lbl}</button>`).join("")}
+          ${["Semua", "Rp 0", "Reguler", "Alumni", "Yatim"].map(f => `
+            <button class="filter-btn ${activeFinJalurFilter === f ? "active" : ""}" type="button" onclick="setFinanceJalurFilter('${f}')">${f}</button>
+          `).join("")}
         </div>
       `;
+
+      const colGroupHtml = isPondok
+        ? `<colgroup><col style="width:9%"><col style="width:31%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:13%"><col style="width:15%"></colgroup>`
+        : `<colgroup><col style="width:8%"><col style="width:27%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:21%"></colgroup>`;
 
       const headersHtml = isPondok
         ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th>Uang Masuk</th>`
@@ -3370,89 +3506,91 @@
 
       const bodyHtml = rows.length
         ? rows.map((r, i) => `
-            <tr onclick="openStudentDetail('${esc(r.no_reg)}', 'op-sub')" style="cursor:pointer;">
-              <td>${i + 1}</td>
-              <td>${esc(r.nama)}</td>
-              <td>${esc(r.jk)}</td>
-              ${isPondok ? `<td>${esc(r.jenjang)}</td>` : ""}
-              <td>${esc(r.kelas)}</td>
-              <td>${esc(r.gel)}</td>
-              ${!isPondok ? `<td>${esc(r.jalur)}</td>` : ""}
-              <td><strong>${esc(fmtRp(r.uang_masuk))}</strong></td>
+            <tr>
+              <td class="c-center">${i + 1}</td>
+              <td class="c-left">${esc(r.nama)}</td>
+              <td class="c-center">${esc(r.jk)}</td>
+              ${isPondok ? `<td class="c-center">${esc(r.jenjang)}</td>` : ""}
+              <td class="c-center">${esc(r.kelas)}</td>
+              <td class="c-center">${esc(r.gel)}</td>
+              ${!isPondok ? `<td class="c-center">${esc(r.jalur)}</td>` : ""}
+              <td class="c-right">${esc(fmtRp(r.nominal))}</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="${isPondok ? 7 : 8}" class="muted">Belum ada data siswa.</td></tr>`;
+        : `<tr><td colspan="${isPondok ? 7 : 7}" class="c-center muted">Belum ada data siswa.</td></tr>`;
 
-      box.innerHTML = `
-        <div class="nav-actions" style="margin-top:0; margin-bottom:10px;">
+      const totalColspan = isPondok ? 6 : 6;
+
+      wrap.innerHTML = `
+        <div class="nav-actions" style="margin-top:0;margin-bottom:10px;">
           <button class="btn btn-gold" type="button" onclick="downloadFinanceJPG()">Download JPG</button>
           <button class="btn btn-blue" type="button" onclick="exportFinanceExcel()">Excel</button>
         </div>
-        ${filterHtml}
+        ${filterBarHtml}
         <div class="table-scroll">
           <table class="fin-table">
+            ${colGroupHtml}
             <thead><tr>${headersHtml}</tr></thead>
-            <tbody>
-              ${bodyHtml}
+            <tbody>${bodyHtml}</tbody>
+            <tfoot>
               <tr class="total-row">
-                <td colspan="${isPondok ? 6 : 7}">Total Uang Masuk</td>
-                <td>${esc(fmtRp(totalAmount))}</td>
+                <td colspan="${totalColspan}" class="c-left">Total Uang Masuk</td>
+                <td class="c-right">${esc(fmtRp(total))}</td>
               </tr>
-            </tbody>
+            </tfoot>
           </table>
         </div>
       `;
     }
 
     async function downloadFinanceJPG() {
-      const bucket = activeFinBucket || "MTS";
-      const isPondok = bucket === "PONDOK";
-      let rows = buildFinanceRows(bucket);
-      if (!isPondok && activeFinJalurFilter !== "Semua") {
-        if (activeFinJalurFilter === "NOL") rows = rows.filter(r => r.uang_masuk === 0);
-        else rows = rows.filter(r => String(r.jalur).toLowerCase() === activeFinJalurFilter.toLowerCase());
-      }
-      const totalAmount = rows.reduce((a, b) => a + b.uang_masuk, 0);
+      const bucket = activeFinBucket || "MTs";
+      const isPondok = bucket === "Pondok";
+      const rows = getFinanceBucketRows(bucket, activeFinJalurFilter);
+      const total = rows.reduce((acc, r) => acc + r.nominal, 0);
       const now = new Date();
 
-      const thHtml = isPondok
-        ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th style="text-align:right;">Uang Masuk</th>`
-        : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th style="text-align:right;">Uang Masuk</th>`;
+      const colGroupHtml = isPondok
+        ? `<colgroup><col style="width:7%"><col style="width:33%"><col style="width:8%"><col style="width:12%"><col style="width:10%"><col style="width:13%"><col style="width:17%"></colgroup>`
+        : `<colgroup><col style="width:7%"><col style="width:30%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:19%"></colgroup>`;
 
-      const trHtml = rows.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${esc(r.nama)}</td>
-          <td>${esc(r.jk)}</td>
-          ${isPondok ? `<td>${esc(r.jenjang)}</td>` : ""}
-          <td>${esc(r.kelas)}</td>
-          <td>${esc(r.gel)}</td>
-          ${!isPondok ? `<td>${esc(r.jalur)}</td>` : ""}
-          <td style="text-align:right;font-weight:700;">${esc(fmtRp(r.uang_masuk))}</td>
-        </tr>
-      `).join("");
+      const headersHtml = isPondok
+        ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th>Uang Masuk</th>`
+        : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
 
-      const holder = document.getElementById("opFinPrintCard");
-      holder.innerHTML = `
+      const bodyHtml = rows.length
+        ? rows.map((r, i) => `
+            <tr>
+              <td style="text-align:center;">${i + 1}</td>
+              <td style="text-align:left;">${esc(r.nama)}</td>
+              <td style="text-align:center;">${esc(r.jk)}</td>
+              ${isPondok ? `<td style="text-align:center;">${esc(r.jenjang)}</td>` : ""}
+              <td style="text-align:center;">${esc(r.kelas)}</td>
+              <td style="text-align:center;">${esc(r.gel)}</td>
+              ${!isPondok ? `<td style="text-align:center;">${esc(r.jalur)}</td>` : ""}
+              <td style="text-align:right;font-weight:700;">${esc(fmtRp(r.nominal))}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada data siswa.</td></tr>`;
+
+      const card = document.getElementById("opFinPrintCard");
+      card.innerHTML = `
         <div class="rekap-jpg-kop">
           <img src="./icon-512.png" alt="Logo" />
           <div>
-            <h3>RINCIAN UANG MASUK ${esc(bucket)}</h3>
-            <div>MTs &amp; MA El-Syarief • TA ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div>
+            <h3>RINCIAN UANG MASUK ${esc(bucket.toUpperCase())}</h3>
+            <div>MTs &amp; MA El-Syarief • TA ${esc(opDashboard?.tahun_ajaran || "2027/2028")}${!isPondok && activeFinJalurFilter !== "Semua" ? " • Filter: " + esc(activeFinJalurFilter) : ""}</div>
           </div>
         </div>
         <div class="rekap-jpg-body">
-          <table style="width:100%;border-collapse:collapse;font-size:12.5px;color:#071122;">
-            <thead>
-              <tr style="background:#eef4fa;color:#102a49;border-bottom:2px solid #102a49;">
-                ${thHtml}
-              </tr>
-            </thead>
-            <tbody>${trHtml}</tbody>
+          <table class="jpg-fin-table">
+            ${colGroupHtml}
+            <thead><tr>${headersHtml}</tr></thead>
+            <tbody>${bodyHtml}</tbody>
             <tfoot>
-              <tr style="background:#f1f5f9;font-weight:900;color:#102a49;border-top:2px solid #102a49;">
-                <td colspan="${isPondok ? 6 : 7}" style="padding:10px 8px;">Total Uang Masuk</td>
-                <td style="padding:10px 8px;text-align:right;">${esc(fmtRp(totalAmount))}</td>
+              <tr>
+                <td colspan="6" style="text-align:left;">Total Uang Masuk</td>
+                <td style="text-align:right;">${esc(fmtRp(total))}</td>
               </tr>
             </tfoot>
           </table>
@@ -3460,141 +3598,142 @@
         <div class="rekap-jpg-foot">Tanggal update : ${esc(formatTanggalUpdateShortID(now))} pada pukul : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
       `;
 
-      const canvas = await html2canvas(holder, { scale: 2, backgroundColor: "#ffffff" });
+      const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#ffffff" });
       const link = document.createElement("a");
-      link.download = `UANG-MASUK-${bucket}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
+      link.download = `UANG-MASUK-${bucket.toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
       link.href = canvas.toDataURL("image/jpeg", 0.95);
       link.click();
     }
 
     function exportFinanceExcel() {
-      const bucket = activeFinBucket || "MTS";
-      const isPondok = bucket === "PONDOK";
-      let rows = buildFinanceRows(bucket);
-      if (!isPondok && activeFinJalurFilter !== "Semua") {
-        if (activeFinJalurFilter === "NOL") rows = rows.filter(r => r.uang_masuk === 0);
-        else rows = rows.filter(r => String(r.jalur).toLowerCase() === activeFinJalurFilter.toLowerCase());
-      }
-      const totalAmount = rows.reduce((a, b) => a + b.uang_masuk, 0);
-
-      const sheetRows = rows.map((r, i) => {
-        const base = { No: i + 1, "Nama Siswa": r.nama, "L/P": r.jk };
-        if (isPondok) base.Jenjang = r.jenjang;
-        base.Kelas = r.kelas;
-        base["Gel."] = r.gel;
-        if (!isPondok) base.Jalur = r.jalur;
-        base["Uang Masuk"] = r.uang_masuk;
-        return base;
-      });
-      sheetRows.push({ "Nama Siswa": "Total Uang Masuk", "Uang Masuk": totalAmount });
-
-      const ws = XLSX.utils.json_to_sheet(sheetRows);
+      const bucket = activeFinBucket || "MTs";
+      const rows = getFinanceBucketRows(bucket, activeFinJalurFilter);
+      const data = rows.map((r, i) => ({
+        No: i + 1,
+        "Nama Siswa": r.nama,
+        "L/P": r.jk,
+        Jenjang: r.jenjang,
+        Kelas: r.kelas,
+        Gelombang: r.gel,
+        Jalur: r.jalur,
+        "Uang Masuk": r.nominal
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Uang_" + bucket);
-      XLSX.writeFile(wb, `Uang_Masuk_${bucket}_2027_2028.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, bucket);
+      const now = new Date();
+      XLSX.writeFile(wb, `UANG-MASUK-${bucket.toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
     }
 
     function exportExcelJenjang(jenjang) {
-      const rows = opStudents.filter(s => String(s.jenjang || "").toUpperCase() === jenjang.toUpperCase());
-      if (!rows.length) return toast("Tidak ada data " + jenjang + " untuk di-export.");
+      const rows = opStudents
+        .filter(s => String(s.jenjang || "").toUpperCase() === jenjang.toUpperCase())
+        .map((s, idx) => ({
+          No: idx + 1,
+          "No. Registrasi": s.no_reg,
+          "Nama Lengkap": s.nama_lengkap,
+          "L/P": normalizeJKShort(s.jk),
+          Kelas: getKelasForStudent(s),
+          Gelombang: normalizeGelombangKey(s.gelombang),
+          Jalur: s.kategori,
+          Mondok: isMondokStudent(s) ? "Ya" : "Tidak",
+          Seragam: s.ukuran_seragam,
+          "No. WA": s.no_wa
+        }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "PMB_" + jenjang);
-      XLSX.writeFile(wb, `PMB_ElSyarief_2027_2028_${jenjang}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, jenjang);
+      const now = new Date();
+      XLSX.writeFile(wb, `PMB-${jenjang}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
     }
 
     function openResetModal() {
       document.getElementById("resetPassInput").value = "";
       document.getElementById("modalReset").classList.add("open");
-      setTimeout(() => document.getElementById("resetPassInput")?.focus(), 40);
     }
 
-    function closeResetModal() { document.getElementById("modalReset").classList.remove("open"); }
+    function closeResetModal() {
+      document.getElementById("modalReset").classList.remove("open");
+    }
 
     async function submitResetPercobaan() {
       const pwd = document.getElementById("resetPassInput").value.trim();
-      if (pwd !== RESET_PWD_EXPECTED) return toast("Password reset harus pmb2027.");
-
+      if (pwd !== RESET_PWD_EXPECTED) return toast("Password reset salah.");
       const btn = document.getElementById("btnDoReset");
       btn.disabled = true;
       try {
-        const res = await apiPost({ action: "reset_percobaan", reset_password: pwd });
-        if (!res.ok) return toast(res.error || "Gagal reset percobaan.");
+        const res = await apiPost({ action: "operator_reset_percobaan", password_reset: pwd });
+        if (!res.ok) return toast(res.error || "Reset gagal.");
+        localStorage.removeItem(KELAS_MAP_KEY);
         closeResetModal();
         await loadOperatorRekap();
-        toast("Data pendaftar & pembayaran berhasil direset.");
-      } catch (_) {
+        toast("Data percobaan berhasil direset.");
       } finally {
         btn.disabled = false;
       }
     }
 
-    /* ---------------- PWA & INIT ---------------- */
+    async function loadGelombangInfo() {
+      try {
+        const res = await fetch(API_URL + "?action=gelombang_info");
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.items) && data.items.length) {
+          serverGelombang = data.items;
+          document.getElementById("gelombangList").innerHTML = data.items.map(g =>
+            `<div class="gel-item"><span>${esc(g.gelombang || g.nama)}</span><strong>${esc(g.rentang || g.keterangan || "-")}</strong></div>`
+          ).join("");
+        }
+      } catch (_) {}
+    }
+
+    function installPWA() {
+      if (!deferredInstallPrompt) return toast("Gunakan menu browser untuk menginstall aplikasi.");
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
       document.getElementById("btnInstallPwa")?.classList.remove("hidden");
     });
 
-    async function installPWA() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById("btnInstallPwa")?.classList.add("hidden");
-    }
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".op-menu-wrap")) closeOpPopover();
-    });
+    document.addEventListener("click", () => closeOpPopover());
 
     document.addEventListener("input", (e) => {
       const el = e.target;
-      if (!el) return;
-      if (el.id === "rt_no" || el.id === "rw_no" || el.id === "ed_rt_no" || el.id === "ed_rw_no") {
-        el.value = digitsOnly(el.value).slice(0, 3);
-      }
+      if (!(el instanceof HTMLElement)) return;
       if (el.classList.contains("upper-input")) {
         const pos = el.selectionStart;
         el.value = el.value.toUpperCase();
-        try { el.setSelectionRange(pos, pos); } catch (_) {}
+        if (pos !== null) el.setSelectionRange(pos, pos);
       }
-      if (el.classList.contains("rupiah-input")) el.value = formatRupiahDots(el.value);
+      if (el.classList.contains("rupiah-input")) {
+        const pos = el.selectionStart;
+        el.value = formatRupiahDots(el.value);
+        if (pos !== null) el.setSelectionRange(el.value.length, el.value.length);
+      }
       if (el.closest("#view-form")) saveDraft();
     });
 
-    document.addEventListener("DOMContentLoaded", async () => {
+    (async function init() {
       initChecklist();
       initKelasFilterButtons();
       applyLockedGelombang();
-      syncPaymentStepVisibility();
       syncTopActionIcon();
       updateClockBar();
       setInterval(updateClockBar, 1000);
-
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-
-      try {
-        const res = await fetch(API_URL + "?action=public_config");
-        const cfg = await res.json();
-        if (cfg.ok && Array.isArray(cfg.gelombang) && cfg.gelombang.length) {
-          serverGelombang = cfg.gelombang;
-          document.getElementById("gelombangList").innerHTML = cfg.gelombang.map(g =>
-            `<div class="gel-item"><span>${esc(g.nama || g.gelombang || "Gelombang")}</span><strong>${esc(g.periode || g.rentang || "-")}</strong></div>`
-          ).join("");
-          syncPaymentStepVisibility();
-        }
-      } catch (_) {}
-
+      loadGelombangInfo();
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
       if (opToken) {
         try {
           await loadOperatorRekap();
           showView("op-rekap");
+          return;
         } catch (_) {}
       }
-    });
+      showView("home");
+    })();
   </script>
 </body>
 </html>
