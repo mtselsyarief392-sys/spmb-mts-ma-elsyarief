@@ -1043,8 +1043,7 @@
           </div>
         </div>
       </section>
-
-      <!-- BUKTI PUBLIK -->
+<!-- BUKTI PUBLIK -->
       <section id="view-bukti" class="hidden">
         <div class="sub-nav">
           <span class="sub-nav-title">Bukti Pendaftaran (A4)</span>
@@ -1455,7 +1454,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS-U_gbSCq1v0jDUuuiMcBuEaJ9nq3RsFNhzIaLmtEKW1G/exec";
     const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V6";
@@ -1761,6 +1759,7 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.remove("show"), ms);
     }
+
     function showView(name) {
       closeOpPopover();
       currentView = name;
