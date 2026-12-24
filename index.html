@@ -2234,19 +2234,39 @@
           berkasRows.push(rRow("Surat Keterangan", p.cek_surat_ket));
         }
 
-        const isGratisSekolah = (p.kategori === "Yatim") || (p.kategori === "Alumni" && isAlumniGratisForGelombang(p.gelombang));
+        const gelVal = p.gelombang || detectLockedGelombang(new Date());
+        const isGratisSekolah =
+          String(p.kategori || "").toLowerCase() === "yatim" ||
+          (String(p.kategori || "").toLowerCase() === "alumni" && isAlumniGratisForGelombang(gelVal));
+
         const payRows = [
-          rRow("Pembayaran Awal Sekolah", formatPaymentComponentText(p.dibayar_awal_sekolah, p.metode_bayar_sekolah, p.biaya_sekolah_acuan, isGratisSekolah))
+          rRow(
+            "Pembayaran Awal Sekolah",
+            formatPaymentComponentText(
+              parseSheetNumber(p.dibayar_awal_sekolah),
+              p.metode_bayar_sekolah,
+              parseSheetNumber(p.biaya_sekolah_acuan),
+              isGratisSekolah
+            )
+          )
         ];
-        if (p.mondok === "Ya") {
+        if (String(p.mondok || "") === "Ya") {
           payRows.push(
-            rRow("Pembayaran Awal Pondok", formatPaymentComponentText(p.dibayar_awal_pondok, p.metode_bayar_pondok, p.biaya_pondok_acuan, false))
+            rRow(
+              "Pembayaran Awal Pondok",
+              formatPaymentComponentText(
+                parseSheetNumber(p.dibayar_awal_pondok),
+                p.metode_bayar_pondok,
+                parseSheetNumber(p.biaya_pondok_acuan),
+                false
+              )
+            )
           );
         }
 
         wrap.innerHTML = `
           <div class="review-sec">A. Jalur &amp; Gelombang</div>
-          ${rRow("Gelombang", p.gelombang)}
+          ${rRow("Gelombang", gelVal)}
           ${rRow("Daftar ke jenjang", p.jenjang)}
           ${rRow("Daftar Pondok", p.mondok)}
           ${rRow("Jalur Pendaftaran", p.kategori)}
@@ -2279,7 +2299,7 @@
           ${rRow("Nama Ibu", p.nama_ibu)}
           ${rRow("NIK Ibu", p.nik_ibu)}
           ${rRow("Pekerjaan Ibu", p.kerja_ibu)}
-          ${rRow("Nomor WA Orang Tua", p.no_wa)}
+          ${rRow("No. WA Orang Tua", p.no_wa)}
           ${rRow("Penghasilan Ortu", formatPenghasilanLabel(p.penghasilan_ortu))}
 
           <div class="review-sec">D. Checklist Berkas</div>
@@ -2289,7 +2309,7 @@
           ${payRows.join("")}
         `;
       } catch (err) {
-        wrap.innerHTML = `<div class="muted">Gagal memuat ringkasan review. Silakan cek kembali isian tahap sebelumnya.</div>`;
+        wrap.innerHTML = `<div class="muted">Gagal memuat ringkasan review: ${esc(err?.message || err)}</div>`;
       }
     }
 
