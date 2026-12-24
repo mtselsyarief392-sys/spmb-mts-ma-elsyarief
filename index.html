@@ -780,23 +780,9 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 22, 41, 0.84); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
     .modal-box { width: 100%; max-width: 420px; background: var(--blue-800); border: 1px solid var(--gold-500); border-radius: 18px; padding: 18px; }
-
-    /* Modal Peringatan Merah di Tengah Layar */
-    .alert-backdrop { position: fixed; inset: 0; background: rgba(8, 12, 24, 0.84); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 95; }
-    .alert-backdrop.open { display: flex; }
-    .alert-box {
-      width: 100%;
-      max-width: 390px;
-      background: linear-gradient(180deg, #3b0d14 0%, #1d070b 100%);
-      border: 2px solid #ef4444;
-      border-radius: 18px;
-      padding: 20px 18px;
-      text-align: center;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
-    }
-    .alert-title { font-size: 16px; font-weight: 900; color: #fecaca; margin-bottom: 8px; }
-    .alert-msg { font-size: 13px; line-height: 1.5; color: #fee2e2; margin-bottom: 16px; word-break: break-word; }
-
+    .modal-box.alert-box { background: #2a0c12; border-color: #ef4444; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55); }
+    .alert-title { font-size: 15px; font-weight: 900; color: #fecaca; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .alert-msg { font-size: 13px; line-height: 1.5; color: #fee2e2; margin-bottom: 14px; }
     .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 440px; width: calc(100% - 28px); background: var(--blue-700); border: 1px solid var(--gold-400); color: var(--text-main); padding: 11px 14px; border-radius: 12px; font-size: 12px; text-align: center; z-index: 80; display: none; }
     .toast.show { display: block; }
     .muted { color: var(--text-muted); font-size: 12px; }
@@ -1419,7 +1405,7 @@
     </main>
   </div>
 
-  <!-- OFFSCREEN JPG REKAP & KEUANGAN -->
+<!-- OFFSCREEN JPG REKAP & KEUANGAN -->
   <div class="offscreen-holder">
     <div id="opRekapPrintCard" class="rekap-jpg-sheet"></div>
     <div id="opFinPrintCard" class="rekap-jpg-sheet"></div>
@@ -1459,12 +1445,12 @@
     </div>
   </div>
 
-  <!-- MODAL PERINGATAN MERAH DI TENGAH LAYAR -->
-  <div id="modalAlert" class="alert-backdrop" onclick="if(event.target===this)closeAlertModal()">
-    <div class="alert-box">
-      <div class="alert-title">⚠️ Peringatan</div>
+  <!-- MODAL PERINGATAN MERAH -->
+  <div id="modalAlert" class="modal-backdrop">
+    <div class="modal-box alert-box">
+      <div id="alertModalTitle" class="alert-title">⚠️ Peringatan</div>
       <div id="alertModalMsg" class="alert-msg">Terjadi kesalahan.</div>
-      <button class="btn btn-danger" type="button" onclick="closeAlertModal()">Tutup</button>
+      <button class="btn btn-danger" type="button" onclick="closeAlertModal()">Mengerti</button>
     </div>
   </div>
 
@@ -1528,14 +1514,6 @@
     let activeFinBucket = "";
     let activeFinJalurFilter = "Semua";
 
-    function showAlertModal(msg) {
-      const el = document.getElementById("alertModalMsg");
-      const modal = document.getElementById("modalAlert");
-      if (el) el.textContent = String(msg || "Terjadi kesalahan.");
-      if (modal) modal.classList.add("open");
-    }
-    function closeAlertModal() { document.getElementById("modalAlert")?.classList.remove("open"); }
-
     function esc(v) {
       return String(v ?? "")
         .replace(/&/g, "&amp;")
@@ -1544,15 +1522,21 @@
         .replace(/"/g, "&quot;");
     }
 
-    function digitsOnly(v) { return String(v ?? "").replace(/\D/g, ""); }
+    function digitsOnly(v) {
+      return String(v ?? "").replace(/\D/g, "");
+    }
+
     function formatRupiahDots(v) {
       const clean = digitsOnly(v);
-      return clean ? Number(clean).toLocaleString("id-ID") : "0";
+      if (!clean) return "0";
+      return Number(clean).toLocaleString("id-ID");
     }
+
     function parseRupiahNumber(v) {
       const clean = digitsOnly(v);
       return clean ? Number(clean) : 0;
     }
+
     function parseSheetNumber(v) {
       if (typeof v === "number") return Number.isFinite(v) ? v : 0;
       const s = String(v ?? "0").trim();
@@ -1561,6 +1545,7 @@
       const n = Number(normalized);
       return Number.isFinite(n) ? n : 0;
     }
+
     function parseBoolFlag(v, fallback = false) {
       if (typeof v === "boolean") return v;
       const s = String(v ?? "").trim().toUpperCase();
@@ -1568,20 +1553,42 @@
       if (s === "FALSE" || s === "0" || s === "TIDAK" || s === "T") return false;
       return fallback;
     }
-    function fmtRp(n) { return "Rp " + parseSheetNumber(n).toLocaleString("id-ID"); }
-    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function fmtRp(n) {
+      return "Rp " + parseSheetNumber(n).toLocaleString("id-ID");
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
     function pad3(n) {
       const d = digitsOnly(n).slice(0, 3);
       return d ? d.padStart(3, "0") : "000";
     }
-    function formatTanggalDDMMYYYY(date = new Date()) { return `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}`; }
-    function formatTanggalSuratID(date = new Date()) { return `${pad2(date.getDate())} ${BULAN_ID[date.getMonth()]} ${date.getFullYear()}`; }
-    function formatTanggalUpdateShortID(date = new Date()) { return `${pad2(date.getDate())} ${BULAN_SHORT_ID[date.getMonth()]} ${date.getFullYear()}`; }
-    function formatPrintTimestamp(date = new Date()) { return `${formatTanggalDDMMYYYY(date)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`; }
+
+    function formatTanggalDDMMYYYY(date = new Date()) {
+      return `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}`;
+    }
+
+    function formatTanggalSuratID(date = new Date()) {
+      return `${pad2(date.getDate())} ${BULAN_ID[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function formatTanggalUpdateShortID(date = new Date()) {
+      return `${pad2(date.getDate())} ${BULAN_SHORT_ID[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function formatPrintTimestamp(date = new Date()) {
+      return `${formatTanggalDDMMYYYY(date)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+    }
+
     function formatPenghasilanLabel(val) {
       const s = String(val || "").trim();
-      return (!s || s === "-") ? "-" : s.replace(/^<\s*Rp\./i, "≤ Rp.");
+      if (!s || s === "-") return "-";
+      return s.replace(/^<\s*Rp\./i, "≤ Rp.");
     }
+
     function pickStudentField(s, keys, fallback = "") {
       if (!s) return fallback;
       for (const k of keys) {
@@ -1590,63 +1597,93 @@
       }
       return fallback;
     }
-    function getStudentHpSiswa(s) { return pickStudentField(s, ["no_hp_siswa", "no_wa_siswa", "hp_siswa", "wa_siswa"], "-") || "-"; }
+
+    function getStudentHpSiswa(s) {
+      const v = pickStudentField(s, ["no_hp_siswa", "no_wa_siswa", "hp_siswa", "wa_siswa"], "-");
+      return v || "-";
+    }
+
     function getStudentTglLahir(s) {
       const direct = pickStudentField(s, ["tgl_lahir", "tanggal_lahir", "dob"], "");
       const raw = direct || String(s?.ttl || "");
       const mIso = raw.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
-      if (mIso) return `${mIso[1]}-${String(mIso[2]).padStart(2, "0")}-${String(mIso[3]).padStart(2, "0")}`;
+      if (mIso) {
+        return `${mIso[1]}-${String(mIso[2]).padStart(2, "0")}-${String(mIso[3]).padStart(2, "0")}`;
+      }
       const mId = raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{4})\b/);
-      if (mId) return `${mId[3]}-${String(mId[2]).padStart(2, "0")}-${String(mId[1]).padStart(2, "0")}`;
+      if (mId) {
+        return `${mId[3]}-${String(mId[2]).padStart(2, "0")}-${String(mId[1]).padStart(2, "0")}`;
+      }
       return "";
     }
-    function getStudentPenghasilan(s) { return formatPenghasilanLabel(pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-")); }
-    function getStudentSuratKet(s) { return pickStudentField(s, ["cek_surat_ket", "surat_kematian_fisik"], "Belum Diserahkan") || "Belum Diserahkan"; }
+
+    function getStudentPenghasilan(s) {
+      const raw = pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-");
+      return formatPenghasilanLabel(raw);
+    }
+
+    function getStudentSuratKet(s) {
+      const v = pickStudentField(s, ["cek_surat_ket", "surat_kematian_fisik"], "Belum Diserahkan");
+      return v || "Belum Diserahkan";
+    }
+
     function formatTTLDDMMYYYY(ttl) {
       const s = String(ttl || "").trim();
       if (!s || s === "-") return "-";
-      return s.replace(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/g, (_, y, m, d) => `${String(d).padStart(2, "0")}-${String(m).padStart(2, "0")}-${y}`);
+      return s.replace(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/g, (_, y, m, d) => {
+        return `${String(d).padStart(2, "0")}-${String(m).padStart(2, "0")}-${y}`;
+      });
     }
+
     function normalizeJKFull(val) {
       const s = String(val || "").trim().toLowerCase();
       if (s === "l" || s.startsWith("laki")) return "Laki-laki";
       if (s === "p" || s.startsWith("perem")) return "Perempuan";
       return val || "-";
     }
+
     function normalizeJKShort(val) {
       const s = String(val || "").trim().toLowerCase();
       if (s === "l" || s.startsWith("laki")) return "L";
       if (s === "p" || s.startsWith("perem")) return "P";
       return "-";
     }
+
     function normalizeGelombangKey(val) {
       const s = String(val || "").toLowerCase();
       if (s.includes("3")) return "Gelombang 3";
       if (s.includes("2")) return "Gelombang 2";
       return "Gelombang 1";
     }
+
     function normalizeKelasCode(val) {
       const s = String(val ?? "").trim();
       if (!s) return "";
       const m = s.match(/\b(1[0-2]|[7-9])\b/);
       return m ? m[1] : s;
     }
+
     function isMondokStudent(s) {
       const v = String(s?.mondok ?? s?.daftar_pondok ?? s?.pondok ?? "").trim().toLowerCase();
       return v === "ya" || v === "y" || v === "true" || v === "1" || v.startsWith("mondok");
     }
+
     function needsSuratKeterangan(kategori) {
       const k = String(kategori || "").trim().toLowerCase();
       return k === "alumni" || k === "yatim";
     }
+
     function getGelombangConfig(gelName) {
       const key = normalizeGelombangKey(gelName);
       return serverGelombang.find(g => normalizeGelombangKey(g.gelombang || g.nama) === key) || null;
     }
+
     function isAlumniGratisForGelombang(gelName) {
       const cfg = getGelombangConfig(gelName);
-      return cfg ? parseBoolFlag(cfg.alumni_gratis, false) : false;
+      if (!cfg) return false;
+      return parseBoolFlag(cfg.alumni_gratis, false);
     }
+
     function getBiayaSekolahFor(jenjang, kategori, gelName) {
       const kat = String(kategori || "").trim();
       if (kat === "Yatim") return 0;
@@ -1655,42 +1692,68 @@
       if (!cfg) return 0;
       return jenjang === "MA" ? parseSheetNumber(cfg.biaya_ma) : parseSheetNumber(cfg.biaya_mts);
     }
+
     function getBiayaPondokFor(mondok, gelName) {
       if (String(mondok || "").trim() !== "Ya") return 0;
       const cfg = getGelombangConfig(gelName);
       return (cfg && parseSheetNumber(cfg.biaya_pondok) > 0) ? parseSheetNumber(cfg.biaya_pondok) : BIAYA_PONDOK_TETAP;
     }
+
     function getKelasMap() {
       try { return JSON.parse(localStorage.getItem(KELAS_MAP_KEY) || "{}"); } catch (_) { return {}; }
     }
+
     function saveKelasForStudent(noReg, kelas, asalJenjang) {
       if (!noReg) return;
       const map = getKelasMap();
       map[String(noReg)] = { kelas: normalizeKelasCode(kelas), asal_jenjang: String(asalJenjang || "") };
       localStorage.setItem(KELAS_MAP_KEY, JSON.stringify(map));
     }
+
     function getKelasForStudent(student) {
       const raw = pickStudentField(student, ["daftar_kelas", "kelas"], "");
       const norm = normalizeKelasCode(raw);
       if (norm) return norm;
-      const rec = getKelasMap()[String(student?.no_reg || "")];
+      const map = getKelasMap();
+      const rec = map[String(student?.no_reg || "")];
       return normalizeKelasCode(rec?.kelas) || "-";
     }
+
     function updateClockBar() {
       const el = document.getElementById("opClockBar");
       if (!el) return;
       const now = new Date();
-      el.textContent = `TANGGAL: ${formatTanggalDDMMYYYY(now)} • ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      const tgl = formatTanggalDDMMYYYY(now);
+      const jam = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      el.textContent = `TANGGAL: ${tgl} • ${jam}`;
     }
+
     function detectLockedGelombang(now = new Date()) {
-      const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+
       if (y === 2027) {
         if (m >= 1 && m <= 3) return "Gelombang 1";
         if (m === 4 || m === 5 || (m === 6 && d <= 15)) return "Gelombang 2";
         if (m >= 6) return "Gelombang 3";
       }
-      return y > 2027 ? "Gelombang 3" : "Gelombang 1";
+      if (y > 2027) return "Gelombang 3";
+      return "Gelombang 1";
     }
+
+    function showAlertModal(msg, title = "⚠️ Peringatan") {
+      const titleEl = document.getElementById("alertModalTitle");
+      const msgEl = document.getElementById("alertModalMsg");
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = String(msg || "Terjadi kesalahan.");
+      document.getElementById("modalAlert")?.classList.add("open");
+    }
+
+    function closeAlertModal() {
+      document.getElementById("modalAlert")?.classList.remove("open");
+    }
+
     function toast(msg, ms = 2600) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1701,36 +1764,60 @@
     function showView(name) {
       closeOpPopover();
       currentView = name;
-      document.querySelectorAll("main > section").forEach(sec => sec.classList.toggle("hidden", sec.id !== "view-" + name));
+      document.querySelectorAll("main > section").forEach(sec => {
+        sec.classList.toggle("hidden", sec.id !== "view-" + name);
+      });
       syncTopActionIcon();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
     function syncTopActionIcon() {
       const btn = document.getElementById("btnTopAction");
       const btnLogin = document.getElementById("btnPopoverLogin");
       const btnLogout = document.getElementById("btnPopoverLogout");
+
       if (opToken) {
-        btn.textContent = "⎋"; btn.title = "Menu Operator (Aktif)"; btn.classList.add("logged-in");
-        btnLogin.classList.add("hidden"); btnLogout.classList.remove("hidden");
+        btn.textContent = "⎋";
+        btn.title = "Menu Operator (Aktif)";
+        btn.classList.add("logged-in");
+        btnLogin.classList.add("hidden");
+        btnLogout.classList.remove("hidden");
       } else {
-        btn.textContent = "⚙"; btn.title = "Menu Operator"; btn.classList.remove("logged-in");
-        btnLogin.classList.remove("hidden"); btnLogout.classList.add("hidden");
+        btn.textContent = "⚙";
+        btn.title = "Menu Operator";
+        btn.classList.remove("logged-in");
+        btnLogin.classList.remove("hidden");
+        btnLogout.classList.add("hidden");
       }
     }
-    function toggleOpPopover(ev) { ev.stopPropagation(); document.getElementById("opPopover").classList.toggle("hidden"); }
-    function closeOpPopover() { document.getElementById("opPopover")?.classList.add("hidden"); }
+
+    function toggleOpPopover(ev) {
+      ev.stopPropagation();
+      document.getElementById("opPopover").classList.toggle("hidden");
+    }
+
+    function closeOpPopover() {
+      document.getElementById("opPopover")?.classList.add("hidden");
+    }
+
     function openLoginFromPopover() {
       closeOpPopover();
       const inp = document.getElementById("opPass");
-      inp.value = ""; inp.type = "password";
+      inp.value = "";
+      inp.type = "password";
       document.getElementById("modalLogin").classList.add("open");
       setTimeout(() => document.getElementById("opUser")?.focus(), 40);
     }
+
     function togglePasswordVisibility() {
       const inp = document.getElementById("opPass");
       inp.type = inp.type === "password" ? "text" : "password";
     }
-    function handleBrandClick() { showView(currentView.startsWith("op-") ? "op-rekap" : "home"); }
+
+    function handleBrandClick() {
+      if (currentView.startsWith("op-")) showView("op-rekap");
+      else showView("home");
+    }
 
     async function logoutOperator() {
       closeOpPopover();
@@ -1741,16 +1828,24 @@
           body: JSON.stringify({ action: "operator_logout", token: opToken })
         });
       } catch (_) {}
-      opToken = ""; opUser = null;
-      localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
-      syncTopActionIcon(); showView("home"); toast("Sesi operator ditutup.");
+      opToken = "";
+      opUser = null;
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      syncTopActionIcon();
+      showView("home");
+      toast("Sesi operator ditutup.");
     }
-    function closeLoginModal() { document.getElementById("modalLogin").classList.remove("open"); }
+
+    function closeLoginModal() {
+      document.getElementById("modalLogin").classList.remove("open");
+    }
 
     async function submitOperatorLogin() {
       const username = document.getElementById("opUser").value.trim();
       const password = document.getElementById("opPass").value;
-      if (!username || !password) return showAlertModal("Isi username dan password terlebih dahulu.");
+      if (!username || !password) return showAlertModal("Isi username dan password operator.", "Login Gagal");
+
       const btn = document.getElementById("btnDoLogin");
       btn.disabled = true;
       try {
@@ -1760,15 +1855,22 @@
           body: JSON.stringify({ action: "operator_login", username, password })
         });
         const data = await res.json();
-        if (!data.ok) return showAlertModal(data.error || "Login gagal.");
-        opToken = data.token; opUser = data.user;
-        localStorage.setItem(TOKEN_KEY, opToken); localStorage.setItem(USER_KEY, JSON.stringify(opUser));
-        closeLoginModal(); syncTopActionIcon();
-        await loadOperatorRekap(); showView("op-rekap");
+        if (!data.ok) return showAlertModal(data.error || "Login gagal.", "Login Gagal");
+
+        opToken = data.token;
+        opUser = data.user;
+        localStorage.setItem(TOKEN_KEY, opToken);
+        localStorage.setItem(USER_KEY, JSON.stringify(opUser));
+        closeLoginModal();
+        syncTopActionIcon();
+        await loadOperatorRekap();
+        showView("op-rekap");
         toast("Selamat datang, " + (opUser.nama || opUser.username));
       } catch (e) {
-        showAlertModal("Gagal terhubung ke server.");
-      } finally { btn.disabled = false; }
+        showAlertModal("Gagal terhubung ke server.", "Kesalahan Koneksi");
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function apiGet(action, extra = {}) {
@@ -1776,8 +1878,11 @@
       const res = await fetch(API_URL + "?" + qs.toString());
       const data = await res.json();
       if (!data.ok && data.code === "UNAUTHORIZED") {
-        opToken = ""; localStorage.removeItem(TOKEN_KEY); syncTopActionIcon(); showView("home");
-        showAlertModal("Sesi berakhir, silakan login ulang.");
+        opToken = "";
+        localStorage.removeItem(TOKEN_KEY);
+        syncTopActionIcon();
+        showView("home");
+        showAlertModal("Sesi operator berakhir, silakan login ulang.", "Sesi Berakhir");
         throw new Error("UNAUTHORIZED");
       }
       return data;
@@ -1791,15 +1896,16 @@
       });
       const data = await res.json();
       if (!data.ok && data.code === "UNAUTHORIZED") {
-        opToken = ""; localStorage.removeItem(TOKEN_KEY); syncTopActionIcon(); showView("home");
-        showAlertModal("Sesi berakhir, silakan login ulang.");
+        opToken = "";
+        localStorage.removeItem(TOKEN_KEY);
+        syncTopActionIcon();
+        showView("home");
+        showAlertModal("Sesi operator berakhir, silakan login ulang.", "Sesi Berakhir");
         throw new Error("UNAUTHORIZED");
       }
       return data;
     }
-  </script>
 
-  <script>
     /* ---------------- FORMULIR 6 TAHAP ---------------- */
     function initChecklist() {
       const optionsHtml = `
@@ -2160,7 +2266,7 @@
     async function nextStep() {
       applyLockedGelombang();
       const err = validateStep(currentStep);
-      if (err) return showAlertModal(err);
+      if (err) return showAlertModal(err, "Data Belum Lengkap");
 
       if (currentStep < 6) {
         currentStep++;
@@ -2362,7 +2468,7 @@
           body: JSON.stringify({ action: "daftar_siswa", payload })
         });
         const data = await res.json();
-        if (!data.ok) return showAlertModal(data.error || "Gagal menyimpan pendaftaran.");
+        if (!data.ok) return showAlertModal(data.error || "Gagal menyimpan pendaftaran.", "Pengiriman Gagal");
 
         saveKelasForStudent(data.no_reg, payload.daftar_kelas, payload.asal_sekolah_jenjang);
         const now = new Date();
@@ -2378,7 +2484,7 @@
         showView("bukti");
         toast("Pendaftaran berhasil: " + data.no_reg);
       } catch (e) {
-        showAlertModal("Koneksi gagal saat mengirim pendaftaran.");
+        showAlertModal("Koneksi gagal saat mengirim pendaftaran.", "Kesalahan Koneksi");
       } finally {
         btn.disabled = false;
         btn.textContent = "Kirim Pendaftaran";
@@ -2677,7 +2783,7 @@
         apiGet("operator_pendaftar"),
         apiGet("operator_pembayaran")
       ]);
-      if (!dashRes.ok) return showAlertModal(dashRes.error || "Gagal memuat rekap.");
+      if (!dashRes.ok) return showAlertModal(dashRes.error || "Gagal memuat rekap.", "Gagal Memuat Data");
 
       opDashboard = dashRes.data;
       opStudents = listRes.items || [];
@@ -2895,13 +3001,13 @@
 
     async function openStudentDetail(noReg, returnView = "op-list") {
       detailReturnView = returnView;
-      let d = null;
+      let studentData = null;
       let payments = getStudentPayments(noReg);
 
       try {
         const res = await apiGet("operator_detail", { no_reg: noReg });
         if (res && res.ok && res.data) {
-          d = res.data;
+          studentData = res.data;
           if (Array.isArray(res.payments)) {
             payments = res.payments;
             opPayments = opPayments.filter(p => String(p.no_reg) !== String(noReg)).concat(payments);
@@ -2909,10 +3015,16 @@
         }
       } catch (_) {}
 
-      if (!d) d = opStudents.find(s => String(s.no_reg || "").trim() === String(noReg || "").trim()) || null;
-      if (!d) return showAlertModal("Data siswa tidak ditemukan.");
+      if (!studentData) {
+        studentData = opStudents.find(s => String(s.no_reg || "").trim() === String(noReg || "").trim()) || null;
+      }
 
-      selectedStudent = d;
+      if (!studentData) {
+        return showAlertModal("Data detail siswa tidak ditemukan.", "Detail Tidak Tersedia");
+      }
+
+      selectedStudent = studentData;
+      const d = selectedStudent;
       const kelasVal = getKelasForStudent(d);
       const addr = parseAlamatParts(d);
       const showSurat = needsSuratKeterangan(d.kategori);
@@ -3239,7 +3351,7 @@
       });
 
       const res = await apiPost({ action: "operator_update_siswa", no_reg: selectedStudent.no_reg, fields });
-      if (!res.ok) return showAlertModal(res.error || "Gagal menyimpan perubahan.");
+      if (!res.ok) return showAlertModal(res.error || "Gagal menyimpan perubahan.", "Gagal Menyimpan");
 
       saveKelasForStudent(selectedStudent.no_reg, daftarKelas, asalJenjang);
       await loadOperatorRekap();
@@ -3253,7 +3365,9 @@
       const jenis = document.getElementById(isPondok ? "ed_jenis_bayar_pondok" : "ed_jenis_bayar_sekolah").value;
       const metode = document.getElementById(isPondok ? "ed_metode_bayar_pondok" : "ed_metode_bayar_sekolah").value;
       const nominal = parseRupiahNumber(document.getElementById(isPondok ? "ed_nominal_bayar_pondok" : "ed_nominal_bayar_sekolah").value);
-      if (!nominal || nominal <= 0) return showAlertModal(`Nominal cicilan ${isPondok ? "pondok" : "sekolah"} harus lebih dari 0.`);
+      if (!nominal || nominal <= 0) {
+        return showAlertModal(`Nominal cicilan ${isPondok ? "pondok" : "sekolah"} harus lebih dari 0.`, "Nominal Tidak Valid");
+      }
 
       const res = await apiPost({
         action: "operator_tambah_pembayaran",
@@ -3263,7 +3377,7 @@
         nominal,
         catatan: isPondok ? "Cicilan lanjutan Pondok" : "Cicilan lanjutan Sekolah"
       });
-      if (!res.ok) return showAlertModal(res.error || "Gagal mencatat cicilan.");
+      if (!res.ok) return showAlertModal(res.error || "Gagal mencatat cicilan.", "Gagal Mencatat");
 
       await loadOperatorRekap();
       await openStudentDetail(selectedStudent.no_reg, detailReturnView);
@@ -3369,52 +3483,69 @@
       renderFinanceBucketDetail();
     }
 
-    /* Akumulasi per no_reg agar 1 siswa tidak berulang & total terakumulasi */
     function getFinanceBucketRows(bucket, jalurFilter = "Semua") {
-      const studentMap = new Map();
-      opStudents.forEach(s => studentMap.set(String(s.no_reg || "").trim(), s));
+      const studentMap = {};
+      opStudents.forEach(s => { studentMap[String(s.no_reg || "").trim()] = s; });
 
       const grouped = new Map();
-      const upsertRow = (noReg, addNominal, isPondokFlag) => {
-        const reg = String(noReg || "").trim();
-        if (!reg) return;
-        const s = studentMap.get(reg) || {};
-        const jenjang = String(s.jenjang || "").toUpperCase();
-        if (bucket === "Pondok" && !isPondokFlag) return;
-        if (bucket === "MTs" && (isPondokFlag || jenjang !== "MTS")) return;
-        if (bucket === "MA" && (isPondokFlag || jenjang !== "MA")) return;
 
-        const key = `${bucket}|${reg}`;
+      const ensureEntry = (reg, s) => {
+        const key = reg || (s?.nama_lengkap || "TANPA-REG");
         if (!grouped.has(key)) {
+          const jenjang = String(s?.jenjang || "").toUpperCase();
           grouped.set(key, {
             no_reg: reg,
-            nama: s.nama_lengkap || reg,
-            jk: normalizeJKShort(s.jk),
+            nama: s?.nama_lengkap || reg,
+            jk: normalizeJKShort(s?.jk),
             jenjang: jenjang || "-",
-            kelas: getKelasForStudent(s),
-            gel: normalizeGelombangKey(s.gelombang).replace("Gelombang ", "Gel. "),
-            jalur: String(s.kategori || "Reguler"),
+            kelas: getKelasForStudent(s || {}),
+            gel: normalizeGelombangKey(s?.gelombang).replace("Gelombang ", "Gel. "),
+            jalur: String(s?.kategori || "Reguler"),
             nominal: 0
           });
         }
-        grouped.get(key).nominal += parseSheetNumber(addNominal);
+        return grouped.get(key);
       };
 
       if (opPayments.length > 0) {
-        opPayments.forEach(r => upsertRow(r.no_reg, r.nominal, isPondokPaymentRow(r)));
+        opPayments.forEach(r => {
+          const reg = String(r.no_reg || "").trim();
+          const s = studentMap[reg] || {};
+          const isPondok = isPondokPaymentRow(r);
+          const jenjang = String(s.jenjang || "").toUpperCase();
+          if (bucket === "Pondok" && !isPondok) return;
+          if (bucket === "MTs" && (isPondok || jenjang !== "MTS")) return;
+          if (bucket === "MA" && (isPondok || jenjang !== "MA")) return;
+
+          const entry = ensureEntry(reg, s);
+          entry.nominal += parseSheetNumber(r.nominal);
+        });
       } else {
         opStudents.forEach(s => {
-          const sek = parseSheetNumber(s.dibayar_awal_sekolah ?? s.dibayar_awal ?? 0);
-          const pon = parseSheetNumber(s.dibayar_awal_pondok ?? 0);
-          if (bucket === "Pondok" && isMondokStudent(s)) upsertRow(s.no_reg, pon, true);
-          if (bucket !== "Pondok") upsertRow(s.no_reg, sek, false);
+          const reg = String(s.no_reg || "").trim();
+          const jenjang = String(s.jenjang || "").toUpperCase();
+          if (bucket === "Pondok") {
+            if (!isMondokStudent(s)) return;
+            const entry = ensureEntry(reg, s);
+            entry.nominal += parseSheetNumber(s.dibayar_awal_pondok);
+          } else {
+            if (bucket === "MTs" && jenjang !== "MTS") return;
+            if (bucket === "MA" && jenjang !== "MA") return;
+            const entry = ensureEntry(reg, s);
+            const nom = s.dibayar_awal_sekolah !== undefined
+              ? parseSheetNumber(s.dibayar_awal_sekolah)
+              : parseSheetNumber(s.dibayar_awal);
+            entry.nominal += nom;
+          }
         });
       }
 
-      return Array.from(grouped.values()).filter(item => {
-        if (bucket === "Pondok") return true;
-        if (jalurFilter === "Rp 0") return item.nominal === 0;
-        if (jalurFilter !== "Semua") return item.jalur.toLowerCase() === jalurFilter.toLowerCase();
+      const rows = Array.from(grouped.values());
+      if (bucket === "Pondok") return rows;
+
+      return rows.filter(r => {
+        if (jalurFilter === "Rp 0") return r.nominal === 0;
+        if (jalurFilter !== "Semua") return r.jalur.toLowerCase() === jalurFilter.toLowerCase();
         return true;
       });
     }
@@ -3438,12 +3569,12 @@
       `;
 
       const colGroupHtml = isPondok
-        ? `<colgroup><col style="width:7%"><col style="width:27%"><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:12%"><col style="width:27%"></colgroup>`
-        : `<colgroup><col style="width:7%"><col style="width:26%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:14%"><col style="width:27%"></colgroup>`;
+        ? `<colgroup><col style="width:9%"><col style="width:31%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:13%"><col style="width:15%"></colgroup>`
+        : `<colgroup><col style="width:8%"><col style="width:27%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:21%"></colgroup>`;
 
       const headersHtml = isPondok
-        ? `<th>No</th><th>Nama</th><th>L/P</th><th>Jenj.</th><th>Kls</th><th>Gel.</th><th>Uang Masuk</th>`
-        : `<th>No</th><th>Nama</th><th>L/P</th><th>Kls</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
+        ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th>Uang Masuk</th>`
+        : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
 
       const bodyHtml = rows.length
         ? rows.map((r, i) => `
@@ -3451,9 +3582,10 @@
               <td class="c-center">${i + 1}</td>
               <td class="c-left">${esc(r.nama)}</td>
               <td class="c-center">${esc(r.jk)}</td>
-              <td class="c-center">${esc(isPondok ? r.jenjang : r.kelas)}</td>
-              <td class="c-center">${esc(isPondok ? r.kelas : r.gel)}</td>
-              <td class="c-center">${esc(isPondok ? r.gel : r.jalur)}</td>
+              ${isPondok ? `<td class="c-center">${esc(r.jenjang)}</td>` : ""}
+              <td class="c-center">${esc(r.kelas)}</td>
+              <td class="c-center">${esc(r.gel)}</td>
+              ${!isPondok ? `<td class="c-center">${esc(r.jalur)}</td>` : ""}
               <td class="c-right">${esc(fmtRp(r.nominal))}</td>
             </tr>
           `).join("")
@@ -3488,11 +3620,13 @@
       const total = rows.reduce((acc, r) => acc + r.nominal, 0);
       const now = new Date();
 
-      const colGroupHtml = `<colgroup><col style="width:6%"><col style="width:29%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:14%"><col style="width:25%"></colgroup>`;
+      const colGroupHtml = isPondok
+        ? `<colgroup><col style="width:7%"><col style="width:33%"><col style="width:8%"><col style="width:12%"><col style="width:10%"><col style="width:13%"><col style="width:17%"></colgroup>`
+        : `<colgroup><col style="width:7%"><col style="width:30%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:19%"></colgroup>`;
 
       const headersHtml = isPondok
-        ? `<th>No</th><th>Nama</th><th>L/P</th><th>Jenj.</th><th>Kls</th><th>Gel.</th><th style="text-align:right;">Uang Masuk</th>`
-        : `<th>No</th><th>Nama</th><th>L/P</th><th>Kls</th><th>Gel.</th><th>Jalur</th><th style="text-align:right;">Uang Masuk</th>`;
+        ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th>Uang Masuk</th>`
+        : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
 
       const bodyHtml = rows.length
         ? rows.map((r, i) => `
@@ -3500,9 +3634,10 @@
               <td style="text-align:center;">${i + 1}</td>
               <td style="text-align:left;">${esc(r.nama)}</td>
               <td style="text-align:center;">${esc(r.jk)}</td>
-              <td style="text-align:center;">${esc(isPondok ? r.jenjang : r.kelas)}</td>
-              <td style="text-align:center;">${esc(isPondok ? r.kelas : r.gel)}</td>
-              <td style="text-align:center;">${esc(isPondok ? r.gel : r.jalur)}</td>
+              ${isPondok ? `<td style="text-align:center;">${esc(r.jenjang)}</td>` : ""}
+              <td style="text-align:center;">${esc(r.kelas)}</td>
+              <td style="text-align:center;">${esc(r.gel)}</td>
+              ${!isPondok ? `<td style="text-align:center;">${esc(r.jalur)}</td>` : ""}
               <td style="text-align:right;font-weight:700;">${esc(fmtRp(r.nominal))}</td>
             </tr>
           `).join("")
@@ -3593,12 +3728,12 @@
 
     async function submitResetPercobaan() {
       const pwd = document.getElementById("resetPassInput").value.trim();
-      if (pwd !== RESET_PWD_EXPECTED) return showAlertModal("Password reset salah.");
+      if (pwd !== RESET_PWD_EXPECTED) return showAlertModal("Password reset salah.", "Reset Ditolak");
       const btn = document.getElementById("btnDoReset");
       btn.disabled = true;
       try {
         const res = await apiPost({ action: "operator_reset_percobaan", password_reset: pwd });
-        if (!res.ok) return showAlertModal(res.error || "Reset gagal.");
+        if (!res.ok) return showAlertModal(res.error || "Reset gagal.", "Reset Gagal");
         localStorage.removeItem(KELAS_MAP_KEY);
         closeResetModal();
         await loadOperatorRekap();
