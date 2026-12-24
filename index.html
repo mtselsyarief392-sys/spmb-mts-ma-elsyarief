@@ -1043,7 +1043,8 @@
           </div>
         </div>
       </section>
-<!-- BUKTI PUBLIK -->
+
+      <!-- BUKTI PUBLIK -->
       <section id="view-bukti" class="hidden">
         <div class="sub-nav">
           <span class="sub-nav-title">Bukti Pendaftaran (A4)</span>
@@ -1211,7 +1212,7 @@
           <button class="btn-back" type="button" onclick="backFromDetail()">← Kembali</button>
         </div>
         <div class="card" id="detailViewCard">
-          <div id="detailKvBox" class="kv-list"></div>
+          <div id="detailKvBox" class="review-wrap"></div>
           <button class="btn btn-gold" type="button" style="margin-top:14px;" onclick="openEditMode()">Edit Data &amp; Pembayaran</button>
         </div>
 
@@ -1404,7 +1405,7 @@
     </main>
   </div>
 
-<!-- OFFSCREEN JPG REKAP & KEUANGAN -->
+  <!-- OFFSCREEN JPG REKAP & KEUANGAN -->
   <div class="offscreen-holder">
     <div id="opRekapPrintCard" class="rekap-jpg-sheet"></div>
     <div id="opFinPrintCard" class="rekap-jpg-sheet"></div>
@@ -1615,6 +1616,18 @@
       return "";
     }
 
+    function formatTglLahirDDMMYYYYFromStudent(s) {
+      const iso = getStudentTglLahir(s);
+      if (iso) {
+        const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      }
+      const raw = String(s?.ttl || "").trim();
+      const mId = raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{4})\b/);
+      if (mId) return `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
+      return "-";
+    }
+
     function getStudentPenghasilan(s) {
       const raw = pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-");
       return formatPenghasilanLabel(raw);
@@ -1704,7 +1717,7 @@
     function saveKelasForStudent(noReg, kelas, asalJenjang) {
       if (!noReg) return;
       const map = getKelasMap();
-      map[String(noReg)] = { kelas: normalizeKelasCode(kelas), asal_jenjang: String(asalJenjang || "") };
+      map[String(noReg).trim().toUpperCase()] = { kelas: normalizeKelasCode(kelas), asal_jenjang: String(asalJenjang || "") };
       localStorage.setItem(KELAS_MAP_KEY, JSON.stringify(map));
     }
 
@@ -1713,7 +1726,7 @@
       const norm = normalizeKelasCode(raw);
       if (norm) return norm;
       const map = getKelasMap();
-      const rec = map[String(student?.no_reg || "")];
+      const rec = map[String(student?.no_reg || "").trim().toUpperCase()];
       return normalizeKelasCode(rec?.kelas) || "-";
     }
 
@@ -2759,13 +2772,13 @@
     function getFinanceTotals() {
       let mts = 0, ma = 0, pondok = 0;
       const jenjangMap = {};
-      opStudents.forEach(s => { jenjangMap[String(s.no_reg || "").trim()] = String(s.jenjang || "").toUpperCase(); });
+      opStudents.forEach(s => { jenjangMap[String(s.no_reg || "").trim().toUpperCase()] = String(s.jenjang || "").toUpperCase(); });
 
       if (opPayments.length > 0) {
         opPayments.forEach(r => {
           const nom = parseSheetNumber(r.nominal);
           if (isPondokPaymentRow(r)) pondok += nom;
-          else if (jenjangMap[String(r.no_reg || "").trim()] === "MA") ma += nom;
+          else if (jenjangMap[String(r.no_reg || "").trim().toUpperCase()] === "MA") ma += nom;
           else mts += nom;
         });
       } else if (opDashboard) {
@@ -2922,6 +2935,12 @@
       document.querySelectorAll("#filterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === activeFilter));
       document.querySelectorAll("#gelFilterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.gel === activeGelFilter));
 
+      const jenUpper = String(activeJenjang || "").toUpperCase();
+      const mtsRow = document.getElementById("kelasFilterMts");
+      const maRow = document.getElementById("kelasFilterMa");
+      if (mtsRow) mtsRow.classList.toggle("hidden", jenUpper === "MA");
+      if (maRow) maRow.classList.toggle("hidden", jenUpper === "MTS");
+
       document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b => {
         const isAll = b.dataset.kelas === "Semua";
         const active = isAll ? (activeJenjang === "MTs" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas);
@@ -2961,7 +2980,8 @@
     }
 
     function getStudentPayments(noReg) {
-      return opPayments.filter(p => String(p.no_reg || "").trim() === String(noReg || "").trim());
+      const key = String(noReg || "").trim().toUpperCase();
+      return opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() === key);
     }
 
     function syncEditCicilanOptions(noReg) {
@@ -3009,13 +3029,15 @@
           studentData = res.data;
           if (Array.isArray(res.payments)) {
             payments = res.payments;
-            opPayments = opPayments.filter(p => String(p.no_reg) !== String(noReg)).concat(payments);
+            const key = String(noReg || "").trim().toUpperCase();
+            opPayments = opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() !== key).concat(payments);
           }
         }
       } catch (_) {}
 
       if (!studentData) {
-        studentData = opStudents.find(s => String(s.no_reg || "").trim() === String(noReg || "").trim()) || null;
+        const key = String(noReg || "").trim().toUpperCase();
+        studentData = opStudents.find(s => String(s.no_reg || "").trim().toUpperCase() === key) || null;
       }
 
       if (!studentData) {
@@ -3030,7 +3052,13 @@
       const { mondokAktif, sekolahItems, pondokItems } = buildPaymentGroupsForStudent(d, payments);
 
       document.getElementById("detailRegTitle").textContent = "Detail " + d.no_reg;
-      const kv = (k, v) => `<div class="kv-item"><span>${esc(k)}</span><span>${esc(v || "-")}</span></div>`;
+      const rRow = (lbl, val) => `
+        <div class="review-row">
+          <span class="review-lbl">${esc(lbl)}</span>
+          <span class="review-sep">:</span>
+          <span class="review-val">${esc(val || "-")}</span>
+        </div>
+      `;
 
       const payDetailHtml = `
         <div class="detail-pay-group">&bull; Pembayaran Sekolah:</div>
@@ -3054,46 +3082,46 @@
       `;
 
       document.getElementById("detailKvBox").innerHTML = `
-        <div class="sub-group-title">A. Identitas &amp; Pendaftaran</div>
-        ${kv("No. Registrasi", d.no_reg)}
-        ${kv("Nama Lengkap", d.nama_lengkap)}
-        ${kv("Jenjang", d.jenjang)}
-        ${kv("Kelas", kelasVal)}
-        ${kv("Gelombang", d.gelombang)}
-        ${kv("Jalur", d.kategori)}
-        ${kv("Asal Alumni", d.asal_alumni)}
-        ${kv("Mondok", d.mondok)}
-        ${kv("Jenis Kelamin", normalizeJKFull(d.jk))}
-        ${kv("Ukuran Seragam", d.ukuran_seragam)}
-        ${kv("NISN", d.nisn)}
-        ${kv("NIK Siswa", d.nik)}
-        ${kv("Nomor KK", d.no_kk)}
-        ${kv("No. HP Siswa", getStudentHpSiswa(d))}
-        ${kv("TTL", formatTTLDDMMYYYY(d.ttl))}
-        ${kv("Asal Sekolah", d.asal_sekolah)}
+        <div class="review-sec">A. Identitas &amp; Pendaftaran</div>
+        ${rRow("No. Registrasi", d.no_reg)}
+        ${rRow("Nama Lengkap", d.nama_lengkap)}
+        ${rRow("Jenjang", d.jenjang)}
+        ${rRow("Kelas", kelasVal)}
+        ${rRow("Gelombang", d.gelombang)}
+        ${rRow("Jalur", d.kategori)}
+        ${rRow("Asal Alumni", d.asal_alumni)}
+        ${rRow("Mondok", d.mondok)}
+        ${rRow("Jenis Kelamin", normalizeJKFull(d.jk))}
+        ${rRow("Ukuran Seragam", d.ukuran_seragam)}
+        ${rRow("NISN", d.nisn)}
+        ${rRow("NIK Siswa", d.nik)}
+        ${rRow("Nomor KK", d.no_kk)}
+        ${rRow("No. HP Siswa", getStudentHpSiswa(d))}
+        ${rRow("TTL", formatTTLDDMMYYYY(d.ttl))}
+        ${rRow("Asal Sekolah", d.asal_sekolah)}
 
-        <div class="sub-group-title">B. Alamat Lengkap</div>
-        ${kv("Kampung/Perum/Jalan", addr.jalan)}
-        ${kv("RT / RW", `${addr.rt} / ${addr.rw}`)}
-        ${kv("Desa/Kelurahan", addr.desa)}
-        ${kv("Kecamatan", addr.kec)}
-        ${kv("Kab/Kota", addr.kab)}
-        ${kv("Provinsi", addr.prov)}
+        <div class="review-sec">B. Alamat Lengkap</div>
+        ${rRow("Kampung/Perum/Jalan", addr.jalan)}
+        ${rRow("RT / RW", `${addr.rt} / ${addr.rw}`)}
+        ${rRow("Desa/Kelurahan", addr.desa)}
+        ${rRow("Kecamatan", addr.kec)}
+        ${rRow("Kab/Kota", addr.kab)}
+        ${rRow("Provinsi", addr.prov)}
 
-        <div class="sub-group-title">C. Orang Tua &amp; Berkas</div>
-        ${kv("Nama Ayah", d.nama_ayah)}
-        ${kv("NIK Ayah", d.nik_ayah)}
-        ${kv("Pekerjaan Ayah", d.kerja_ayah)}
-        ${kv("Nama Ibu", d.nama_ibu)}
-        ${kv("NIK Ibu", d.nik_ibu)}
-        ${kv("Pekerjaan Ibu", d.kerja_ibu)}
-        ${kv("No. WA Orang Tua", d.no_wa)}
-        ${kv("Penghasilan Ortu", getStudentPenghasilan(d))}
-        ${CHECKLIST_BASE_ITEMS.map(c => kv(c.label, d[c.key])).join("")}
-        ${showSurat ? kv(SURAT_KET_ITEM.label, getStudentSuratKet(d)) : ""}
-        ${kv("Catatan Operator", d.catatan_operator)}
+        <div class="review-sec">C. Orang Tua &amp; Berkas</div>
+        ${rRow("Nama Ayah", d.nama_ayah)}
+        ${rRow("NIK Ayah", d.nik_ayah)}
+        ${rRow("Pekerjaan Ayah", d.kerja_ayah)}
+        ${rRow("Nama Ibu", d.nama_ibu)}
+        ${rRow("NIK Ibu", d.nik_ibu)}
+        ${rRow("Pekerjaan Ibu", d.kerja_ibu)}
+        ${rRow("No. WA Orang Tua", d.no_wa)}
+        ${rRow("Penghasilan Ortu", getStudentPenghasilan(d))}
+        ${CHECKLIST_BASE_ITEMS.map(c => rRow(c.label, d[c.key])).join("")}
+        ${showSurat ? rRow(SURAT_KET_ITEM.label, getStudentSuratKet(d)) : ""}
+        ${rRow("Catatan Operator", d.catatan_operator)}
 
-        <div class="sub-group-title">F. PEMBAYARAN</div>
+        <div class="review-sec">F. PEMBAYARAN</div>
         ${payDetailHtml}
       `;
 
@@ -3484,17 +3512,16 @@
 
     function getFinanceBucketRows(bucket, jalurFilter = "Semua") {
       const studentMap = {};
-      opStudents.forEach(s => { studentMap[String(s.no_reg || "").trim()] = s; });
-
       const grouped = new Map();
 
       const ensureEntry = (reg, s) => {
-        const key = reg || (s?.nama_lengkap || "TANPA-REG");
+        const cleanReg = String(reg || "").trim().toUpperCase();
+        const key = cleanReg || (s?.nama_lengkap || "TANPA-REG");
         if (!grouped.has(key)) {
           const jenjang = String(s?.jenjang || "").toUpperCase();
           grouped.set(key, {
-            no_reg: reg,
-            nama: s?.nama_lengkap || reg,
+            no_reg: cleanReg,
+            nama: s?.nama_lengkap || cleanReg,
             jk: normalizeJKShort(s?.jk),
             jenjang: jenjang || "-",
             kelas: getKelasForStudent(s || {}),
@@ -3506,36 +3533,45 @@
         return grouped.get(key);
       };
 
-      if (opPayments.length > 0) {
-        opPayments.forEach(r => {
-          const reg = String(r.no_reg || "").trim();
-          const s = studentMap[reg] || {};
-          const isPondok = isPondokPaymentRow(r);
-          const jenjang = String(s.jenjang || "").toUpperCase();
-          if (bucket === "Pondok" && !isPondok) return;
-          if (bucket === "MTs" && (isPondok || jenjang !== "MTS")) return;
-          if (bucket === "MA" && (isPondok || jenjang !== "MA")) return;
+      // Seed semua siswa sesuai bucket agar yang belum bayar / Rp 0 tetap tampil
+      opStudents.forEach(s => {
+        const reg = String(s.no_reg || "").trim().toUpperCase();
+        const jenjang = String(s.jenjang || "").toUpperCase();
+        if (reg) studentMap[reg] = s;
 
+        if (bucket === "Pondok") {
+          if (!isMondokStudent(s)) return;
+          ensureEntry(reg, s);
+        } else {
+          if (bucket === "MTs" && jenjang !== "MTS") return;
+          if (bucket === "MA" && jenjang !== "MA") return;
           const entry = ensureEntry(reg, s);
-          entry.nominal += parseSheetNumber(r.nominal);
-        });
-      } else {
-        opStudents.forEach(s => {
-          const reg = String(s.no_reg || "").trim();
-          const jenjang = String(s.jenjang || "").toUpperCase();
-          if (bucket === "Pondok") {
-            if (!isMondokStudent(s)) return;
-            const entry = ensureEntry(reg, s);
-            entry.nominal += parseSheetNumber(s.dibayar_awal_pondok);
-          } else {
-            if (bucket === "MTs" && jenjang !== "MTS") return;
-            if (bucket === "MA" && jenjang !== "MA") return;
-            const entry = ensureEntry(reg, s);
+          if (opPayments.length === 0) {
             const nom = s.dibayar_awal_sekolah !== undefined
               ? parseSheetNumber(s.dibayar_awal_sekolah)
               : parseSheetNumber(s.dibayar_awal);
             entry.nominal += nom;
           }
+        }
+      });
+
+      if (opPayments.length > 0) {
+        opPayments.forEach(r => {
+          const reg = String(r.no_reg || "").trim().toUpperCase();
+          const s = studentMap[reg] || {};
+          const isPondok = isPondokPaymentRow(r);
+          const jenjang = String(s.jenjang || "").toUpperCase();
+
+          if (bucket === "Pondok") {
+            if (!isPondok) return;
+          } else {
+            if (isPondok) return;
+            if (bucket === "MTs" && jenjang !== "MTS") return;
+            if (bucket === "MA" && jenjang !== "MA") return;
+          }
+
+          const entry = ensureEntry(reg, s);
+          entry.nominal += parseSheetNumber(r.nominal);
         });
       }
 
@@ -3695,20 +3731,69 @@
     }
 
     function exportExcelJenjang(jenjang) {
+      const payTotalsMap = new Map();
+      opPayments.forEach(r => {
+        const reg = String(r.no_reg || "").trim().toUpperCase();
+        if (!reg) return;
+        const cur = payTotalsMap.get(reg) || { sekolah: 0, pondok: 0 };
+        const nom = parseSheetNumber(r.nominal);
+        if (isPondokPaymentRow(r)) cur.pondok += nom;
+        else cur.sekolah += nom;
+        payTotalsMap.set(reg, cur);
+      });
+
       const rows = opStudents
         .filter(s => String(s.jenjang || "").toUpperCase() === jenjang.toUpperCase())
-        .map((s, idx) => ({
-          No: idx + 1,
-          "No. Registrasi": s.no_reg,
-          "Nama Lengkap": s.nama_lengkap,
-          "L/P": normalizeJKShort(s.jk),
-          Kelas: getKelasForStudent(s),
-          Gelombang: normalizeGelombangKey(s.gelombang),
-          Jalur: s.kategori,
-          Mondok: isMondokStudent(s) ? "Ya" : "Tidak",
-          Seragam: s.ukuran_seragam,
-          "No. WA": s.no_wa
-        }));
+        .map((s, idx) => {
+          const reg = String(s.no_reg || "").trim().toUpperCase();
+          const addr = parseAlamatParts(s);
+          const payRec = payTotalsMap.get(reg);
+          const bayarSekolah = payRec
+            ? payRec.sekolah
+            : (s.dibayar_awal_sekolah !== undefined ? parseSheetNumber(s.dibayar_awal_sekolah) : parseSheetNumber(s.dibayar_awal));
+          const bayarPondok = payRec
+            ? payRec.pondok
+            : (isMondokStudent(s) ? parseSheetNumber(s.dibayar_awal_pondok) : 0);
+
+          return {
+            "NO.": idx + 1,
+            "NAMA SISWA": s.nama_lengkap || "-",
+            "L/P": normalizeJKShort(s.jk),
+            "No. REGISTRASI": s.no_reg || "-",
+            "TANGGAL DAFTAR": pickStudentField(s, ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"], "-"),
+            "DAFTAR KE JENJANG": s.jenjang || jenjang,
+            "GEL.": normalizeGelombangKey(s.gelombang).replace("Gelombang ", "Gel. "),
+            "JALUR": s.kategori || "Reguler",
+            "MONDOK": isMondokStudent(s) ? "Ya" : "Tidak",
+            "NISN": s.nisn || "-",
+            "NIK SISWA": s.nik || "-",
+            "NO. HP SISWA": getStudentHpSiswa(s),
+            "TEMPAT LAHIR": s.tempat_lahir || "-",
+            "TANGGAL LAHIR (dd-mm-yyyy)": formatTglLahirDDMMYYYYFromStudent(s),
+            "ASAL SEKOLAH": s.asal_sekolah_jenjang || "-",
+            "DAFTAR KE KELAS": getKelasForStudent(s),
+            "NAMA ASAL SEKOLAH": s.asal_sekolah || "-",
+            "ALAMAT": addr.jalan,
+            "RT": addr.rt,
+            "RW": addr.rw,
+            "DESA/KELURAHAN": addr.desa,
+            "KECAMATAN": addr.kec,
+            "KABUPATEN/KOTA": addr.kab,
+            "PROVINSI": addr.prov,
+            "NO. KK": s.no_kk || "-",
+            "NAMA AYAH": s.nama_ayah || "-",
+            "NIK AYAH": s.nik_ayah || "-",
+            "PEKERJAAN AYAH": s.kerja_ayah || "-",
+            "NAMA IBU": s.nama_ibu || "-",
+            "NIK IBU": s.nik_ibu || "-",
+            "PEKERJAAN IBU": s.kerja_ibu || "-",
+            "NO WA ORANG TUA": s.no_wa || "-",
+            "PENGHASILAN ORANG TUA": getStudentPenghasilan(s),
+            "PEMBAYARAN SEKOLAH": bayarSekolah,
+            "PEMBAYARAN PONDOK": bayarPondok
+          };
+        });
+
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, jenjang);
