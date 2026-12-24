@@ -289,6 +289,29 @@
       font-weight: 700;
     }
 
+    .pay-block {
+      background: rgba(12, 33, 58, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .pay-block-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--gold-400);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .pay-block-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
     /* Review Tahap 6 memanjang ke bawah (label : nilai sejajar) */
     .review-wrap {
       background: var(--blue-950);
@@ -340,7 +363,7 @@
     }
 
     .icon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .stat-grid-3, .gel-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-grid-3, .gel-grid-3, .kelas-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .icon-tile {
       background: var(--blue-950);
       border: 1px solid var(--border);
@@ -353,18 +376,21 @@
       justify-content: center;
       min-height: 112px;
     }
-    .icon-tile.stat-tile-3, .icon-tile.gel-tile { min-height: 98px; padding: 12px 8px; border-color: rgba(212, 175, 55, 0.5); }
+    .icon-tile.stat-tile-3, .icon-tile.gel-tile, .icon-tile.kelas-tile { min-height: 92px; padding: 11px 6px; border-color: rgba(212, 175, 55, 0.5); }
     .icon-tile:hover { border-color: var(--gold-400); }
     .icon-tile .ico { font-size: 20px; margin-bottom: 2px; }
     .icon-tile .lbl { font-size: 12px; font-weight: 800; color: var(--text-main); }
+    .icon-tile.kelas-tile .lbl { font-size: 11px; }
     .icon-tile .val { font-size: 26px; color: var(--gold-400); margin-top: 4px; font-weight: 900; line-height: 1.1; }
-    .icon-tile.stat-tile-3 .val, .icon-tile.gel-tile .val { font-size: 22px; }
+    .icon-tile.stat-tile-3 .val, .icon-tile.gel-tile .val, .icon-tile.kelas-tile .val { font-size: 21px; }
     .icon-tile .val-money { font-size: 17px; }
     .icon-tile .sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-weight: 700; }
-    .icon-tile.stat-tile-3 .sub, .icon-tile.gel-tile .sub { font-size: 10px; }
+    .icon-tile.stat-tile-3 .sub, .icon-tile.gel-tile .sub, .icon-tile.kelas-tile .sub { font-size: 10px; }
 
     .filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-    .gel-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .gel-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .kelas-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .kelas-filter-row:last-of-type { margin-bottom: 12px; }
     .filter-btn {
       padding: 8px 6px;
       border-radius: 10px;
@@ -469,11 +495,10 @@
       color: var(--navy-ink);
     }
     .a4-row.full { grid-column: 1 / -1; }
-    .a4-lbl { width: 156px; flex-shrink: 0; font-weight: 800; color: #102a49; white-space: nowrap; }
+    .a4-lbl { width: 176px; flex-shrink: 0; font-weight: 800; color: #102a49; white-space: nowrap; }
     .a4-sep { flex-shrink: 0; font-weight: 800; }
     .a4-val { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
 
-    /* Alamat Bagian C: grid 2 kolom sejajar A & B */
     .a4-addr-stack {
       margin-left: 12px;
       border: 1px solid #dbe4ee;
@@ -667,7 +692,7 @@
               </div>
               <div class="field">
                 <label>Daftar Pondok *</label>
-                <select id="mondok" required onchange="saveDraft()">
+                <select id="mondok" required onchange="onMondokChange()">
                   <option value="">- Pilih -</option>
                   <option value="Ya">Ya</option>
                   <option value="Tidak">Tidak</option>
@@ -792,17 +817,49 @@
 
           <div class="form-step hidden" data-step="5">
             <div class="section-head">5. Pembayaran Awal</div>
-            <div class="row-2">
-              <div class="field"><label>DP / Bayar Awal (Rp) *</label><input id="dibayar_awal" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
+
+            <div class="pay-block" id="wrapPaySekolah">
+              <div class="pay-block-title">
+                <span>1. Pembayaran Sekolah</span>
+                <span class="pay-block-meta" id="metaBiayaSekolah">Tagihan: Rp 0</span>
+              </div>
               <div class="field">
-                <label>Metode *</label>
-                <select id="metode_bayar" required onchange="saveDraft()">
+                <label>Metode Pembayaran Sekolah *</label>
+                <select id="metode_bayar_sekolah" onchange="onPayMethodChange('sekolah')">
                   <option value="">- Pilih -</option>
                   <option value="Tunai">Tunai</option>
                   <option value="Transfer">Transfer</option>
-                  <option value="QRIS">QRIS</option>
+                  <option value="Belum Bayar">Belum Bayar</option>
                 </select>
               </div>
+              <div class="field" style="margin-bottom:0;">
+                <label id="lblBayarSekolah">Pembayaran Awal Sekolah (Rp) *</label>
+                <input id="dibayar_awal_sekolah" class="rupiah-input" type="text" inputmode="numeric" value="0" />
+              </div>
+            </div>
+
+            <div class="pay-block hidden" id="wrapPayPondok">
+              <div class="pay-block-title">
+                <span>2. Pembayaran Pondok</span>
+                <span class="pay-block-meta" id="metaBiayaPondok">Tagihan: Rp 250.000</span>
+              </div>
+              <div class="field">
+                <label>Metode Pembayaran Pondok *</label>
+                <select id="metode_bayar_pondok" onchange="onPayMethodChange('pondok')">
+                  <option value="">- Pilih -</option>
+                  <option value="Tunai">Tunai</option>
+                  <option value="Transfer">Transfer</option>
+                  <option value="Belum Bayar">Belum Bayar</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label id="lblBayarPondok">Pembayaran Awal Pondok (Rp) *</label>
+                <input id="dibayar_awal_pondok" class="rupiah-input" type="text" inputmode="numeric" value="0" />
+              </div>
+            </div>
+
+            <div id="infoPayEmptyNote" class="info-note hidden">
+              Komponen Pembayaran Sekolah gratis sesuai jalur/gelombang aktif dan tidak mendaftar pondok (biaya pondok tidak berlaku).
             </div>
           </div>
 
@@ -854,6 +911,42 @@
             <div class="lbl">Pendaftar MA</div>
             <div class="val" id="kpiMa">0</div>
             <div class="sub" id="subMa">L: 0 | P: 0</div>
+          </div>
+        </div>
+
+        <div class="kelas-grid-3">
+          <div class="icon-tile kelas-tile" onclick="openKelasList('7', 'MTs')">
+            <div class="lbl">Pendaftar Kelas 7</div>
+            <div class="val" id="kpiKelas7">0</div>
+            <div class="sub" id="subKelas7">L: 0 | P: 0</div>
+          </div>
+          <div class="icon-tile kelas-tile" onclick="openKelasList('8', 'MTs')">
+            <div class="lbl">Pendaftar Kelas 8</div>
+            <div class="val" id="kpiKelas8">0</div>
+            <div class="sub" id="subKelas8">L: 0 | P: 0</div>
+          </div>
+          <div class="icon-tile kelas-tile" onclick="openKelasList('9', 'MTs')">
+            <div class="lbl">Pendaftar Kelas 9</div>
+            <div class="val" id="kpiKelas9">0</div>
+            <div class="sub" id="subKelas9">L: 0 | P: 0</div>
+          </div>
+        </div>
+
+        <div class="kelas-grid-3">
+          <div class="icon-tile kelas-tile" onclick="openKelasList('10', 'MA')">
+            <div class="lbl">Pendaftar Kelas 10</div>
+            <div class="val" id="kpiKelas10">0</div>
+            <div class="sub" id="subKelas10">L: 0 | P: 0</div>
+          </div>
+          <div class="icon-tile kelas-tile" onclick="openKelasList('11', 'MA')">
+            <div class="lbl">Pendaftar Kelas 11</div>
+            <div class="val" id="kpiKelas11">0</div>
+            <div class="sub" id="subKelas11">L: 0 | P: 0</div>
+          </div>
+          <div class="icon-tile kelas-tile" onclick="openKelasList('12', 'MA')">
+            <div class="lbl">Pendaftar Kelas 12</div>
+            <div class="val" id="kpiKelas12">0</div>
+            <div class="sub" id="subKelas12">L: 0 | P: 0</div>
           </div>
         </div>
 
@@ -938,6 +1031,8 @@
             <button class="filter-btn" data-gel="Gelombang 2" onclick="setGelFilter('Gelombang 2')">Gel. 2</button>
             <button class="filter-btn" data-gel="Gelombang 3" onclick="setGelFilter('Gelombang 3')">Gel. 3</button>
           </div>
+          <div class="kelas-filter-row hidden" id="kelasFilterMts"></div>
+          <div class="kelas-filter-row hidden" id="kelasFilterMa"></div>
           <div id="opListContainer"></div>
         </div>
       </section>
@@ -1082,7 +1177,6 @@
                 <select id="ed_metode_bayar">
                   <option value="Tunai">Tunai</option>
                   <option value="Transfer">Transfer</option>
-                  <option value="QRIS">QRIS</option>
                 </select>
               </div>
             </div>
@@ -1161,13 +1255,13 @@
   <div id="toast" class="toast"></div>
 
   <script>
-
     const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS-U_gbSCq1v0jDUuuiMcBuEaJ9nq3RsFNhzIaLmtEKW1G/exec";
-    const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V5";
+    const DRAFT_KEY = "PMB_ELSYARIEF_2728_DRAFT_V6";
     const KELAS_MAP_KEY = "PMB_ELSYARIEF_2728_KELAS_MAP_V1";
     const TOKEN_KEY = "PMB_OP_TOKEN_2728";
     const USER_KEY = "PMB_OP_USER_2728";
     const RESET_PWD_EXPECTED = "pmb2027";
+    const BIAYA_PONDOK_TETAP = 250000;
 
     const CHECKLIST_BASE_ITEMS = [
       { key: "cek_kk", label: "Kartu Keluarga (KK)" },
@@ -1207,6 +1301,7 @@
     let activeJenjang = "MTs";
     let activeFilter = "Semua";
     let activeGelFilter = "Semua";
+    let activeKelasFilter = "Semua";
     let selectedStudent = null;
     let detailReturnView = "op-rekap";
     let lastBuktiData = null;
@@ -1238,9 +1333,19 @@
 
     function parseSheetNumber(v) {
       if (typeof v === "number") return Number.isFinite(v) ? v : 0;
-      const cleaned = String(v ?? "0").replace(/[^\d.-]/g, "");
-      const n = Number(cleaned);
+      const s = String(v ?? "0").trim();
+      if (!s) return 0;
+      const normalized = s.replace(/\.(?=\d{3}(\D|$))/g, "").replace(/[^\d.-]/g, "");
+      const n = Number(normalized);
       return Number.isFinite(n) ? n : 0;
+    }
+
+    function parseBoolFlag(v, fallback = false) {
+      if (typeof v === "boolean") return v;
+      const s = String(v ?? "").trim().toUpperCase();
+      if (s === "TRUE" || s === "1" || s === "YA" || s === "Y") return true;
+      if (s === "FALSE" || s === "0" || s === "TIDAK" || s === "T") return false;
+      return fallback;
     }
 
     function fmtRp(n) {
@@ -1348,6 +1453,32 @@
       return k === "alumni" || k === "yatim";
     }
 
+    function getGelombangConfig(gelName) {
+      const key = normalizeGelombangKey(gelName);
+      return serverGelombang.find(g => normalizeGelombangKey(g.gelombang || g.nama) === key) || null;
+    }
+
+    function isAlumniGratisForGelombang(gelName) {
+      const cfg = getGelombangConfig(gelName);
+      if (!cfg) return false;
+      return parseBoolFlag(cfg.alumni_gratis, false);
+    }
+
+    function getBiayaSekolahFor(jenjang, kategori, gelName) {
+      const kat = String(kategori || "").trim();
+      if (kat === "Yatim") return 0;
+      if (kat === "Alumni" && isAlumniGratisForGelombang(gelName)) return 0;
+      const cfg = getGelombangConfig(gelName);
+      if (!cfg) return 0;
+      return jenjang === "MA" ? parseSheetNumber(cfg.biaya_ma) : parseSheetNumber(cfg.biaya_mts);
+    }
+
+    function getBiayaPondokFor(mondok, gelName) {
+      if (String(mondok || "").trim() !== "Ya") return 0;
+      const cfg = getGelombangConfig(gelName);
+      return (cfg && parseSheetNumber(cfg.biaya_pondok) > 0) ? parseSheetNumber(cfg.biaya_pondok) : BIAYA_PONDOK_TETAP;
+    }
+
     function getKelasMap() {
       try { return JSON.parse(localStorage.getItem(KELAS_MAP_KEY) || "{}"); } catch (_) { return {}; }
     }
@@ -1386,7 +1517,7 @@
         if (m >= 6) return "Gelombang 3";
       }
       if (y > 2027) return "Gelombang 3";
-      return "Gelombang 1 (Pra-Periode)";
+      return "Gelombang 1";
     }
 
     function toast(msg, ms = 2600) {
@@ -1578,6 +1709,27 @@
       `;
     }
 
+    function initKelasFilterButtons() {
+      const mtsWrap = document.getElementById("kelasFilterMts");
+      const maWrap = document.getElementById("kelasFilterMa");
+      if (mtsWrap) {
+        mtsWrap.innerHTML = [
+          { val: "Semua", lbl: "Semua MTs" },
+          { val: "7", lbl: "7" },
+          { val: "8", lbl: "8" },
+          { val: "9", lbl: "9" }
+        ].map(b => `<button class="filter-btn" data-kelas="${b.val}" data-jenjang="MTs" onclick="setKelasFilter('${b.val}', 'MTs')">${b.lbl}</button>`).join("");
+      }
+      if (maWrap) {
+        maWrap.innerHTML = [
+          { val: "Semua", lbl: "Semua MA" },
+          { val: "10", lbl: "10" },
+          { val: "11", lbl: "11" },
+          { val: "12", lbl: "12" }
+        ].map(b => `<button class="filter-btn" data-kelas="${b.val}" data-jenjang="MA" onclick="setKelasFilter('${b.val}', 'MA')">${b.lbl}</button>`).join("");
+      }
+    }
+
     function syncSuratKeteranganVisibility(presetVal = "") {
       const kat = document.getElementById("kategori")?.value || "";
       const wrap = document.getElementById("wrapSuratKeterangan");
@@ -1630,6 +1782,11 @@
       return `<option value="">- Pilih -</option>`;
     }
 
+    function onMondokChange() {
+      syncPaymentStepVisibility();
+      saveDraft();
+    }
+
     function onJenjangOrJalurChange(presetAlumni = "", presetSuratKet = "") {
       const jenjang = document.getElementById("jenjang").value;
       const kat = document.getElementById("kategori").value;
@@ -1640,10 +1797,14 @@
       wrapAlumni.classList.toggle("hidden", kat !== "Alumni");
 
       if (kat === "Yatim") {
-        noteEl.textContent = "Wajib melampirkan surat keterangan kematian dari desa atau kelurahan saat pemberkasan.";
+        noteEl.textContent = "Komponen sekolah gratis (Yatim). Wajib melampirkan surat keterangan kematian dari desa/kelurahan. Jika mondok, biaya pondok tetap berlaku.";
         noteEl.classList.remove("hidden");
       } else if (kat === "Alumni") {
-        noteEl.textContent = "Wajib melampirkan surat keterangan/rekomendasi yang diberikan madrasah saat pemberkasan.";
+        const gel = document.getElementById("gelombang")?.value || detectLockedGelombang(new Date());
+        const gratis = isAlumniGratisForGelombang(gel);
+        noteEl.textContent = gratis
+          ? `Komponen sekolah gratis (Alumni ${gel}). Wajib melampirkan surat keterangan/rekomendasi madrasah. Jika mondok, biaya pondok tetap berlaku.`
+          : `Komponen sekolah berlaku sesuai gelombang (${gel}). Wajib melampirkan surat keterangan/rekomendasi madrasah.`;
         noteEl.classList.remove("hidden");
       } else {
         noteEl.textContent = "";
@@ -1667,7 +1828,71 @@
       }
 
       syncSuratKeteranganVisibility(presetSuratKet);
+      syncPaymentStepVisibility();
       saveDraft();
+    }
+
+    function syncPaymentStepVisibility() {
+      const jenjang = document.getElementById("jenjang")?.value || "MTs";
+      const kat = document.getElementById("kategori")?.value || "";
+      const mondok = document.getElementById("mondok")?.value || "Tidak";
+      const gel = document.getElementById("gelombang")?.value || detectLockedGelombang(new Date());
+
+      const isGratisSekolah = (kat === "Yatim") || (kat === "Alumni" && isAlumniGratisForGelombang(gel));
+      const showSekolah = !isGratisSekolah;
+      const showPondok = mondok === "Ya";
+
+      const wrapSekolah = document.getElementById("wrapPaySekolah");
+      const wrapPondok = document.getElementById("wrapPayPondok");
+      const emptyNote = document.getElementById("infoPayEmptyNote");
+
+      if (wrapSekolah) wrapSekolah.classList.toggle("hidden", !showSekolah);
+      if (wrapPondok) wrapPondok.classList.toggle("hidden", !showPondok);
+      if (emptyNote) emptyNote.classList.toggle("hidden", showSekolah || showPondok);
+
+      const biayaSekolah = getBiayaSekolahFor(jenjang, kat, gel);
+      const biayaPondok = getBiayaPondokFor(mondok, gel);
+
+      const metaSekolah = document.getElementById("metaBiayaSekolah");
+      const metaPondok = document.getElementById("metaBiayaPondok");
+      if (metaSekolah) metaSekolah.textContent = biayaSekolah > 0 ? `Tagihan: ${fmtRp(biayaSekolah)}` : "Tagihan: Sesuai Gelombang";
+      if (metaPondok) metaPondok.textContent = `Tagihan: ${fmtRp(biayaPondok || BIAYA_PONDOK_TETAP)}`;
+
+      if (!showSekolah) {
+        const inpS = document.getElementById("dibayar_awal_sekolah");
+        const selS = document.getElementById("metode_bayar_sekolah");
+        if (inpS) { inpS.value = "0"; inpS.readOnly = false; }
+        if (selS) selS.value = "";
+      } else {
+        onPayMethodChange("sekolah", false);
+      }
+
+      if (!showPondok) {
+        const inpP = document.getElementById("dibayar_awal_pondok");
+        const selP = document.getElementById("metode_bayar_pondok");
+        if (inpP) { inpP.value = "0"; inpP.readOnly = false; }
+        if (selP) selP.value = "";
+      } else {
+        onPayMethodChange("pondok", false);
+      }
+    }
+
+    function onPayMethodChange(target, shouldSave = true) {
+      const sel = document.getElementById(target === "pondok" ? "metode_bayar_pondok" : "metode_bayar_sekolah");
+      const inp = document.getElementById(target === "pondok" ? "dibayar_awal_pondok" : "dibayar_awal_sekolah");
+      const lbl = document.getElementById(target === "pondok" ? "lblBayarPondok" : "lblBayarSekolah");
+      const baseLabel = target === "pondok" ? "Pembayaran Awal Pondok (Rp) *" : "Pembayaran Awal Sekolah (Rp) *";
+      if (!sel || !inp) return;
+
+      const isBelum = sel.value === "Belum Bayar";
+      inp.readOnly = isBelum;
+      if (isBelum) inp.value = "0";
+      if (lbl) {
+        lbl.innerHTML = isBelum
+          ? `${esc(baseLabel)} <span class="muted" style="font-style:italic;">(Belum)</span>`
+          : esc(baseLabel);
+      }
+      if (shouldSave) saveDraft();
     }
 
     function onAsalSekolahChange(presetKelas = "") {
@@ -1681,6 +1906,7 @@
     function startForm() {
       restoreDraft();
       applyLockedGelombang();
+      syncPaymentStepVisibility();
       renderStep();
       showView("form");
     }
@@ -1696,6 +1922,7 @@
 
       document.getElementById("btnPrev").textContent = currentStep === 1 ? "Batal" : "Kembali";
       document.getElementById("btnNext").textContent = currentStep === 6 ? "Kirim Pendaftaran" : "Lanjut";
+      if (currentStep === 5) syncPaymentStepVisibility();
       if (currentStep === 6) renderReviewVertical();
     }
 
@@ -1707,7 +1934,9 @@
         "kampung_perum_jalan", "rt_no", "rw_no",
         "desa_kelurahan", "kecamatan", "kab_kota", "provinsi",
         "nama_ayah", "nik_ayah", "kerja_ayah", "nama_ibu", "nik_ibu", "kerja_ibu",
-        "no_wa", "penghasilan_ortu", "dibayar_awal", "metode_bayar"
+        "no_wa", "penghasilan_ortu",
+        "metode_bayar_sekolah", "dibayar_awal_sekolah",
+        "metode_bayar_pondok", "dibayar_awal_pondok"
       ].concat(ALL_CHECKLIST_ITEMS.map(c => c.key));
     }
 
@@ -1759,6 +1988,7 @@
       onJenjangOrJalurChange("", "");
       onAsalSekolahChange("");
       applyLockedGelombang();
+      syncPaymentStepVisibility();
       currentStep = 1;
       renderStep();
     }
@@ -1827,7 +2057,16 @@
         }
       }
       if (step === 5) {
-        if (!val("metode_bayar")) return "Pilih metode pembayaran terlebih dahulu.";
+        const gel = val("gelombang") || detectLockedGelombang(new Date());
+        const kat = val("kategori");
+        const mondok = val("mondok");
+        const isGratisSekolah = (kat === "Yatim") || (kat === "Alumni" && isAlumniGratisForGelombang(gel));
+        if (!isGratisSekolah && !val("metode_bayar_sekolah")) {
+          return "Pilih metode pembayaran sekolah terlebih dahulu.";
+        }
+        if (mondok === "Ya" && !val("metode_bayar_pondok")) {
+          return "Pilih metode pembayaran pondok terlebih dahulu.";
+        }
       }
       return "";
     }
@@ -1862,17 +2101,38 @@
       const kabKota = upper("kab_kota");
       const provinsi = upper("provinsi");
       const kategori = raw("kategori");
+      const jenjang = raw("jenjang");
+      const mondok = raw("mondok");
+      const gelombang = detectLockedGelombang(new Date());
+
       const asalAlumniVal = kategori === "Alumni"
-        ? (document.getElementById("jenjang").value === "MA" ? "MTs El-Syarief" : raw("asal_alumni"))
+        ? (jenjang === "MA" ? "MTs El-Syarief" : raw("asal_alumni"))
         : "-";
 
       const alamatGabung = `${jalan} RT ${rt} RW ${rw}, ${desaKelurahan}, ${kecamatan}, ${kabKota}, ${provinsi}`;
       const showSurat = needsSuratKeterangan(kategori);
 
+      const isGratisSekolah = (kategori === "Yatim") || (kategori === "Alumni" && isAlumniGratisForGelombang(gel));
+      const biayaSekolah = getBiayaSekolahFor(jenjang, kategori, gelombang);
+      const biayaPondok = getBiayaPondokFor(mondok, gelombang);
+
+      const metodeSekolah = isGratisSekolah ? "-" : (raw("metode_bayar_sekolah") || "Belum Bayar");
+      const bayarSekolah = isGratisSekolah
+        ? 0
+        : (metodeSekolah === "Belum Bayar" ? 0 : parseRupiahNumber(raw("dibayar_awal_sekolah")));
+
+      const metodePondok = mondok === "Ya" ? (raw("metode_bayar_pondok") || "Belum Bayar") : "-";
+      const bayarPondok = mondok === "Ya"
+        ? (metodePondok === "Belum Bayar" ? 0 : parseRupiahNumber(raw("dibayar_awal_pondok")))
+        : 0;
+
+      const totalTagihan = biayaSekolah + biayaPondok;
+      const dibayarAwal = bayarSekolah + bayarPondok;
+
       const payload = {
-        gelombang: detectLockedGelombang(new Date()),
-        jenjang: raw("jenjang"),
-        mondok: raw("mondok"),
+        gelombang,
+        jenjang,
+        mondok,
         kategori,
         asal_alumni: asalAlumniVal || "-",
         jk: normalizeJKFull(raw("jk")),
@@ -1905,8 +2165,15 @@
         kerja_ibu: upper("kerja_ibu"),
         no_wa: raw("no_wa"),
         penghasilan_ortu: formatPenghasilanLabel(raw("penghasilan_ortu") || "-"),
-        dibayar_awal: parseRupiahNumber(raw("dibayar_awal")),
-        metode_bayar: raw("metode_bayar")
+        biaya_sekolah_acuan: biayaSekolah,
+        biaya_pondok_acuan: biayaPondok,
+        total_tagihan: totalTagihan,
+        dibayar_awal: dibayarAwal,
+        dibayar_awal_sekolah: bayarSekolah,
+        metode_bayar_sekolah: metodeSekolah,
+        dibayar_awal_pondok: bayarPondok,
+        metode_bayar_pondok: metodePondok,
+        metode_bayar: metodeSekolah !== "-" ? metodeSekolah : metodePondok
       };
 
       CHECKLIST_BASE_ITEMS.forEach(c => { payload[c.key] = raw(c.key); });
@@ -1914,6 +2181,14 @@
       payload[SURAT_KET_ITEM.key] = suratVal;
       payload.surat_kematian_fisik = suratVal;
       return payload;
+    }
+
+    function formatPaymentComponentText(amount, method, targetBill, isFree = false) {
+      if (isFree) return "Rp. -";
+      const isBelum = String(method || "").toLowerCase() === "belum bayar" || (!method && amount === 0);
+      if (isBelum) return `${fmtRp(0)} (Belum)`;
+      const lunasSuffix = (targetBill > 0 && amount >= targetBill) ? " - (Lunas)" : "";
+      return `${fmtRp(amount)} (${method || "-"})${lunasSuffix}`;
     }
 
     function renderReviewVertical() {
@@ -1936,6 +2211,16 @@
       ];
       if (needsSuratKeterangan(p.kategori)) {
         berkasRows.push(rRow("Surat Keterangan", p.cek_surat_ket));
+      }
+
+      const isGratisSekolah = (p.kategori === "Yatim") || (p.kategori === "Alumni" && isAlumniGratisForGelombang(p.gelombang));
+      const payRows = [
+        rRow("Pembayaran Awal Sekolah", formatPaymentComponentText(p.dibayar_awal_sekolah, p.metode_bayar_sekolah, p.biaya_sekolah_acuan, isGratisSekolah))
+      ];
+      if (p.mondok === "Ya") {
+        payRows.push(
+          rRow("Pembayaran Awal Pondok", formatPaymentComponentText(p.dibayar_awal_pondok, p.metode_bayar_pondok, p.biaya_pondok_acuan, false))
+        );
       }
 
       document.getElementById("reviewContainer").innerHTML = `
@@ -1980,8 +2265,7 @@
         ${berkasRows.join("")}
 
         <div class="review-sec">E. Pembayaran Awal</div>
-        ${rRow("DP / Bayar Awal", fmtRp(p.dibayar_awal))}
-        ${rRow("Metode", p.metode_bayar)}
+        ${payRows.join("")}
       `;
     }
 
@@ -2050,7 +2334,6 @@
     /* ---------------- BUKTI / ARSIP A4 ---------------- */
     function renderBuktiA4Into(targetId, d, payments = []) {
       const payRows = Array.isArray(payments) ? payments : [];
-      const bayarAwal = parseSheetNumber(d.dibayar_awal);
       const now = new Date();
       const tglSurat = formatTanggalSuratID(now);
       const dicetakStamp = formatPrintTimestamp(now);
@@ -2058,6 +2341,10 @@
       const jkFull = normalizeJKFull(d.jk);
       const kelasVal = getKelasForStudent(d);
       const showSurat = needsSuratKeterangan(d.kategori);
+      const gelKey = normalizeGelombangKey(d.gelombang);
+      const isGratisSekolah = (String(d.kategori).toLowerCase() === "yatim") ||
+        (String(d.kategori).toLowerCase() === "alumni" && isAlumniGratisForGelombang(gelKey));
+      const mondokAktif = isMondokStudent(d);
 
       const row = (lbl, val, full = false) => `
         <div class="a4-row ${full ? "full" : ""}">
@@ -2092,12 +2379,32 @@
         </div>
       `;
 
-      const firstPay = payRows[0];
-      const metodeAwal = firstPay?.metode || d.metode_bayar || "-";
-      const extraPayments = payRows.slice(1);
+      const dpSekolahRow = payRows.find(r => /sekolah/i.test(String(r.jenis || "")));
+      const dpPondokRow = payRows.find(r => /pondok/i.test(String(r.jenis || "")));
+      const extraPayments = payRows.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
+
+      const biayaSekolahAcuan = getBiayaSekolahFor(d.jenjang, d.kategori, gelKey);
+      const biayaPondokAcuan = getBiayaPondokFor(mondokAktif ? "Ya" : "Tidak", gelKey);
+
+      const bayarSekolahVal = d.dibayar_awal_sekolah !== undefined
+        ? parseSheetNumber(d.dibayar_awal_sekolah)
+        : (dpSekolahRow ? parseSheetNumber(dpSekolahRow.nominal) : (isGratisSekolah ? 0 : parseSheetNumber(d.dibayar_awal)));
+      const metodeSekolahVal = d.metode_bayar_sekolah || dpSekolahRow?.metode || d.metode_bayar || "-";
+
+      const sekolahText = formatPaymentComponentText(bayarSekolahVal, metodeSekolahVal, biayaSekolahAcuan, isGratisSekolah);
+
+      let pondokRowHtml = "";
+      if (mondokAktif) {
+        const bayarPondokVal = d.dibayar_awal_pondok !== undefined
+          ? parseSheetNumber(d.dibayar_awal_pondok)
+          : (dpPondokRow ? parseSheetNumber(dpPondokRow.nominal) : 0);
+        const metodePondokVal = d.metode_bayar_pondok || dpPondokRow?.metode || "Belum Bayar";
+        pondokRowHtml = row("Pembayaran Awal Pondok", formatPaymentComponentText(bayarPondokVal, metodePondokVal, biayaPondokAcuan, false), true);
+      }
 
       const pembayaranHtml = `
-        ${row("Pembayaran Awal", `${fmtRp(bayarAwal)} (${metodeAwal})`, true)}
+        ${row("Pembayaran Awal Sekolah", sekolahText, true)}
+        ${pondokRowHtml}
         ${extraPayments.map((r, i) => row(r.jenis || `Pembayaran ke-${i + 2}`, `${fmtRp(parseSheetNumber(r.nominal))} (${r.metode || "-"})`, true)).join("")}
       `;
 
@@ -2245,6 +2552,20 @@
       document.getElementById("kpiMa").textContent = opDashboard.total_ma ?? 0;
       document.getElementById("subMa").textContent = `L: ${jkMa.l} | P: ${jkMa.p}`;
 
+      ["7", "8", "9", "10", "11", "12"].forEach(k => {
+        const kRows = opStudents.filter(s => String(getKelasForStudent(s)).trim() === k);
+        const lCount = kRows.filter(s => normalizeJKFull(s.jk) === "Laki-laki").length;
+        const pCount = kRows.filter(s => normalizeJKFull(s.jk) === "Perempuan").length;
+        const apiStats = opDashboard.kelas_stats?.[k];
+        const totalVal = apiStats ? apiStats.total : kRows.length;
+        const lVal = apiStats ? apiStats.l : lCount;
+        const pVal = apiStats ? apiStats.p : pCount;
+        const kpiEl = document.getElementById(`kpiKelas${k}`);
+        const subEl = document.getElementById(`subKelas${k}`);
+        if (kpiEl) kpiEl.textContent = totalVal;
+        if (subEl) subEl.textContent = `L: ${lVal} | P: ${pVal}`;
+      });
+
       document.getElementById("kpiAlumni").textContent = opDashboard.total_alumni ?? 0;
       document.getElementById("subAlumni").textContent = `MTs: ${alumniMts} | MA: ${alumniMa}`;
 
@@ -2347,7 +2668,19 @@
       activeJenjang = jenjang;
       activeFilter = "Semua";
       activeGelFilter = "Semua";
+      activeKelasFilter = "Semua";
       document.getElementById("listTitle").textContent = "Daftar Siswa " + jenjang;
+      syncListFilterButtons();
+      renderJenjangList();
+      showView("op-list");
+    }
+
+    function openKelasList(kelas, jenjang) {
+      activeJenjang = jenjang || (Number(kelas) >= 10 ? "MA" : "MTs");
+      activeFilter = "Semua";
+      activeGelFilter = "Semua";
+      activeKelasFilter = String(kelas);
+      document.getElementById("listTitle").textContent = `Daftar Siswa ${activeJenjang} — Kelas ${kelas}`;
       syncListFilterButtons();
       renderJenjangList();
       showView("op-list");
@@ -2357,6 +2690,7 @@
       activeJenjang = "Semua";
       activeFilter = "Semua";
       activeGelFilter = gelName;
+      activeKelasFilter = "Semua";
       document.getElementById("listTitle").textContent = "Daftar Siswa — " + gelName;
       syncListFilterButtons();
       renderJenjangList();
@@ -2375,12 +2709,53 @@
       renderJenjangList();
     }
 
+    function setKelasFilter(kelas, jenjangScope = "") {
+      if (kelas === "Semua" && jenjangScope === "MTs") {
+        activeJenjang = "MTs";
+        activeKelasFilter = "Semua";
+      } else if (kelas === "Semua" && jenjangScope === "MA") {
+        activeJenjang = "MA";
+        activeKelasFilter = "Semua";
+      } else {
+        activeKelasFilter = String(kelas);
+        if (jenjangScope && activeJenjang !== "Semua") {
+          activeJenjang = jenjangScope;
+        }
+      }
+      syncListFilterButtons();
+      renderJenjangList();
+    }
+
     function syncListFilterButtons() {
       document.querySelectorAll("#filterRow .filter-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.filter === activeFilter);
       });
       document.querySelectorAll("#gelFilterRow .filter-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.gel === activeGelFilter);
+      });
+
+      const mtsWrap = document.getElementById("kelasFilterMts");
+      const maWrap = document.getElementById("kelasFilterMa");
+      const showMts = activeJenjang === "MTs" || activeJenjang === "Semua";
+      const showMa = activeJenjang === "MA" || activeJenjang === "Semua";
+
+      mtsWrap?.classList.toggle("hidden", !showMts);
+      maWrap?.classList.toggle("hidden", !showMa);
+
+      document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b => {
+        const isAll = b.dataset.kelas === "Semua";
+        const active = isAll
+          ? (activeJenjang === "MTs" && activeKelasFilter === "Semua")
+          : (activeKelasFilter === b.dataset.kelas);
+        b.classList.toggle("active", active);
+      });
+
+      document.querySelectorAll("#kelasFilterMa .filter-btn").forEach(b => {
+        const isAll = b.dataset.kelas === "Semua";
+        const active = isAll
+          ? (activeJenjang === "MA" && activeKelasFilter === "Semua")
+          : (activeKelasFilter === b.dataset.kelas);
+        b.classList.toggle("active", active);
       });
     }
 
@@ -2390,6 +2765,7 @@
         if (activeFilter === "Mondok" && !isMondokStudent(s)) return false;
         if (activeFilter !== "Semua" && activeFilter !== "Mondok" && String(s.kategori || "").toLowerCase() !== activeFilter.toLowerCase()) return false;
         if (activeGelFilter !== "Semua" && normalizeGelombangKey(s.gelombang) !== activeGelFilter) return false;
+        if (activeKelasFilter !== "Semua" && String(getKelasForStudent(s)).trim() !== String(activeKelasFilter)) return false;
         return true;
       });
 
@@ -2402,7 +2778,7 @@
         <div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')">
           <div>
             <strong>${esc(s.nama_lengkap)}</strong>
-            <div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • ${esc(normalizeGelombangKey(s.gelombang))}</div>
+            <div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • Kelas ${esc(getKelasForStudent(s))} • ${esc(normalizeGelombangKey(s.gelombang))}</div>
           </div>
           <span class="badge-mini">${esc(s.kategori || "Reguler")} • ${isMondokStudent(s) ? "Mondok" : esc(normalizeJKFull(s.jk))}</span>
         </div>
@@ -2938,7 +3314,9 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       initChecklist();
+      initKelasFilterButtons();
       applyLockedGelombang();
+      syncPaymentStepVisibility();
       syncTopActionIcon();
       updateClockBar();
       setInterval(updateClockBar, 1000);
@@ -2955,6 +3333,7 @@
           document.getElementById("gelombangList").innerHTML = cfg.gelombang.map(g =>
             `<div class="gel-item"><span>${esc(g.nama || g.gelombang || "Gelombang")}</span><strong>${esc(g.periode || g.rentang || "-")}</strong></div>`
           ).join("");
+          syncPaymentStepVisibility();
         }
       } catch (_) {}
 
