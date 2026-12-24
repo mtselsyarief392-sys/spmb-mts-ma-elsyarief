@@ -1293,6 +1293,7 @@
     let currentStep = 1;
     let editStep = 1;
     let currentView = "home";
+    let isResettingForm = false;
     let opToken = localStorage.getItem(TOKEN_KEY) || "";
     let opUser = JSON.parse(localStorage.getItem(USER_KEY) || "null");
     let opDashboard = null;
@@ -1443,6 +1444,13 @@
       return "Gelombang 1";
     }
 
+    function normalizeKelasCode(val) {
+      const s = String(val ?? "").trim();
+      if (!s) return "";
+      const m = s.match(/\b(1[0-2]|[7-9])\b/);
+      return m ? m[1] : s;
+    }
+
     function isMondokStudent(s) {
       const v = String(s?.mondok ?? s?.daftar_pondok ?? s?.pondok ?? "").trim().toLowerCase();
       return v === "ya" || v === "y" || v === "true" || v === "1" || v.startsWith("mondok");
@@ -1486,15 +1494,17 @@
     function saveKelasForStudent(noReg, kelas, asalJenjang) {
       if (!noReg) return;
       const map = getKelasMap();
-      map[String(noReg)] = { kelas: String(kelas || ""), asal_jenjang: String(asalJenjang || "") };
+      map[String(noReg)] = { kelas: normalizeKelasCode(kelas), asal_jenjang: String(asalJenjang || "") };
       localStorage.setItem(KELAS_MAP_KEY, JSON.stringify(map));
     }
 
     function getKelasForStudent(student) {
-      if (student?.daftar_kelas) return String(student.daftar_kelas);
+      const raw = pickStudentField(student, ["daftar_kelas", "kelas"], "");
+      const norm = normalizeKelasCode(raw);
+      if (norm) return norm;
       const map = getKelasMap();
       const rec = map[String(student?.no_reg || "")];
-      return rec?.kelas || "-";
+      return normalizeKelasCode(rec?.kelas) || "-";
     }
 
     function updateClockBar() {
@@ -1899,7 +1909,7 @@
       const asal = document.getElementById("asal_sekolah_jenjang").value;
       const selKelas = document.getElementById("daftar_kelas");
       selKelas.innerHTML = buildKelasOptionsHtml(asal);
-      if (presetKelas) selKelas.value = String(presetKelas);
+      if (presetKelas) selKelas.value = normalizeKelasCode(presetKelas);
       saveDraft();
     }
 
@@ -1941,6 +1951,7 @@
     }
 
     function saveDraft() {
+      if (isResettingForm) return;
       const obj = { step: currentStep };
       getFormFieldIds().forEach(id => {
         const el = document.getElementById(id);
@@ -1978,19 +1989,26 @@
     }
 
     function resetFormCompletely() {
-      localStorage.removeItem(DRAFT_KEY);
-      getFormFieldIds().forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (el.classList.contains("rupiah-input")) el.value = "0";
-        else el.value = "";
-      });
-      onJenjangOrJalurChange("", "");
-      onAsalSekolahChange("");
-      applyLockedGelombang();
-      syncPaymentStepVisibility();
-      currentStep = 1;
-      renderStep();
+      isResettingForm = true;
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+        currentStep = 1;
+        getFormFieldIds().forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.classList.contains("rupiah-input")) el.value = "0";
+          else el.value = "";
+        });
+        onJenjangOrJalurChange("", "");
+        onAsalSekolahChange("");
+        applyLockedGelombang();
+        syncPaymentStepVisibility();
+        localStorage.removeItem(DRAFT_KEY);
+        currentStep = 1;
+        renderStep();
+      } finally {
+        isResettingForm = false;
+      }
     }
 
     function prevStep() {
@@ -2145,7 +2163,7 @@
         tgl_lahir: tgl,
         ttl,
         asal_sekolah_jenjang: raw("asal_sekolah_jenjang"),
-        daftar_kelas: raw("daftar_kelas"),
+        daftar_kelas: normalizeKelasCode(raw("daftar_kelas")),
         asal_sekolah: upper("asal_sekolah"),
         kampung_perum_jalan: jalan,
         rt_no: rt,
@@ -2192,81 +2210,87 @@
     }
 
     function renderReviewVertical() {
-      const p = buildPayloadFromForm();
-      const rRow = (lbl, val) => `
-        <div class="review-row">
-          <span class="review-lbl">${esc(lbl)}</span>
-          <span class="review-sep">:</span>
-          <span class="review-val">${esc(val || "-")}</span>
-        </div>
-      `;
+      const wrap = document.getElementById("reviewContainer");
+      if (!wrap) return;
+      try {
+        const p = buildPayloadFromForm();
+        const rRow = (lbl, val) => `
+          <div class="review-row">
+            <span class="review-lbl">${esc(lbl)}</span>
+            <span class="review-sep">:</span>
+            <span class="review-val">${esc(val || "-")}</span>
+          </div>
+        `;
 
-      const berkasRows = [
-        rRow("Kartu Keluarga (KK)", p.cek_kk),
-        rRow("KTP Ayah", p.cek_ktp_ayah),
-        rRow("KTP Ibu", p.cek_ktp_ibu),
-        rRow("Akta Kelahiran", p.cek_akta),
-        rRow("Ijazah / SKL", p.cek_ijazah),
-        rRow("Identitas Rapor", p.cek_skl_rapor)
-      ];
-      if (needsSuratKeterangan(p.kategori)) {
-        berkasRows.push(rRow("Surat Keterangan", p.cek_surat_ket));
+        const berkasRows = [
+          rRow("Kartu Keluarga (KK)", p.cek_kk),
+          rRow("KTP Ayah", p.cek_ktp_ayah),
+          rRow("KTP Ibu", p.cek_ktp_ibu),
+          rRow("Akta Kelahiran", p.cek_akta),
+          rRow("Ijazah / SKL", p.cek_ijazah),
+          rRow("Identitas Rapor", p.cek_skl_rapor)
+        ];
+        if (needsSuratKeterangan(p.kategori)) {
+          berkasRows.push(rRow("Surat Keterangan", p.cek_surat_ket));
+        }
+
+        const isGratisSekolah = (p.kategori === "Yatim") || (p.kategori === "Alumni" && isAlumniGratisForGelombang(p.gelombang));
+        const payRows = [
+          rRow("Pembayaran Awal Sekolah", formatPaymentComponentText(p.dibayar_awal_sekolah, p.metode_bayar_sekolah, p.biaya_sekolah_acuan, isGratisSekolah))
+        ];
+        if (p.mondok === "Ya") {
+          payRows.push(
+            rRow("Pembayaran Awal Pondok", formatPaymentComponentText(p.dibayar_awal_pondok, p.metode_bayar_pondok, p.biaya_pondok_acuan, false))
+          );
+        }
+
+        wrap.innerHTML = `
+          <div class="review-sec">A. Jalur &amp; Gelombang</div>
+          ${rRow("Gelombang", p.gelombang)}
+          ${rRow("Daftar ke jenjang", p.jenjang)}
+          ${rRow("Daftar Pondok", p.mondok)}
+          ${rRow("Jalur Pendaftaran", p.kategori)}
+          ${p.kategori === "Alumni" ? rRow("Asal Alumni", p.asal_alumni) : ""}
+
+          <div class="review-sec">B. Identitas &amp; Alamat</div>
+          ${rRow("Nama Lengkap", p.nama_lengkap)}
+          ${rRow("Jenis Kelamin", p.jk)}
+          ${rRow("Ukuran Seragam", p.ukuran_seragam)}
+          ${rRow("NISN", p.nisn)}
+          ${rRow("NIK Siswa", p.nik)}
+          ${rRow("Nomor KK", p.no_kk)}
+          ${rRow("No. WA Siswa", p.no_hp_siswa)}
+          ${rRow("Tempat Lahir", p.tempat_lahir)}
+          ${rRow("Tanggal Lahir", p.tgl_lahir)}
+          ${rRow("Asal Sekolah", p.asal_sekolah_jenjang)}
+          ${rRow("Daftar ke Kelas", p.daftar_kelas)}
+          ${rRow("Nama Asal Sekolah", p.asal_sekolah)}
+          ${rRow("Kampung/Perum/Jalan", p.kampung_perum_jalan)}
+          ${rRow("RT / RW", `${p.rt_no} / ${p.rw_no}`)}
+          ${rRow("Desa / Kelurahan", p.desa_kelurahan)}
+          ${rRow("Kecamatan", p.kecamatan)}
+          ${rRow("Kabupaten / Kota", p.kab_kota)}
+          ${rRow("Provinsi", p.provinsi)}
+
+          <div class="review-sec">C. Orang Tua &amp; Kontak</div>
+          ${rRow("Nama Ayah", p.nama_ayah)}
+          ${rRow("NIK Ayah", p.nik_ayah)}
+          ${rRow("Pekerjaan Ayah", p.kerja_ayah)}
+          ${rRow("Nama Ibu", p.nama_ibu)}
+          ${rRow("NIK Ibu", p.nik_ibu)}
+          ${rRow("Pekerjaan Ibu", p.kerja_ibu)}
+          ${rRow("Nomor WA Orang Tua", p.no_wa)}
+          ${rRow("Penghasilan Ortu", formatPenghasilanLabel(p.penghasilan_ortu))}
+
+          <div class="review-sec">D. Checklist Berkas</div>
+          ${berkasRows.join("")}
+
+          <div class="review-sec">E. Pembayaran Awal</div>
+          ${payRows.join("")}
+        `;
+      } catch (err) {
+        wrap.innerHTML = `<div class="muted">Gagal memuat ringkasan review. Silakan cek kembali isian tahap sebelumnya.</div>`;
       }
-
-      const isGratisSekolah = (p.kategori === "Yatim") || (p.kategori === "Alumni" && isAlumniGratisForGelombang(p.gelombang));
-      const payRows = [
-        rRow("Pembayaran Awal Sekolah", formatPaymentComponentText(p.dibayar_awal_sekolah, p.metode_bayar_sekolah, p.biaya_sekolah_acuan, isGratisSekolah))
-      ];
-      if (p.mondok === "Ya") {
-        payRows.push(
-          rRow("Pembayaran Awal Pondok", formatPaymentComponentText(p.dibayar_awal_pondok, p.metode_bayar_pondok, p.biaya_pondok_acuan, false))
-        );
-      }
-
-      document.getElementById("reviewContainer").innerHTML = `
-        <div class="review-sec">A. Jalur &amp; Gelombang</div>
-        ${rRow("Gelombang", p.gelombang)}
-        ${rRow("Daftar ke jenjang", p.jenjang)}
-        ${rRow("Daftar Pondok", p.mondok)}
-        ${rRow("Jalur Pendaftaran", p.kategori)}
-        ${p.kategori === "Alumni" ? rRow("Asal Alumni", p.asal_alumni) : ""}
-
-        <div class="review-sec">B. Identitas &amp; Alamat</div>
-        ${rRow("Nama Lengkap", p.nama_lengkap)}
-        ${rRow("Jenis Kelamin", p.jk)}
-        ${rRow("Ukuran Seragam", p.ukuran_seragam)}
-        ${rRow("NISN", p.nisn)}
-        ${rRow("NIK Siswa", p.nik)}
-        ${rRow("Nomor KK", p.no_kk)}
-        ${rRow("No. WA Siswa", p.no_hp_siswa)}
-        ${rRow("Tempat Lahir", p.tempat_lahir)}
-        ${rRow("Tanggal Lahir", p.tgl_lahir)}
-        ${rRow("Asal Sekolah", p.asal_sekolah_jenjang)}
-        ${rRow("Daftar ke Kelas", p.daftar_kelas)}
-        ${rRow("Nama Asal Sekolah", p.asal_sekolah)}
-        ${rRow("Kampung/Perum/Jalan", p.kampung_perum_jalan)}
-        ${rRow("RT / RW", `${p.rt_no} / ${p.rw_no}`)}
-        ${rRow("Desa / Kelurahan", p.desa_kelurahan)}
-        ${rRow("Kecamatan", p.kecamatan)}
-        ${rRow("Kabupaten / Kota", p.kab_kota)}
-        ${rRow("Provinsi", p.provinsi)}
-
-        <div class="review-sec">C. Orang Tua &amp; Kontak</div>
-        ${rRow("Nama Ayah", p.nama_ayah)}
-        ${rRow("NIK Ayah", p.nik_ayah)}
-        ${rRow("Pekerjaan Ayah", p.kerja_ayah)}
-        ${rRow("Nama Ibu", p.nama_ibu)}
-        ${rRow("NIK Ibu", p.nik_ibu)}
-        ${rRow("Pekerjaan Ibu", p.kerja_ibu)}
-        ${rRow("Nomor WA Orang Tua", p.no_wa)}
-        ${rRow("Penghasilan Ortu", formatPenghasilanLabel(p.penghasilan_ortu))}
-
-        <div class="review-sec">D. Checklist Berkas</div>
-        ${berkasRows.join("")}
-
-        <div class="review-sec">E. Pembayaran Awal</div>
-        ${payRows.join("")}
-      `;
     }
 
     async function submitPendaftaran() {
@@ -2521,6 +2545,21 @@
     }
 
     /* ---------------- OPERATOR REKAP & JPG ---------------- */
+    function computeKelasStatsFromStudents(students, apiStatsMap) {
+      const out = {};
+      ["7", "8", "9", "10", "11", "12"].forEach(k => {
+        const kRows = students.filter(s => normalizeKelasCode(getKelasForStudent(s)) === k);
+        const lCount = kRows.filter(s => normalizeJKFull(s.jk) === "Laki-laki").length;
+        const pCount = kRows.filter(s => normalizeJKFull(s.jk) === "Perempuan").length;
+        if (kRows.length > 0 || !apiStatsMap?.[k]) {
+          out[k] = { total: kRows.length, l: lCount, p: pCount };
+        } else {
+          out[k] = apiStatsMap[k];
+        }
+      });
+      return out;
+    }
+
     async function loadOperatorRekap() {
       const [dashRes, listRes, payRes] = await Promise.all([
         apiGet("operator_dashboard"),
@@ -2552,18 +2591,13 @@
       document.getElementById("kpiMa").textContent = opDashboard.total_ma ?? 0;
       document.getElementById("subMa").textContent = `L: ${jkMa.l} | P: ${jkMa.p}`;
 
+      const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard.kelas_stats);
       ["7", "8", "9", "10", "11", "12"].forEach(k => {
-        const kRows = opStudents.filter(s => String(getKelasForStudent(s)).trim() === k);
-        const lCount = kRows.filter(s => normalizeJKFull(s.jk) === "Laki-laki").length;
-        const pCount = kRows.filter(s => normalizeJKFull(s.jk) === "Perempuan").length;
-        const apiStats = opDashboard.kelas_stats?.[k];
-        const totalVal = apiStats ? apiStats.total : kRows.length;
-        const lVal = apiStats ? apiStats.l : lCount;
-        const pVal = apiStats ? apiStats.p : pCount;
+        const st = kelasStats[k] || { total: 0, l: 0, p: 0 };
         const kpiEl = document.getElementById(`kpiKelas${k}`);
         const subEl = document.getElementById(`subKelas${k}`);
-        if (kpiEl) kpiEl.textContent = totalVal;
-        if (subEl) subEl.textContent = `L: ${lVal} | P: ${pVal}`;
+        if (kpiEl) kpiEl.textContent = st.total;
+        if (subEl) subEl.textContent = `L: ${st.l} | P: ${st.p}`;
       });
 
       document.getElementById("kpiAlumni").textContent = opDashboard.total_alumni ?? 0;
@@ -2590,11 +2624,23 @@
     async function downloadRekap4TileJPG() {
       const jkMts = opDashboard?.jk_mts || { l: 0, p: 0 };
       const jkMa = opDashboard?.jk_ma || { l: 0, p: 0 };
+      const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard?.kelas_stats);
       const alumniMts = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MTS").length;
       const alumniMa = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MA").length;
       const mondokStudents = opStudents.filter(s => isMondokStudent(s));
       const mondokMts = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MTS").length;
       const mondokMa = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
+
+      const buildKelasRowHtml = (list) => list.map(k => {
+        const st = kelasStats[k] || { total: 0, l: 0, p: 0 };
+        return `
+          <div class="rekap-jpg-box">
+            <div class="t">Pendaftar Kelas ${k}</div>
+            <div class="n">${st.total}</div>
+            <div class="s">L: ${st.l} | P: ${st.p}</div>
+          </div>
+        `;
+      }).join("");
 
       const gelCards = ["Gelombang 1", "Gelombang 2", "Gelombang 3"].map(g => {
         const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
@@ -2634,6 +2680,8 @@
               <div class="s">L: ${esc(jkMa.l)} | P: ${esc(jkMa.p)}</div>
             </div>
           </div>
+          <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["7", "8", "9"])}</div>
+          <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["10", "11", "12"])}</div>
           <div class="rekap-jpg-grid-3">
             <div class="rekap-jpg-box">
               <div class="t">Alumni</div>
@@ -2765,7 +2813,7 @@
         if (activeFilter === "Mondok" && !isMondokStudent(s)) return false;
         if (activeFilter !== "Semua" && activeFilter !== "Mondok" && String(s.kategori || "").toLowerCase() !== activeFilter.toLowerCase()) return false;
         if (activeGelFilter !== "Semua" && normalizeGelombangKey(s.gelombang) !== activeGelFilter) return false;
-        if (activeKelasFilter !== "Semua" && String(getKelasForStudent(s)).trim() !== String(activeKelasFilter)) return false;
+        if (activeKelasFilter !== "Semua" && normalizeKelasCode(getKelasForStudent(s)) !== String(activeKelasFilter)) return false;
         return true;
       });
 
@@ -2975,7 +3023,7 @@
       const asal = document.getElementById("ed_asal_sekolah_jenjang").value;
       const selKelas = document.getElementById("ed_daftar_kelas");
       selKelas.innerHTML = buildKelasOptionsHtml(asal);
-      if (presetKelas) selKelas.value = String(presetKelas);
+      if (presetKelas) selKelas.value = normalizeKelasCode(presetKelas);
     }
 
     function openEditMode() {
@@ -3124,7 +3172,7 @@
       const U = (id) => document.getElementById(id).value.trim().toUpperCase();
       const R = (id) => document.getElementById(id).value.trim();
 
-      const kelasEdit = R("ed_daftar_kelas");
+      const kelasEdit = normalizeKelasCode(R("ed_daftar_kelas"));
       const jalanEdit = U("ed_kampung_jalan");
       const rtEdit = pad3(R("ed_rt_no"));
       const rwEdit = pad3(R("ed_rw_no"));
