@@ -712,48 +712,52 @@
       text-align: center;
     }
 
-    .rekap-jpg-sheet {
-    width: 820px;
+  .rekap-jpg-sheet {
+    width: 540px;
     background: radial-gradient(circle at top, #1b436e 0%, #102a49 58%, #0c213a 100%);
     color: #ffffff;
-    border-radius: 22px;
+    border-radius: 28px;
     overflow: hidden;
-    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    border: 2px solid rgba(212, 175, 55, 0.55);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   .rekap-jpg-kop {
     background: rgba(16, 42, 73, 0.96);
     color: #ffffff;
-    padding: 18px 22px;
+    padding: 20px 22px;
     display: flex;
     align-items: center;
     gap: 14px;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    border-bottom: 1.5px solid rgba(212, 175, 55, 0.4);
   }
-  .rekap-jpg-kop img { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; }
-  .rekap-jpg-kop h3 { margin: 0; font-size: 18px; color: #f0cf65; letter-spacing: 0.04em; font-weight: 900; }
-  .rekap-jpg-kop div { font-size: 13px; color: #ffffff; margin-top: 3px; font-weight: 700; }
-  .rekap-jpg-body { padding: 20px; }
+  .rekap-jpg-kop img { width: 58px; height: 58px; object-fit: contain; flex-shrink: 0; }
+  .rekap-jpg-kop h3 { margin: 0; font-size: 19px; color: #f0cf65; letter-spacing: 0.04em; font-weight: 900; }
+  .rekap-jpg-kop div { font-size: 13.5px; color: #ffffff; margin-top: 4px; font-weight: 700; }
+  .rekap-jpg-body { padding: 18px; }
   .rekap-jpg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .rekap-jpg-grid-3, .rekap-jpg-gel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
   .rekap-jpg-box {
     background: #0c213a;
-    border: 1px solid rgba(212, 175, 55, 0.45);
-    border-radius: 20px;
-    padding: 18px 14px;
+    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    border-radius: 24px;
+    padding: 22px 10px;
+    min-height: 146px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     text-align: center;
   }
-  .rekap-jpg-box .t { font-size: 15px; font-weight: 800; color: #ffffff; }
-  .rekap-jpg-box .n { font-size: 38px; font-weight: 900; color: #f0cf65; line-height: 1.15; margin: 8px 0; }
-  .rekap-jpg-box .s { font-size: 13.5px; font-weight: 800; color: #ffffff; }
+  .rekap-jpg-box .t { font-size: 16.5px; font-weight: 800; color: #ffffff; line-height: 1.25; }
+  .rekap-jpg-box .n { font-size: 46px; font-weight: 900; color: #f0cf65; line-height: 1.1; margin: 10px 0; }
+  .rekap-jpg-box .s { font-size: 14.5px; font-weight: 800; color: #ffffff; line-height: 1.25; }
   .rekap-jpg-foot {
-    background: rgba(12, 33, 58, 0.92);
-    padding: 14px 20px;
-    font-size: 15px;
+    background: rgba(12, 33, 58, 0.94);
+    padding: 16px 18px;
+    font-size: 16px;
     font-weight: 800;
     color: #ffffff;
     text-align: center;
-    border-top: 1px solid rgba(212, 175, 55, 0.35);
+    border-top: 1.5px solid rgba(212, 175, 55, 0.4);
   }
 
     /* Tabel JPG Keuangan: grid tipis, zebra, alignment presisi */
@@ -2905,7 +2909,7 @@
       `;
 
       const el = document.getElementById("opRekapPrintCard");
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#0c213a" });
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#0c213a", width: 540, windowWidth: 620 });
       const link = document.createElement("a");
       link.download = `REKAP-PMB-4TILE-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
       link.href = canvas.toDataURL("image/jpeg", 0.95);
