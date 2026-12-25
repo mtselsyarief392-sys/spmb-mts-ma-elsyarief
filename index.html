@@ -2827,23 +2827,23 @@
       const mondokMa = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
 
       document.getElementById("kpiMts").textContent = opDashboard.total_mts ?? 0;
-      document.getElementById("subMts").textContent = `L\u00A0: ${jkMts.l} | P\u00A0: ${jkMts.p}`;
+      document.getElementById("subMts").textContent = `L: ${jkMts.l} | P: ${jkMts.p}`;
       document.getElementById("kpiMa").textContent = opDashboard.total_ma ?? 0;
-      document.getElementById("subMa").textContent = `L\u00A0: ${jkMa.l} | P\u00A0: ${jkMa.p}`;
+      document.getElementById("subMa").textContent = `L: ${jkMa.l} | P: ${jkMa.p}`;
 
-     const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard.kelas_stats);
+      const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard.kelas_stats);
       ["7", "8", "9", "10", "11", "12"].forEach(k => {
         const st = kelasStats[k] || { total: 0, l: 0, p: 0 };
         document.getElementById(`kpiKelas${k}`).textContent = st.total;
-        document.getElementById(`subKelas${k}`).textContent = `L\u00A0: ${st.l} | P\u00A0: ${st.p}`;
+        document.getElementById(`subKelas${k}`).textContent = `L: ${st.l} | P: ${st.p}`;
       });
 
       document.getElementById("kpiAlumni").textContent = opDashboard.total_alumni ?? 0;
-      document.getElementById("subAlumni").textContent = `MTs\u00A0: ${alumniMts} | MA\u00A0: ${alumniMa}`;
+      document.getElementById("subAlumni").textContent = `MTs: ${alumniMts} | MA: ${alumniMa}`;
       document.getElementById("kpiYatim").textContent = opDashboard.total_yatim ?? 0;
-      document.getElementById("subYatim").textContent = `MTs\u00A0: ${opDashboard.yatim_mts ?? 0} | MA\u00A0: ${opDashboard.yatim_ma ?? 0}`;
+      document.getElementById("subYatim").textContent = `MTs: ${opDashboard.yatim_mts ?? 0} | MA: ${opDashboard.yatim_ma ?? 0}`;
       document.getElementById("kpiMondok").textContent = mondokStudents.length;
-      document.getElementById("subMondok").textContent = `MTs\u00A0: ${mondokMts} | MA\u00A0: ${mondokMa}`;
+      document.getElementById("subMondok").textContent = `MTs: ${mondokMts} | MA: ${mondokMa}`;
 
       ["Gelombang 1", "Gelombang 2", "Gelombang 3"].forEach((g, idx) => {
         const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
@@ -2870,7 +2870,7 @@
 
       const buildKelasRowHtml = (list) => list.map(k => {
         const st = kelasStats[k] || { total: 0, l: 0, p: 0 };
-        return `<div class="rekap-jpg-box"><div class="t">Kelas ${k}</div><div class="n">${st.total}</div><div class="s">L&nbsp;: ${st.l} | P&nbsp;: ${st.p}</div></div>`;</div>`;
+        return `<div class="rekap-jpg-box"><div class="t">Kelas ${k}</div><div class="n">${st.total}</div><div class="s">L:&nbsp;${st.l} | P:&nbsp;${st.p}</div></div>`;
       }).join("");
 
       const gelCards = ["Gelombang 1", "Gelombang 2", "Gelombang 3"].map(g => {
