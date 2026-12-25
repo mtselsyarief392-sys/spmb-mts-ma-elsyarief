@@ -2905,7 +2905,7 @@
           </div>
           <div class="rekap-jpg-gel-grid">${gelCards}</div>
         </div>
-        <div class="rekap-jpg-foot">Tanggal update : ${esc(formatTanggalUpdateShortID(now))} pada pukul : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
+        <div class="rekap-jpg-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
       `;
 
       const el = document.getElementById("opRekapPrintCard");
