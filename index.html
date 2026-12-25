@@ -713,47 +713,48 @@
     }
 
     .rekap-jpg-sheet {
-      width: 820px;
-      background: #ffffff;
-      color: var(--navy-ink);
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid #102a49;
-    }
-    .rekap-jpg-kop {
-      background: linear-gradient(135deg, #102a49 0%, #1b436e 100%);
-      color: #fff;
-      padding: 18px 22px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      border-bottom: 3px solid #d4af37;
-    }
-    .rekap-jpg-kop img { width: 54px; height: 54px; object-fit: contain; }
-    .rekap-jpg-kop h3 { margin: 0; font-size: 17px; color: #f0cf65; letter-spacing: 0.04em; }
-    .rekap-jpg-kop div { font-size: 12px; color: #dce8f5; margin-top: 3px; }
-    .rekap-jpg-body { padding: 20px; }
-    .rekap-jpg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .rekap-jpg-grid-3, .rekap-jpg-gel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
-    .rekap-jpg-box {
-      background: #f8fafc;
-      border: 1.5px solid #d4af37;
-      border-radius: 14px;
-      padding: 16px 14px;
-      text-align: center;
-    }
-    .rekap-jpg-box .t { font-size: 13.5px; font-weight: 800; color: #102a49; }
-    .rekap-jpg-box .n { font-size: 38px; font-weight: 900; color: #1b436e; line-height: 1.15; margin: 6px 0; }
-    .rekap-jpg-box .s { font-size: 12.5px; font-weight: 700; color: #475569; }
-    .rekap-jpg-foot {
-      background: #f1f5f9;
-      padding: 13px 20px;
-      font-size: 15px;
-      font-weight: 900;
-      color: #102a49;
-      text-align: center;
-      border-top: 1px solid #cbd5e1;
-    }
+    width: 820px;
+    background: radial-gradient(circle at top, #1b436e 0%, #102a49 58%, #0c213a 100%);
+    color: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .rekap-jpg-kop {
+    background: rgba(16, 42, 73, 0.96);
+    color: #ffffff;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  }
+  .rekap-jpg-kop img { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; }
+  .rekap-jpg-kop h3 { margin: 0; font-size: 18px; color: #f0cf65; letter-spacing: 0.04em; font-weight: 900; }
+  .rekap-jpg-kop div { font-size: 13px; color: #ffffff; margin-top: 3px; font-weight: 700; }
+  .rekap-jpg-body { padding: 20px; }
+  .rekap-jpg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rekap-jpg-grid-3, .rekap-jpg-gel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .rekap-jpg-box {
+    background: #0c213a;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 20px;
+    padding: 18px 14px;
+    text-align: center;
+  }
+  .rekap-jpg-box .t { font-size: 15px; font-weight: 800; color: #ffffff; }
+  .rekap-jpg-box .n { font-size: 38px; font-weight: 900; color: #f0cf65; line-height: 1.15; margin: 8px 0; }
+  .rekap-jpg-box .s { font-size: 13.5px; font-weight: 800; color: #ffffff; }
+  .rekap-jpg-foot {
+    background: rgba(12, 33, 58, 0.92);
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    text-align: center;
+    border-top: 1px solid rgba(212, 175, 55, 0.35);
+  }
 
     /* Tabel JPG Keuangan: grid tipis, zebra, alignment presisi */
     table.jpg-fin-table {
@@ -2870,7 +2871,7 @@
 
       const buildKelasRowHtml = (list) => list.map(k => {
         const st = kelasStats[k] || { total: 0, l: 0, p: 0 };
-        return `<div class="rekap-jpg-box"><div class="t">Kelas ${k}</div><div class="n">${st.total}</div><div class="s">L:&nbsp;${st.l} | P:&nbsp;${st.p}</div></div>`;
+        return `<div class="rekap-jpg-box"><div class="t">Kelas ${k}</div><div class="n">${st.total}</div><div class="s">L: ${st.l} | P: ${st.p}</div></div>`;
       }).join("");
 
       const gelCards = ["Gelombang 1", "Gelombang 2", "Gelombang 3"].map(g => {
@@ -2904,7 +2905,7 @@
       `;
 
       const el = document.getElementById("opRekapPrintCard");
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#0c213a" });
       const link = document.createElement("a");
       link.download = `REKAP-PMB-4TILE-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
       link.href = canvas.toDataURL("image/jpeg", 0.95);
@@ -3718,7 +3719,7 @@
         <div class="rekap-jpg-foot">Tanggal update : ${esc(formatTanggalUpdateShortID(now))} pada pukul : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
       `;
 
-      const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#ffffff" });
+      const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#0c213a" });
       const link = document.createElement("a");
       link.download = `UANG-MASUK-${bucket.toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
       link.href = canvas.toDataURL("image/jpeg", 0.95);
