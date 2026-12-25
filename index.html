@@ -3720,7 +3720,7 @@
             </tfoot>
           </table>
         </div>
-        <div class="rekap-jpg-foot">Tanggal update : ${esc(formatTanggalUpdateShortID(now))} pada pukul : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
+        <div class="rekap-jpg-foot">Tanggal update : ${esc(formatTanggalSuratID(now))}  pukul : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
       `;
 
       const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#0c213a" });
