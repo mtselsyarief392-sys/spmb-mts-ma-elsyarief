@@ -3471,20 +3471,28 @@
       }
 
       if (type === "seragam") {
-        title.textContent = "Rekap Ukuran Seragam";
-        const sizes = ["S", "M", "L", "XL", "XXL"];
-        wrap.innerHTML = `
-          <div class="section-head">Rekap Ukuran Seragam</div>
+      title.textContent = "Rekap Ukuran Seragam";
+      const sizes = ["S", "M", "L", "XL", "XXL"];
+      const renderGroup = (jenjangLabel) => {
+        const rows = opStudents.filter(s => String(s.jenjang || "").toUpperCase() === jenjangLabel.toUpperCase());
+        return `
+          <div class="sub-group-title">${esc(jenjangLabel)} (Total: ${rows.length} siswa)</div>
           <div class="kv-list">
             ${sizes.map(sz => {
-              const cnt = opStudents.filter(s => String(s.ukuran_seragam || "").toUpperCase() === sz).length;
+              const cnt = rows.filter(s => String(s.ukuran_seragam || "").toUpperCase() === sz).length;
               return `<div class="kv-item"><span>Ukuran ${sz}</span><span>${cnt} siswa</span></div>`;
             }).join("")}
           </div>
         `;
-        showView("op-sub");
-        return;
-      }
+      };
+      wrap.innerHTML = `
+        <div class="section-head">Rekap Ukuran Seragam</div>
+        ${renderGroup("MTs")}
+        ${renderGroup("MA")}
+      `;
+      showView("op-sub");
+      return;
+    }
 
       if (type === "uang") {
         renderFinanceHub();
@@ -3624,27 +3632,27 @@
       `;
 
       const colGroupHtml = isPondok
-        ? `<colgroup><col style="width:9%"><col style="width:31%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:13%"><col style="width:15%"></colgroup>`
-        : `<colgroup><col style="width:8%"><col style="width:27%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:21%"></colgroup>`;
+      ? `<colgroup><col style="width:8%"><col style="width:36%"><col style="width:9%"><col style="width:13%"><col style="width:11%"><col style="width:23%"></colgroup>`
+      : `<colgroup><col style="width:8%"><col style="width:27%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:21%"></colgroup>`;
 
-      const headersHtml = isPondok
-        ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th>Uang Masuk</th>`
-        : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
+    const headersHtml = isPondok
+      ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Uang Masuk</th>`
+      : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
 
-      const bodyHtml = rows.length
-        ? rows.map((r, i) => `
-            <tr>
-              <td class="c-center">${i + 1}</td>
-              <td class="c-left">${esc(r.nama)}</td>
-              <td class="c-center">${esc(r.jk)}</td>
-              ${isPondok ? `<td class="c-center">${esc(r.jenjang)}</td>` : ""}
-              <td class="c-center">${esc(r.kelas)}</td>
-              <td class="c-center">${esc(r.gel)}</td>
-              ${!isPondok ? `<td class="c-center">${esc(r.jalur)}</td>` : ""}
-              <td class="c-right">${esc(fmtRp(r.nominal))}</td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="7" class="c-center muted">Belum ada data siswa.</td></tr>`;
+    const bodyHtml = rows.length
+      ? rows.map((r, i) => `
+          <tr>
+            <td class="c-center">${i + 1}</td>
+            <td class="c-left">${esc(r.nama)}</td>
+            <td class="c-center">${esc(r.jk)}</td>
+            ${isPondok ? `<td class="c-center">${esc(r.jenjang)}</td>` : ""}
+            <td class="c-center">${esc(r.kelas)}</td>
+            ${!isPondok ? `<td class="c-center">${esc(r.gel)}</td>` : ""}
+            ${!isPondok ? `<td class="c-center">${esc(r.jalur)}</td>` : ""}
+            <td class="c-right">${esc(fmtRp(r.nominal))}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="${isPondok ? 6 : 7}" class="c-center muted">Belum ada data siswa.</td></tr>`;
 
       wrap.innerHTML = `
         <div class="nav-actions" style="margin-top:0;margin-bottom:10px;">
