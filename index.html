@@ -915,7 +915,6 @@ table.jpg-fin-table tfoot tr {
 </head>
 <body>
 <div class="app-shell">
-<div class="app-shell">
     <header class="topbar">
       <div class="kop-brand" onclick="handleBrandClick()">
         <div class="kop-logo-float">
@@ -1686,6 +1685,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     let selectedStudent = null;
     let detailReturnView = "op-rekap";
     let lastBuktiData = null;
+    let lastUploadToken = "";
     let deferredInstallPrompt = null;
     let serverGelombang = [];
 
@@ -2027,7 +2027,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       wrap.innerHTML = items.map(it => {
         const rec = memMap[it.key];
         const driveUrl = scope === "edit"
-          ? (selectedStudent?.[`berkas_${it.key}_url`] || selectedStudent?.[`${it.key}_url`] || "")
+          ? (selectedStudent?.[`url_${it.key}`] || selectedStudent?.[`berkas_${it.key}_url`] || selectedStudent?.[`${it.key}_url`] || "")
           : "";
         let badgeText = "Belum Ada";
         let badgeCls = "berkas-badge";
@@ -2327,7 +2327,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const memMap = getBerkasMemMap(scope);
       const rec = memMap[key];
       const driveUrl = scope === "edit"
-        ? (selectedStudent?.[`berkas_${key}_url`] || selectedStudent?.[`${key}_url`] || "")
+        ? (selectedStudent?.[`url_${key}`] || selectedStudent?.[`berkas_${key}_url`] || selectedStudent?.[`${key}_url`] || "")
         : "";
       const item = BERKAS_ITEMS.find(b => b.key === key);
       const src = rec?.dataUrl || driveUrl;
@@ -2608,6 +2608,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           ["no_wa", "Nomor WA Orang Tua"], ["penghasilan_ortu", "Penghasilan Orang Tua Perbulan"]
         ];
         for (const [id, label] of req3) if (!val(id)) return `${label} wajib diisi.`;
+        const waOrtu = digitsOnly(val("no_wa"));
+        if (waOrtu.length < 8) return "Nomor WA Orang Tua minimal 8 digit angka.";
+        const hpSiswa = digitsOnly(val("no_hp_siswa"));
+        if (hpSiswa && hpSiswa.length < 8) return "No. WA Siswa minimal 8 digit angka.";
       }
       if (step === 4) {
         if (!draftFilesMem.pas_foto?.base64) return "Unggah Pas Foto (Latar Merah) terlebih dahulu.";
@@ -2741,6 +2745,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
             base64_data: rec.base64
           };
           if (scope === "edit" && opToken) body.token = opToken;
+          else if (lastUploadToken) body.upload_token = lastUploadToken;
           const res = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2772,6 +2777,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         const data = await res.json();
         if (!data.ok) return showAlertModal(data.error || "Gagal menyimpan pendaftaran.", "Pengiriman Gagal");
 
+        lastUploadToken = String(data.upload_token || "");
         saveKelasForStudent(data.no_reg, payload.daftar_kelas, payload.asal_sekolah_jenjang);
         const fotoPreviewDataUrl = draftFilesMem.pas_foto?.dataUrl || "";
         const uploadResult = await uploadFilesSequentially(data.no_reg, draftFilesMem, "draft");
@@ -3543,7 +3549,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
         const mem = memMap[it.key];
         const driveUrl = isEdit
-          ? (selectedStudent?.[`berkas_${it.key}_url`] || selectedStudent?.[`${it.key}_url`] || "")
+          ? (selectedStudent?.[`url_${it.key}`] || selectedStudent?.[`berkas_${it.key}_url`] || selectedStudent?.[`${it.key}_url`] || "")
           : "";
         const hasFile = Boolean(mem?.dataUrl || driveUrl);
         const showUpload = curVal === "Ada";
