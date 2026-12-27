@@ -2597,3 +2597,1485 @@
       }
       return data;
     }
+
+    /* ---------------- CHECKLIST & UNGGAHAN BERKAS ---------------- */
+    function getDraftRawSafe() {
+      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}"); } catch (_) { return {}; }
+    }
+
+    function getBerkasMemMap(scope) {
+      return scope === "edit" ? editFilesMem : draftFilesMem;
+    }
+
+    function isBerkasItemVisible(item, kategori) {
+      if (item.alumniOrYatimOnly) return needsSuratKeterangan(kategori);
+      return true;
+    }
+
+    function renderBerkasCards(containerId, scope, kategoriVal = "") {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const draftObj = scope === "draft" ? getDraftRawSafe() : {};
+      const memMap = getBerkasMemMap(scope);
+      const kat = scope === "draft"
+        ? (kategoriVal || document.getElementById("kategori")?.value || draftObj.kategori || "")
+        : (kategoriVal || document.getElementById("ed_kategori")?.value || selectedStudent?.kategori || "");
+
+      const items = BERKAS_ITEMS.filter(it => isBerkasItemVisible(it, kat));
+      wrap.innerHTML = items.map(it => {
+        const rec = memMap[it.key];
+        const driveUrl = scope === "edit"
+          ? (selectedStudent?.[`berkas_${it.key}_url`] || selectedStudent?.[`${it.key}_url`] || "")
+          : "";
+        let badgeText = "Belum Ada";
+        let badgeCls = "berkas-badge";
+        if (rec && rec.dataUrl) {
+          const kb = Math.max(1, Math.round((rec.sizeBytes || 0) / 1024));
+          badgeText = `Siap (${kb} KB)`;
+          badgeCls = "berkas-badge ready";
+        } else if (driveUrl) {
+          badgeText = "Tersimpan di Drive";
+          badgeCls = "berkas-badge drive";
+        } else if (scope === "draft" && it.cekKey && String(draftObj[it.cekKey] || "").toLowerCase() === "sudah diserahkan") {
+          badgeText = "Tercatat";
+          badgeCls = "berkas-badge drive";
+        }
+
+        const canPreview = Boolean((rec && rec.dataUrl) || driveUrl);
+        return `
+          <div class="berkas-card">
+            <div class="berkas-top">
+              <div>
+                <div class="berkas-title">${esc(it.label)}</div>
+                ${it.note ? `<div class="berkas-note">${esc(it.note)}</div>` : ""}
+              </div>
+              <span class="${badgeCls}">${esc(badgeText)}</span>
+            </div>
+            <div class="berkas-actions">
+              <button class="btn btn-blue btn-sm" type="button" onclick="openSumberModal('${scope}', '${it.key}')">
+                ${rec || driveUrl ? "Ubah Berkas" : "Unggah Berkas"}
+              </button>
+              <button class="btn-preview-eye" type="button" title="Preview" ${canPreview ? "" : "disabled"} onclick="openPreviewBerkas('${scope}', '${it.key}')">👁</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function initChecklist() {
+      renderBerkasCards("checklistContainer", "draft");
+      renderBerkasCards("edChecklistContainer", "edit");
+    }
+
+    function initKelasFilterButtons() {
+      const mtsWrap = document.getElementById("kelasFilterMts");
+      const maWrap = document.getElementById("kelasFilterMa");
+      if (mtsWrap) {
+        mtsWrap.innerHTML = [
+          { val: "Semua", lbl: "Semua MTs" },
+          { val: "7", lbl: "7" },
+          { val: "8", lbl: "8" },
+          { val: "9", lbl: "9" }
+        ].map(b => `<button class="filter-btn" data-kelas="${b.val}" data-jenjang="MTs" onclick="setKelasFilter('${b.val}', 'MTs')">${b.lbl}</button>`).join("");
+      }
+      if (maWrap) {
+        maWrap.innerHTML = [
+          { val: "Semua", lbl: "Semua MA" },
+          { val: "10", lbl: "10" },
+          { val: "11", lbl: "11" },
+          { val: "12", lbl: "12" }
+        ].map(b => `<button class="filter-btn" data-kelas="${b.val}" data-jenjang="MA" onclick="setKelasFilter('${b.val}', 'MA')">${b.lbl}</button>`).join("");
+      }
+    }
+
+    function openSumberModal(scope, key) {
+      activeUploadScope = scope;
+      activeBerkasKey = key;
+      const item = BERKAS_ITEMS.find(b => b.key === key);
+      document.getElementById("sumberBerkasTitle").textContent = "Unggah: " + (item?.label || key);
+      document.getElementById("modalSumberBerkas").classList.add("open");
+    }
+
+    function closeSumberModal() {
+      document.getElementById("modalSumberBerkas").classList.remove("open");
+    }
+
+    function triggerBerkasInput(useCamera) {
+      const inp = document.getElementById("berkasFileInput");
+      inp.value = "";
+      if (useCamera) inp.setAttribute("capture", "environment");
+      else inp.removeAttribute("capture");
+      inp.click();
+    }
+
+    function onBerkasFileSelected(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const mime = String(file.type || "").toLowerCase();
+      if (mime === "application/pdf" || /\.pdf$/i.test(file.name)) {
+        closeSumberModal();
+        return showAlertModal("File PDF tidak diterima. Gunakan gambar JPG, PNG, atau WEBP.", "Format Tidak Didukung");
+      }
+      if (!mime.startsWith("image/")) {
+        closeSumberModal();
+        return showAlertModal("Pilih file gambar yang valid (JPG/PNG/WEBP).", "Format Tidak Didukung");
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          closeSumberModal();
+          openCropperWithImage(img);
+        };
+        img.onerror = () => showAlertModal("Gagal memuat gambar.", "Kesalahan Berkas");
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openCropperWithImage(img) {
+      const item = BERKAS_ITEMS.find(b => b.key === activeBerkasKey);
+      cropImg = img;
+      cropRotDeg = 0;
+      cropZoomVal = 1;
+      cropOffsetX = 0;
+      cropOffsetY = 0;
+      document.getElementById("cropZoom").value = "1";
+      document.getElementById("cropperTitle").textContent = "Potong: " + (item?.label || activeBerkasKey);
+      document.getElementById("cropperHint").textContent = item?.isPhoto
+        ? "Pas Foto 3:4 (latar merah otomatis). Geser & zoom agar wajah pas."
+        : "Dokumen rasio 3:4 / sesuaikan posisi lalu tekan Gunakan Berkas.";
+      document.getElementById("modalCropper").classList.add("open");
+      setTimeout(() => drawCropCanvas(), 30);
+    }
+
+    function closeCropperModal() {
+      document.getElementById("modalCropper").classList.remove("open");
+      cropImg = null;
+    }
+
+    function onCropZoomChange() {
+      cropZoomVal = Number(document.getElementById("cropZoom").value || 1);
+      drawCropCanvas();
+    }
+
+    function rotateCrop(deg) {
+      cropRotDeg = (cropRotDeg + deg + 360) % 360;
+      drawCropCanvas();
+    }
+
+    function autoFitCrop() {
+      cropZoomVal = 1;
+      cropOffsetX = 0;
+      cropOffsetY = 0;
+      document.getElementById("cropZoom").value = "1";
+      drawCropCanvas();
+    }
+
+    function drawCropCanvas() {
+      const canvas = document.getElementById("cropCanvas");
+      if (!canvas || !cropImg) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const cw = Math.max(240, Math.floor(rect.width));
+      const ch = Math.max(220, Math.floor(rect.height));
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+      const ctx = canvas.getContext("2d");
+      const item = BERKAS_ITEMS.find(b => b.key === activeBerkasKey);
+
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.fillStyle = item?.isPhoto ? "#7f1d1d" : "#06101d";
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Bingkai rasio 3:4 di tengah
+      const pad = 16;
+      const maxW = cw - pad * 2;
+      const maxH = ch - pad * 2;
+      let frameH = maxH;
+      let frameW = frameH * 0.75;
+      if (frameW > maxW) {
+        frameW = maxW;
+        frameH = frameW / 0.75;
+      }
+      const fx = (cw - frameW) / 2;
+      const fy = (ch - frameH) / 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(fx, fy, frameW, frameH);
+      ctx.clip();
+
+      if (item?.isPhoto) {
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(fx, fy, frameW, frameH);
+      }
+
+      const swap = (cropRotDeg % 180) !== 0;
+      const iw = swap ? cropImg.naturalHeight : cropImg.naturalWidth;
+      const ih = swap ? cropImg.naturalWidth : cropImg.naturalHeight;
+      const baseScale = Math.max(frameW / iw, frameH / ih) * cropZoomVal;
+
+      ctx.translate(fx + frameW / 2 + cropOffsetX, fy + frameH / 2 + cropOffsetY);
+      ctx.rotate((cropRotDeg * Math.PI) / 180);
+      ctx.scale(baseScale, baseScale);
+      ctx.drawImage(cropImg, -cropImg.naturalWidth / 2, -cropImg.naturalHeight / 2);
+      ctx.restore();
+
+      ctx.strokeStyle = "#f0cf65";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(fx, fy, frameW, frameH);
+    }
+
+    function compressCanvasUnder1MB(sourceCanvas, isPhoto) {
+      let quality = 0.88;
+      let dataUrl = sourceCanvas.toDataURL("image/jpeg", quality);
+      const approxBytes = (b64) => Math.floor((b64.length - (b64.indexOf(",") + 1)) * 0.75);
+
+      let outCanvas = sourceCanvas;
+      while (approxBytes(dataUrl) > MAX_UPLOAD_BYTES && quality > 0.35) {
+        quality -= 0.1;
+        dataUrl = outCanvas.toDataURL("image/jpeg", quality);
+      }
+      if (approxBytes(dataUrl) > MAX_UPLOAD_BYTES && !isPhoto) {
+        const scaled = document.createElement("canvas");
+        scaled.width = Math.round(outCanvas.width * 0.75);
+        scaled.height = Math.round(outCanvas.height * 0.75);
+        scaled.getContext("2d").drawImage(outCanvas, 0, 0, scaled.width, scaled.height);
+        dataUrl = scaled.toDataURL("image/jpeg", 0.78);
+      }
+      return { dataUrl, sizeBytes: approxBytes(dataUrl) };
+    }
+
+    function applyCropAndCompress() {
+      if (!cropImg) return;
+      const item = BERKAS_ITEMS.find(b => b.key === activeBerkasKey);
+      const outW = item?.isPhoto ? 600 : 900;
+      const outH = item?.isPhoto ? 800 : 1200;
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      const ctx = outCanvas.getContext("2d");
+
+      if (item?.isPhoto) {
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(0, 0, outW, outH);
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      const swap = (cropRotDeg % 180) !== 0;
+      const iw = swap ? cropImg.naturalHeight : cropImg.naturalWidth;
+      const ih = swap ? cropImg.naturalWidth : cropImg.naturalHeight;
+      const baseScale = Math.max(outW / iw, outH / ih) * cropZoomVal;
+
+      // Samakan skala offset relatif dengan canvas preview
+      const previewCanvas = document.getElementById("cropCanvas");
+      const rect = previewCanvas.getBoundingClientRect();
+      const pad = 16;
+      let frameH = rect.height - pad * 2;
+      let frameW = frameH * 0.75;
+      if (frameW > rect.width - pad * 2) { frameW = rect.width - pad * 2; frameH = frameW / 0.75; }
+      const ratioX = outW / Math.max(1, frameW);
+      const ratioY = outH / Math.max(1, frameH);
+
+      ctx.save();
+      ctx.translate(outW / 2 + cropOffsetX * ratioX, outH / 2 + cropOffsetY * ratioY);
+      ctx.rotate((cropRotDeg * Math.PI) / 180);
+      ctx.scale(baseScale, baseScale);
+      ctx.drawImage(cropImg, -cropImg.naturalWidth / 2, -cropImg.naturalHeight / 2);
+      ctx.restore();
+
+      const compressed = compressCanvasUnder1MB(outCanvas, Boolean(item?.isPhoto));
+      const base64 = compressed.dataUrl.split(",")[1] || "";
+      const record = {
+        key: activeBerkasKey,
+        mimeType: "image/jpeg",
+        base64,
+        dataUrl: compressed.dataUrl,
+        sizeBytes: compressed.sizeBytes
+      };
+
+      const memMap = getBerkasMemMap(activeUploadScope);
+      memMap[activeBerkasKey] = record;
+
+      if (activeUploadScope === "draft") {
+        if (item?.cekKey) {
+          const sel = document.getElementById(item.cekKey);
+          if (sel) sel.value = "Sudah Diserahkan";
+        }
+        renderBerkasCards("checklistContainer", "draft");
+        saveDraft();
+      } else {
+        if (item?.cekKey) {
+          const sel = document.getElementById("ed_" + item.cekKey);
+          if (sel) sel.value = "Sudah Diserahkan";
+        }
+        renderBerkasCards("edChecklistContainer", "edit");
+      }
+
+      closeCropperModal();
+      toast(`${item?.label || activeBerkasKey} siap (${Math.max(1, Math.round(compressed.sizeBytes / 1024))} KB).`);
+    }
+
+    function openPreviewBerkas(scope, key) {
+      const memMap = getBerkasMemMap(scope);
+      const rec = memMap[key];
+      const driveUrl = scope === "edit"
+        ? (selectedStudent?.[`berkas_${key}_url`] || selectedStudent?.[`${key}_url`] || "")
+        : "";
+      const item = BERKAS_ITEMS.find(b => b.key === key);
+      const src = rec?.dataUrl || driveUrl;
+      if (!src) return;
+
+      document.getElementById("previewBerkasTitle").textContent = "Preview: " + (item?.label || key);
+      document.getElementById("previewBerkasImg").src = src;
+      document.getElementById("previewBerkasMeta").textContent = rec
+        ? `Siap diunggah • Ukuran ~${Math.max(1, Math.round((rec.sizeBytes || 0) / 1024))} KB`
+        : "Tersimpan di Google Drive";
+      document.getElementById("modalPreviewBerkas").classList.add("open");
+    }
+
+    function closePreviewBerkasModal() {
+      document.getElementById("modalPreviewBerkas").classList.remove("open");
+    }
+
+    (function bindCropPointer() {
+      const canvas = document.getElementById("cropCanvas");
+      if (!canvas) return;
+      canvas.addEventListener("pointerdown", (e) => {
+        cropDragging = true;
+        cropDragStart = { x: e.clientX - cropOffsetX, y: e.clientY - cropOffsetY };
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!cropDragging) return;
+        cropOffsetX = e.clientX - cropDragStart.x;
+        cropOffsetY = e.clientY - cropDragStart.y;
+        drawCropCanvas();
+      });
+      window.addEventListener("pointerup", () => { cropDragging = false; });
+    })();
+
+    /* ---------------- FORMULIR 6 TAHAP ---------------- */
+    function syncSuratKeteranganVisibility(presetVal = "") {
+      const kat = document.getElementById("kategori")?.value || "";
+      const wrap = document.getElementById("wrapSuratKeterangan");
+      const sel = document.getElementById(SURAT_KET_ITEM.key);
+      if (wrap && sel) {
+        const show = needsSuratKeterangan(kat);
+        wrap.classList.toggle("hidden", !show);
+        sel.required = show;
+        if (!show) sel.value = "";
+        else if (presetVal) sel.value = presetVal;
+      }
+      renderBerkasCards("checklistContainer", "draft", kat);
+    }
+
+    function applyLockedGelombang() {
+      const el = document.getElementById("gelombang");
+      if (el) el.value = detectLockedGelombang(new Date());
+    }
+
+    function buildAlumniOptionsHtml(jenjang) {
+      if (jenjang === "MA") return `<option value="MTs El-Syarief">MTs El-Syarief</option>`;
+      return `
+        <option value="">- Pilih -</option>
+        <option value="MI El-Syarief">MI El-Syarief</option>
+        <option value="SDIT El-Syarief">SDIT El-Syarief</option>
+      `;
+    }
+
+    function buildKelasOptionsHtml(asalSekolahJenjang) {
+      if (asalSekolahJenjang === "SD/MI") return `<option value="">- Pilih -</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>`;
+      if (asalSekolahJenjang === "SMP/MTs") return `<option value="">- Pilih -</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>`;
+      return `<option value="">- Pilih -</option>`;
+    }
+
+    function onMondokChange() { syncPaymentStepVisibility(); saveDraft(); }
+
+    function onJenjangOrJalurChange(presetAlumni = "", presetSuratKet = "") {
+      const jenjang = document.getElementById("jenjang").value;
+      const kat = document.getElementById("kategori").value;
+      const wrapAlumni = document.getElementById("wrapAlumni");
+      const selAlumni = document.getElementById("asal_alumni");
+      const noteEl = document.getElementById("infoJalurNote");
+
+      wrapAlumni.classList.toggle("hidden", kat !== "Alumni");
+      if (kat === "Yatim") {
+        noteEl.textContent = "Komponen sekolah gratis (Yatim). Wajib melampirkan surat keterangan kematian dari desa/kelurahan. Jika mondok, biaya pondok tetap berlaku.";
+        noteEl.classList.remove("hidden");
+      } else if (kat === "Alumni") {
+        const gel = document.getElementById("gelombang")?.value || detectLockedGelombang(new Date());
+        const gratis = isAlumniGratisForGelombang(gel);
+        noteEl.textContent = gratis
+          ? `Komponen sekolah gratis (Alumni ${gel}). Wajib melampirkan surat keterangan/rekomendasi madrasah. Jika mondok, biaya pondok tetap berlaku.`
+          : `Komponen sekolah berlaku sesuai gelombang (${gel}). Wajib melampirkan surat keterangan/rekomendasi madrasah.`;
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.textContent = "";
+        noteEl.classList.add("hidden");
+      }
+
+      if (kat === "Alumni") {
+        selAlumni.innerHTML = buildAlumniOptionsHtml(jenjang);
+        if (jenjang === "MA") { selAlumni.value = "MTs El-Syarief"; selAlumni.disabled = true; }
+        else {
+          selAlumni.disabled = false;
+          const candidate = presetAlumni || selAlumni.value;
+          selAlumni.value = (candidate === "MI El-Syarief" || candidate === "SDIT El-Syarief") ? candidate : "";
+        }
+      } else {
+        selAlumni.disabled = false;
+        selAlumni.innerHTML = `<option value="">- Pilih -</option>`;
+        selAlumni.value = "";
+      }
+
+      syncSuratKeteranganVisibility(presetSuratKet);
+      syncPaymentStepVisibility();
+      saveDraft();
+    }
+
+    function syncPaymentStepVisibility() {
+      const jenjang = document.getElementById("jenjang")?.value || "MTs";
+      const kat = document.getElementById("kategori")?.value || "";
+      const mondok = document.getElementById("mondok")?.value || "Tidak";
+      const gel = document.getElementById("gelombang")?.value || detectLockedGelombang(new Date());
+
+      const isGratisSekolah = (kat === "Yatim") || (kat === "Alumni" && isAlumniGratisForGelombang(gel));
+      const showSekolah = !isGratisSekolah;
+      const showPondok = mondok === "Ya";
+
+      document.getElementById("wrapPaySekolah")?.classList.toggle("hidden", !showSekolah);
+      document.getElementById("wrapPayPondok")?.classList.toggle("hidden", !showPondok);
+      document.getElementById("infoPayEmptyNote")?.classList.toggle("hidden", showSekolah || showPondok);
+
+      const biayaSekolah = getBiayaSekolahFor(jenjang, kat, gel);
+      const biayaPondok = getBiayaPondokFor(mondok, gel);
+      document.getElementById("metaBiayaSekolah").textContent = biayaSekolah > 0 ? `Tagihan: ${fmtRp(biayaSekolah)}` : "Tagihan: Sesuai Gelombang";
+      document.getElementById("metaBiayaPondok").textContent = `Tagihan: ${fmtRp(biayaPondok || BIAYA_PONDOK_TETAP)}`;
+
+      if (!showSekolah) {
+        const inpS = document.getElementById("dibayar_awal_sekolah");
+        const selS = document.getElementById("metode_bayar_sekolah");
+        if (inpS) { inpS.value = "0"; inpS.readOnly = false; }
+        if (selS) selS.value = "";
+      } else onPayMethodChange("sekolah", false);
+
+      if (!showPondok) {
+        const inpP = document.getElementById("dibayar_awal_pondok");
+        const selP = document.getElementById("metode_bayar_pondok");
+        if (inpP) { inpP.value = "0"; inpP.readOnly = false; }
+        if (selP) selP.value = "";
+      } else onPayMethodChange("pondok", false);
+    }
+
+    function onPayMethodChange(target, shouldSave = true) {
+      const sel = document.getElementById(target === "pondok" ? "metode_bayar_pondok" : "metode_bayar_sekolah");
+      const inp = document.getElementById(target === "pondok" ? "dibayar_awal_pondok" : "dibayar_awal_sekolah");
+      const lbl = document.getElementById(target === "pondok" ? "lblBayarPondok" : "lblBayarSekolah");
+      const baseLabel = target === "pondok" ? "Pembayaran Awal Pondok (Rp) *" : "Pembayaran Awal Sekolah (Rp) *";
+      if (!sel || !inp) return;
+      const isBelum = sel.value === "Belum Bayar";
+      inp.readOnly = isBelum;
+      if (isBelum) inp.value = "0";
+      if (lbl) lbl.innerHTML = isBelum ? `${esc(baseLabel)} <span class="muted" style="font-style:italic;">(Belum)</span>` : esc(baseLabel);
+      if (shouldSave) saveDraft();
+    }
+
+    function onAsalSekolahChange(presetKelas = "") {
+      const asal = document.getElementById("asal_sekolah_jenjang").value;
+      const selKelas = document.getElementById("daftar_kelas");
+      selKelas.innerHTML = buildKelasOptionsHtml(asal);
+      if (presetKelas) selKelas.value = normalizeKelasCode(presetKelas);
+      saveDraft();
+    }
+
+    function startForm() {
+      restoreDraft();
+      applyLockedGelombang();
+      syncPaymentStepVisibility();
+      renderStep();
+      showView("form");
+    }
+
+    function renderStep() {
+      document.querySelectorAll(".form-step").forEach(el => el.classList.toggle("hidden", Number(el.dataset.step) !== currentStep));
+      document.getElementById("stepper").innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="step-pill ${n === currentStep ? "active" : (n < currentStep ? "done" : "")}"></div>`).join("");
+      document.getElementById("btnPrev").textContent = currentStep === 1 ? "Batal" : "Kembali";
+      document.getElementById("btnNext").textContent = currentStep === 6 ? "Kirim Pendaftaran" : "Lanjut";
+      if (currentStep === 4) renderBerkasCards("checklistContainer", "draft");
+      if (currentStep === 5) syncPaymentStepVisibility();
+      if (currentStep === 6) renderReviewVertical();
+    }
+
+    function getFormFieldIds() {
+      return [
+        "jenjang", "mondok", "kategori", "asal_alumni",
+        "nama_lengkap", "jk", "ukuran_seragam", "nisn", "nik", "no_kk", "no_hp_siswa",
+        "tempat_lahir", "tgl_lahir", "asal_sekolah_jenjang", "daftar_kelas", "asal_sekolah",
+        "kampung_perum_jalan", "rt_no", "rw_no", "desa_kelurahan", "kecamatan", "kab_kota", "provinsi",
+        "nama_ayah", "nik_ayah", "kerja_ayah", "nama_ibu", "nik_ibu", "kerja_ibu",
+        "no_wa", "penghasilan_ortu", "metode_bayar_sekolah", "dibayar_awal_sekolah",
+        "metode_bayar_pondok", "dibayar_awal_pondok", SURAT_KET_ITEM.key
+      ];
+    }
+
+    function saveDraft() {
+      if (isResettingForm) return;
+      const obj = { step: currentStep };
+      getFormFieldIds().forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let val = el.value;
+        if (el.classList.contains("upper-input")) val = val.toUpperCase();
+        if (el.classList.contains("rupiah-input")) val = formatRupiahDots(val);
+        obj[id] = val;
+      });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(obj));
+    }
+
+    function restoreDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) { currentStep = 1; return; }
+        const obj = JSON.parse(raw);
+        getFormFieldIds().forEach(id => {
+          if (id === "asal_alumni" || id === "daftar_kelas" || id === SURAT_KET_ITEM.key) return;
+          const el = document.getElementById(id);
+          if (el && obj[id] !== undefined) el.value = el.classList.contains("rupiah-input") ? formatRupiahDots(obj[id]) : obj[id];
+        });
+        onJenjangOrJalurChange(obj.asal_alumni || "", obj[SURAT_KET_ITEM.key] || "");
+        onAsalSekolahChange(obj.daftar_kelas || "");
+        const st = Number(obj.step || 1);
+        currentStep = (st >= 1 && st <= 6) ? st : 1;
+      } catch (_) { currentStep = 1; }
+    }
+
+    function resetFormCompletely() {
+      isResettingForm = true;
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+        draftFilesMem = {};
+        currentStep = 1;
+        getFormFieldIds().forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.classList.contains("rupiah-input")) el.value = "0";
+          else el.value = "";
+        });
+        onJenjangOrJalurChange("", "");
+        onAsalSekolahChange("");
+        applyLockedGelombang();
+        syncPaymentStepVisibility();
+        renderBerkasCards("checklistContainer", "draft");
+        renderStep();
+      } finally { isResettingForm = false; }
+    }
+
+    function prevStep() {
+      if (currentStep === 1) return showView("home");
+      currentStep--; saveDraft(); renderStep();
+    }
+
+    function validateStep(step) {
+      const val = (id) => (document.getElementById(id)?.value || "").trim();
+      if (step === 1) {
+        if (!val("jenjang")) return "Pilih Daftar ke jenjang terlebih dahulu.";
+        if (!val("mondok")) return "Pilih Daftar Pondok terlebih dahulu.";
+        if (!val("kategori")) return "Pilih Jalur Pendaftaran terlebih dahulu.";
+        if (val("kategori") === "Alumni" && !val("asal_alumni")) return "Pilih Asal Alumni terlebih dahulu.";
+      }
+      if (step === 2) {
+        const req2 = [
+          ["nama_lengkap", "Nama Lengkap Calon Murid"], ["jk", "Jenis Kelamin"], ["ukuran_seragam", "Ukuran Seragam"],
+          ["nisn", "NISN"], ["nik", "NIK Siswa"], ["no_kk", "Nomor KK"], ["tempat_lahir", "Tempat Lahir"],
+          ["tgl_lahir", "Tanggal Lahir"], ["asal_sekolah_jenjang", "Asal Sekolah"], ["daftar_kelas", "Daftar ke Kelas"],
+          ["asal_sekolah", "Nama Asal Sekolah"], ["kampung_perum_jalan", "Kampung/Perum/Jalan"],
+          ["rt_no", "RT"], ["rw_no", "RW"], ["desa_kelurahan", "Desa / Kelurahan"],
+          ["kecamatan", "Kecamatan"], ["kab_kota", "Kabupaten / Kota"], ["provinsi", "Provinsi"]
+        ];
+        for (const [id, label] of req2) if (!val(id)) return `${label} wajib diisi.`;
+      }
+      if (step === 3) {
+        const req3 = [
+          ["nama_ayah", "Nama Ayah"], ["nik_ayah", "NIK Ayah"], ["kerja_ayah", "Pekerjaan Ayah"],
+          ["nama_ibu", "Nama Ibu"], ["nik_ibu", "NIK Ibu"], ["kerja_ibu", "Pekerjaan Ibu"],
+          ["no_wa", "Nomor WA Orang Tua"], ["penghasilan_ortu", "Penghasilan Orang Tua Perbulan"]
+        ];
+        for (const [id, label] of req3) if (!val(id)) return `${label} wajib diisi.`;
+      }
+      if (step === 4) {
+        if (!draftFilesMem.pas_foto?.base64) return "Unggah Pas Foto (Latar Merah) terlebih dahulu.";
+        if (needsSuratKeterangan(val("kategori")) && !draftFilesMem.surat_ket?.base64) {
+          return "Unggah Surat Keterangan (Alumni/Yatim) terlebih dahulu.";
+        }
+      }
+      if (step === 5) {
+        const gel = val("gelombang") || detectLockedGelombang(new Date());
+        const kat = val("kategori"), mondok = val("mondok");
+        const isGratisSekolah = (kat === "Yatim") || (kat === "Alumni" && isAlumniGratisForGelombang(gel));
+        if (!isGratisSekolah && !val("metode_bayar_sekolah")) return "Pilih metode pembayaran sekolah terlebih dahulu.";
+        if (mondok === "Ya" && !val("metode_bayar_pondok")) return "Pilih metode pembayaran pondok terlebih dahulu.";
+      }
+      return "";
+    }
+
+    async function nextStep() {
+      applyLockedGelombang();
+      const err = validateStep(currentStep);
+      if (err) return showAlertModal(err, "Data Belum Lengkap");
+      if (currentStep < 6) { currentStep++; saveDraft(); renderStep(); return; }
+      await submitPendaftaran();
+    }
+
+    function buildPayloadFromForm() {
+      const upper = (id) => (document.getElementById(id)?.value || "").trim().toUpperCase();
+      const raw = (id) => (document.getElementById(id)?.value || "").trim();
+      const tempat = upper("tempat_lahir"), tgl = raw("tgl_lahir");
+      const jalan = upper("kampung_perum_jalan"), rt = pad3(raw("rt_no")), rw = pad3(raw("rw_no"));
+      const desaKelurahan = upper("desa_kelurahan"), kecamatan = upper("kecamatan"), kabKota = upper("kab_kota"), provinsi = upper("provinsi");
+      const kategori = raw("kategori"), jenjang = raw("jenjang"), mondok = raw("mondok");
+      const gelombang = detectLockedGelombang(new Date());
+      const asalAlumniVal = kategori === "Alumni" ? (jenjang === "MA" ? "MTs El-Syarief" : raw("asal_alumni")) : "-";
+      const showSurat = needsSuratKeterangan(kategori);
+      const isGratisSekolah = (kategori === "Yatim") || (kategori === "Alumni" && isAlumniGratisForGelombang(gelombang));
+      const biayaSekolah = getBiayaSekolahFor(jenjang, kategori, gelombang);
+      const biayaPondok = getBiayaPondokFor(mondok, gelombang);
+      const metodeSekolah = isGratisSekolah ? "-" : (raw("metode_bayar_sekolah") || "Belum Bayar");
+      const bayarSekolah = isGratisSekolah ? 0 : (metodeSekolah === "Belum Bayar" ? 0 : parseRupiahNumber(raw("dibayar_awal_sekolah")));
+      const metodePondok = mondok === "Ya" ? (raw("metode_bayar_pondok") || "Belum Bayar") : "-";
+      const bayarPondok = mondok === "Ya" ? (metodePondok === "Belum Bayar" ? 0 : parseRupiahNumber(raw("dibayar_awal_pondok"))) : 0;
+
+      const payload = {
+        gelombang, jenjang, mondok, kategori, asal_alumni: asalAlumniVal || "-",
+        jk: normalizeJKFull(raw("jk")), nama_lengkap: upper("nama_lengkap"),
+        nisn: raw("nisn"), nik: raw("nik"), no_kk: raw("no_kk"), no_hp_siswa: raw("no_hp_siswa") || "-",
+        tempat_lahir: tempat, tgl_lahir: tgl, ttl: [tempat, tgl].filter(Boolean).join(", "),
+        asal_sekolah_jenjang: raw("asal_sekolah_jenjang"), daftar_kelas: normalizeKelasCode(raw("daftar_kelas")),
+        asal_sekolah: upper("asal_sekolah"), kampung_perum_jalan: jalan, rt_no: rt, rw_no: rw,
+        kampung_rt_rw: `${jalan} RT ${rt} RW ${rw}`, desa_kelurahan: desaKelurahan, kecamatan, kab_kota: kabKota, provinsi,
+        alamat: `${jalan} RT ${rt} RW ${rw}, ${desaKelurahan}, ${kecamatan}, ${kabKota}, ${provinsi}`,
+        ukuran_seragam: raw("ukuran_seragam"),
+        nama_ayah: upper("nama_ayah"), nik_ayah: raw("nik_ayah"), kerja_ayah: upper("kerja_ayah"),
+        nama_ibu: upper("nama_ibu"), nik_ibu: raw("nik_ibu"), kerja_ibu: upper("kerja_ibu"),
+        no_wa: raw("no_wa"), penghasilan_ortu: formatPenghasilanLabel(raw("penghasilan_ortu") || "-"),
+        biaya_sekolah_acuan: biayaSekolah, biaya_pondok_acuan: biayaPondok,
+        total_tagihan: biayaSekolah + biayaPondok, dibayar_awal: bayarSekolah + bayarPondok,
+        dibayar_awal_sekolah: bayarSekolah, metode_bayar_sekolah: metodeSekolah,
+        dibayar_awal_pondok: bayarPondok, metode_bayar_pondok: metodePondok,
+        metode_bayar: metodeSekolah !== "-" ? metodeSekolah : metodePondok
+      };
+
+      CHECKLIST_BASE_ITEMS.forEach(c => {
+        const key = c.cekKey.replace(/^cek_/, "");
+        payload[c.cekKey] = draftFilesMem[key]?.base64 ? "Sudah Diserahkan" : "Belum Diserahkan";
+      });
+      const suratVal = showSurat ? (draftFilesMem.surat_ket?.base64 ? "Sudah Diserahkan" : "Belum Diserahkan") : "-";
+      payload.cek_surat_ket = suratVal;
+      payload.surat_kematian_fisik = suratVal;
+      return payload;
+    }
+
+    function formatPaymentComponentText(amount, method, targetBill, isFree = false) {
+      if (isFree) return "Rp. -";
+      const isBelum = String(method || "").toLowerCase() === "belum bayar" || (!method && amount === 0);
+      if (isBelum) return `${fmtRp(0)} (Belum)`;
+      const lunasSuffix = (targetBill > 0 && amount >= targetBill) ? " - (Lunas)" : "";
+      return `${fmtRp(amount)} (${method || "-"})${lunasSuffix}`;
+    }
+
+    function renderReviewVertical() {
+      const wrap = document.getElementById("reviewContainer");
+      if (!wrap) return;
+      const p = buildPayloadFromForm();
+      const rRow = (lbl, val) => `<div class="review-row"><span class="review-lbl">${esc(lbl)}</span><span class="review-sep">:</span><span class="review-val">${esc(val || "-")}</span></div>`;
+      const berkasRows = BERKAS_ITEMS.filter(it => isBerkasItemVisible(it, p.kategori)).map(it => {
+        const rec = draftFilesMem[it.key];
+        const st = rec?.base64 ? `Siap (${Math.max(1, Math.round((rec.sizeBytes || 0) / 1024))} KB)` : "Belum Diunggah";
+        return rRow(it.label, st);
+      });
+      const gelVal = p.gelombang || detectLockedGelombang(new Date());
+      const isGratisSekolah = String(p.kategori).toLowerCase() === "yatim" || (String(p.kategori).toLowerCase() === "alumni" && isAlumniGratisForGelombang(gelVal));
+      const payRows = [rRow("Pembayaran Awal Sekolah", formatPaymentComponentText(parseSheetNumber(p.dibayar_awal_sekolah), p.metode_bayar_sekolah, parseSheetNumber(p.biaya_sekolah_acuan), isGratisSekolah))];
+      if (String(p.mondok) === "Ya") payRows.push(rRow("Pembayaran Awal Pondok", formatPaymentComponentText(parseSheetNumber(p.dibayar_awal_pondok), p.metode_bayar_pondok, parseSheetNumber(p.biaya_pondok_acuan), false)));
+
+      wrap.innerHTML = `
+        <div class="review-sec">A. Jalur &amp; Gelombang</div>
+        ${rRow("Gelombang", gelVal)}${rRow("Daftar ke jenjang", p.jenjang)}${rRow("Daftar Pondok", p.mondok)}${rRow("Jalur Pendaftaran", p.kategori)}
+        ${p.kategori === "Alumni" ? rRow("Asal Alumni", p.asal_alumni) : ""}
+        <div class="review-sec">B. Identitas &amp; Alamat</div>
+        ${rRow("Nama Lengkap", p.nama_lengkap)}${rRow("Jenis Kelamin", p.jk)}${rRow("Ukuran Seragam", p.ukuran_seragam)}
+        ${rRow("NISN", p.nisn)}${rRow("NIK Siswa", p.nik)}${rRow("Nomor KK", p.no_kk)}${rRow("No. WA Siswa", p.no_hp_siswa)}
+        ${rRow("Tempat Lahir", p.tempat_lahir)}${rRow("Tanggal Lahir", formatTTLDDMMYYYY(p.tgl_lahir))}${rRow("Asal Sekolah", p.asal_sekolah_jenjang)}
+        ${rRow("Daftar ke Kelas", p.daftar_kelas)}${rRow("Nama Asal Sekolah", p.asal_sekolah)}${rRow("Kampung/Perum/Jalan", p.kampung_perum_jalan)}
+        ${rRow("RT / RW", `${p.rt_no} / ${p.rw_no}`)}${rRow("Desa / Kelurahan", p.desa_kelurahan)}${rRow("Kecamatan", p.kecamatan)}
+        ${rRow("Kabupaten / Kota", p.kab_kota)}${rRow("Provinsi", p.provinsi)}
+        <div class="review-sec">C. Orang Tua &amp; Kontak</div>
+        ${rRow("Nama Ayah", p.nama_ayah)}${rRow("NIK Ayah", p.nik_ayah)}${rRow("Pekerjaan Ayah", p.kerja_ayah)}
+        ${rRow("Nama Ibu", p.nama_ibu)}${rRow("NIK Ibu", p.nik_ibu)}${rRow("Pekerjaan Ibu", p.kerja_ibu)}
+        ${rRow("No. WA Orang Tua", p.no_wa)}${rRow("Penghasilan Ortu", formatPenghasilanLabel(p.penghasilan_ortu))}
+        <div class="review-sec">D. Berkas &amp; Pas Foto</div>
+        ${berkasRows.join("")}
+        <div class="review-sec">E. Pembayaran Awal</div>
+        ${payRows.join("")}
+      `;
+    }
+
+    async function uploadFilesSequentially(noReg, filesMap, scope = "draft") {
+      const entries = Object.entries(filesMap || {}).filter(([, rec]) => rec && rec.base64);
+      const uploadedUrls = {};
+      const failedKeys = [];
+
+      for (const [jenis, rec] of entries) {
+        try {
+          const body = {
+            action: "upload_berkas",
+            no_reg: noReg,
+            jenis_berkas: jenis,
+            mime_type: rec.mimeType || "image/jpeg",
+            base64_data: rec.base64
+          };
+          if (scope === "edit" && opToken) body.token = opToken;
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(body)
+          });
+          const data = await res.json();
+          if (data?.ok) {
+            if (data.url || data.file_url) uploadedUrls[jenis] = data.url || data.file_url;
+          } else {
+            failedKeys.push(jenis);
+          }
+        } catch (_) {
+          failedKeys.push(jenis);
+        }
+      }
+      return { uploadedUrls, failedKeys };
+    }
+
+    async function submitPendaftaran() {
+      const btn = document.getElementById("btnNext");
+      btn.disabled = true; btn.textContent = "Mengirim...";
+      try {
+        const payload = buildPayloadFromForm();
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "daftar_siswa", payload })
+        });
+        const data = await res.json();
+        if (!data.ok) return showAlertModal(data.error || "Gagal menyimpan pendaftaran.", "Pengiriman Gagal");
+
+        saveKelasForStudent(data.no_reg, payload.daftar_kelas, payload.asal_sekolah_jenjang);
+        const fotoPreviewDataUrl = draftFilesMem.pas_foto?.dataUrl || "";
+        const uploadResult = await uploadFilesSequentially(data.no_reg, draftFilesMem, "draft");
+
+        const now = new Date();
+        const bukti = Object.assign({}, payload, data.data || {}, {
+          no_reg: data.no_reg,
+          daftar_kelas: payload.daftar_kelas,
+          tgl_daftar: `${formatTanggalDDMMYYYY(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`,
+          tahun_ajaran: (data.data && data.data.tahun_ajaran) || "2027/2028",
+          pas_foto_preview: fotoPreviewDataUrl || uploadResult.uploadedUrls.pas_foto || ""
+        });
+        lastBuktiData = bukti;
+        renderBuktiA4Into("buktiCard", bukti, []);
+
+        if (uploadResult.failedKeys.length === 0) {
+          resetFormCompletely();
+          showView("bukti");
+          toast("Pendaftaran & berkas berhasil: " + data.no_reg);
+        } else {
+          showView("bukti");
+          showAlertModal(
+            `Pendaftaran ${data.no_reg} tersimpan, namun berkas gagal diunggah: ${uploadResult.failedKeys.join(", ")}. Draft berkas tetap disimpan agar bisa diulang.`,
+            "Sebagian Berkas Gagal"
+          );
+        }
+      } catch (_) {
+        showAlertModal("Koneksi gagal saat mengirim pendaftaran.", "Kesalahan Koneksi");
+      } finally {
+        btn.disabled = false; btn.textContent = "Kirim Pendaftaran";
+      }
+    }
+
+    function parseAlamatParts(d) {
+      let jalan = String(d.kampung_perum_jalan || "").trim(), rt = String(d.rt_no || "").trim(), rw = String(d.rw_no || "").trim();
+      if ((!jalan || !rt || !rw) && d.kampung_rt_rw) {
+        const raw = String(d.kampung_rt_rw);
+        const mRt = raw.match(/\bRT\s*0*(\d{1,3})\b/i), mRw = raw.match(/\bRW\s*0*(\d{1,3})\b/i);
+        if (!rt && mRt) rt = pad3(mRt[1]);
+        if (!rw && mRw) rw = pad3(mRw[1]);
+        if (!jalan) jalan = raw.replace(/\bRT\s*0*\d{1,3}\b/gi, "").replace(/\bRW\s*0*\d{1,3}\b/gi, "").trim();
+      }
+      return { jalan: jalan || "-", rt: rt ? pad3(rt) : "000", rw: rw ? pad3(rw) : "000", desa: d.desa_kelurahan || "-", kec: d.kecamatan || "-", kab: d.kab_kota || "-", prov: d.provinsi || "-" };
+    }
+
+    /* ---------------- BUKTI / ARSIP A4 (3 KOLOM + PAS FOTO 3x4) ---------------- */
+    function ordinalId(n) { return ["Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan"][n - 1] || `Ke-${n}`; }
+    function isPondokPaymentRow(r) {
+      const jenis = String(r?.jenis || "").toLowerCase(), catatan = String(r?.catatan || "").toLowerCase();
+      return jenis.includes("pondok") || catatan.includes("pondok");
+    }
+
+    function buildPaymentGroupsForStudent(d, payments = []) {
+      const payRows = Array.isArray(payments) ? payments : [];
+      const gelKey = normalizeGelombangKey(d.gelombang);
+      const isGratisSekolah = (String(d.kategori).toLowerCase() === "yatim") || (String(d.kategori).toLowerCase() === "alumni" && isAlumniGratisForGelombang(gelKey));
+      const mondokAktif = isMondokStudent(d);
+      const dpSekolahRow = payRows.find(r => /^dp\s+awal\s+sekolah$/i.test(String(r.jenis || "").trim()));
+      const dpPondokRow = payRows.find(r => /^dp\s+awal\s+pondok$/i.test(String(r.jenis || "").trim()));
+      const extraPayments = payRows.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
+      const biayaSekolahAcuan = getBiayaSekolahFor(d.jenjang, d.kategori, gelKey);
+      const biayaPondokAcuan = getBiayaPondokFor(mondokAktif ? "Ya" : "Tidak", gelKey);
+      const bayarSekolahVal = d.dibayar_awal_sekolah !== undefined ? parseSheetNumber(d.dibayar_awal_sekolah) : (dpSekolahRow ? parseSheetNumber(dpSekolahRow.nominal) : (isGratisSekolah ? 0 : parseSheetNumber(d.dibayar_awal)));
+      const metodeSekolahVal = d.metode_bayar_sekolah || dpSekolahRow?.metode || d.metode_bayar || "-";
+      const sekolahItems = [{ label: "1. Pembayaran Pertama", text: formatPaymentComponentText(bayarSekolahVal, metodeSekolahVal, biayaSekolahAcuan, isGratisSekolah) }];
+      const pondokItems = [];
+      if (mondokAktif) {
+        const bayarPondokVal = d.dibayar_awal_pondok !== undefined ? parseSheetNumber(d.dibayar_awal_pondok) : (dpPondokRow ? parseSheetNumber(dpPondokRow.nominal) : 0);
+        const metodePondokVal = d.metode_bayar_pondok || dpPondokRow?.metode || "Belum Bayar";
+        pondokItems.push({ label: "1. Pembayaran Pertama", text: formatPaymentComponentText(bayarPondokVal, metodePondokVal, biayaPondokAcuan, false) });
+      }
+      extraPayments.forEach(r => {
+        const nominalText = `${fmtRp(parseSheetNumber(r.nominal))} (${r.metode || "-"})`;
+        if (isPondokPaymentRow(r) && mondokAktif) { const idx = pondokItems.length + 1; pondokItems.push({ label: `${idx}. Pembayaran ${ordinalId(idx)}`, text: nominalText }); }
+        else { const idx = sekolahItems.length + 1; sekolahItems.push({ label: `${idx}. Pembayaran ${ordinalId(idx)}`, text: nominalText }); }
+      });
+      return { mondokAktif, sekolahItems, pondokItems };
+    }
+
+    function renderBuktiA4Into(targetId, d, payments = []) {
+      const now = new Date(), tglSurat = formatTanggalSuratID(now), dicetakStamp = formatPrintTimestamp(now);
+      const addr = parseAlamatParts(d), jkFull = normalizeJKFull(d.jk), kelasVal = getKelasForStudent(d);
+      const showSurat = needsSuratKeterangan(d.kategori);
+      const { mondokAktif, sekolahItems, pondokItems } = buildPaymentGroupsForStudent(d, payments);
+      const fotoSrc = d.pas_foto_preview || d.berkas_pas_foto_url || d.pas_foto_url || "";
+
+      const row = (lbl, val, full = false) => `<div class="a4-row ${full ? "full" : ""}"><span class="a4-lbl">${esc(lbl)}</span><span class="a4-sep">:</span><span class="a4-val">${esc(val || "-")}</span></div>`;
+      const baseChecklistHtml = CHECKLIST_BASE_ITEMS.map(c => {
+        const isDone = String(d[c.cekKey] || "").toLowerCase() === "sudah diserahkan";
+        return `<div class="a4-cek-item"><span><strong>${esc(c.label)}</strong></span><span class="a4-cek-boxes"><span class="cek-box"><span class="cek-sq ${isDone ? "checked" : ""}">${isDone ? "✓" : ""}</span>Sudah</span><span class="cek-box"><span class="cek-sq ${!isDone ? "checked" : ""}">${!isDone ? "✓" : ""}</span>Belum</span></span></div>`;
+      }).join("");
+      const suratVal = getStudentSuratKet(d), suratDone = showSurat && suratVal.toLowerCase() === "sudah diserahkan";
+      const suratHtml = `<div class="a4-cek-item full"><span><strong>${esc(SURAT_KET_ITEM.label)}</strong><span class="a4-note-italic">${esc(SURAT_KET_ITEM.note)}</span></span><span class="a4-cek-boxes"><span class="cek-box"><span class="cek-sq ${suratDone ? "checked" : ""}">${suratDone ? "✓" : ""}</span>Sudah</span><span class="cek-box"><span class="cek-sq ${showSurat && !suratDone ? "checked" : ""}">${showSurat && !suratDone ? "✓" : ""}</span>Belum</span></span></div>`;
+      const renderPayGroup = (title, items) => `<div class="a4-pay-group-title">&bull; ${esc(title)}:</div>${items.map(it => `<div class="a4-pay-item"><span class="a4-pay-lbl">${esc(it.label)}</span><span class="a4-pay-sep">:</span><span class="a4-pay-val">${esc(it.text)}</span></div>`).join("")}`;
+
+      document.getElementById(targetId).innerHTML = `
+        <div class="a4-kop">
+          <img src="./icon-512.png" alt="Logo PMB" />
+          <div><h3>FORMULIR &amp; BUKTI PENDAFTARAN PMB</h3><div class="meta">MTs &amp; MA El-Syarief • Tahun Ajaran ${esc(d.tahun_ajaran || "2027/2028")}</div></div>
+        </div>
+        <div class="a4-body">
+          <div class="a4-reg-bar"><span>NO. REGISTRASI: ${esc(d.no_reg || "-")}</span><span>${esc(d.gelombang || "-")}</span></div>
+          <div class="a4-sec-title">A. Identitas Siswa</div>
+          <div class="a4-grid">${row("Nama Lengkap", d.nama_lengkap, true)}${row("Jenis Kelamin", jkFull)}${row("NISN", d.nisn)}${row("TTL", formatTTLDDMMYYYY(d.ttl))}${row("NIK Siswa", d.nik)}${row("Nomor HP Siswa", getStudentHpSiswa(d))}${row("Nomor KK", d.no_kk)}${row("Asal Sekolah", d.asal_sekolah, true)}</div>
+          <div class="a4-sec-title">B. Data Pendaftaran</div>
+          <div class="a4-grid">${row("Daftar ke jenjang", d.jenjang)}${row("Jalur", d.kategori)}${row("Daftar ke Kelas", kelasVal)}${row("Daftar Pondok", d.mondok)}</div>
+          <div class="a4-sec-title">C. Alamat Lengkap</div>
+          <div class="a4-addr-stack">
+            <div class="a4-addr-line plain">${esc(addr.jalan)}</div>
+            <div class="a4-addr-rtrw"><span>RT: ${esc(addr.rt)}</span><span>RW: ${esc(addr.rw)}</span></div>
+            <div class="a4-addr-grid2">
+              <div class="a4-addr-line"><span class="a4-lbl">Desa/Kelurahan</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.desa)}</span></div>
+              <div class="a4-addr-line"><span class="a4-lbl">Kecamatan</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.kec)}</span></div>
+              <div class="a4-addr-line"><span class="a4-lbl">Kab/Kota</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.kab)}</span></div>
+              <div class="a4-addr-line"><span class="a4-lbl">Provinsi</span><span class="a4-sep">:</span><span class="a4-val">${esc(addr.prov)}</span></div>
+            </div>
+          </div>
+          <div class="a4-sec-title">D. Data Orang Tua &amp; Kontak</div>
+          <div class="a4-grid">${row("Nama Ayah", d.nama_ayah)}${row("Nama Ibu", d.nama_ibu)}${row("NIK Ayah", d.nik_ayah)}${row("NIK Ibu", d.nik_ibu)}${row("Pekerjaan Ayah", d.kerja_ayah)}${row("Pekerjaan Ibu", d.kerja_ibu)}${row("Penghasilan Orang Tua", formatPenghasilanLabel(d.penghasilan_ortu))}${row("No WA Orang Tua", d.no_wa)}</div>
+          <div class="a4-sec-title">E. BERKAS PERSYARATAN</div>
+          <div class="a4-cek-grid">${baseChecklistHtml}${suratHtml}</div>
+          <div class="a4-sec-title">F. PEMBAYARAN &amp; PAS FOTO</div>
+          <div class="a4-pay-ttd-grid">
+            <div class="a4-pay-col">${renderPayGroup("Pembayaran Sekolah", sekolahItems)}${mondokAktif ? renderPayGroup("Pembayaran Pondok", pondokItems) : ""}</div>
+            <div class="a4-photo-box">${fotoSrc ? `<img src="${esc(fotoSrc)}" alt="Pas Foto 3x4" />` : `<span>PAS FOTO<br>3×4<br>(Merah)</span>`}</div>
+            <div class="a4-ttd-wrap"><div class="a4-ttd-box"><div>Tangerang, ${esc(tglSurat)}</div><div><strong>Panitia PMB</strong></div><div class="a4-ttd-space"></div><div class="a4-ttd-line"></div></div></div>
+          </div>
+        </div>
+        <div class="a4-foot">Dokumen resmi PMB MTs &amp; MA El-Syarief Tahun Ajaran ${esc(d.tahun_ajaran || "2027/2028")} • Dicetak : ${esc(dicetakStamp)}</div>
+      `;
+    }
+
+    async function downloadBuktiJPG(targetId, regNo) {
+      const el = document.getElementById(targetId);
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900, useCORS: true });
+      const link = document.createElement("a");
+      link.download = (regNo || "BUKTI-PMB-A4") + ".jpg";
+      link.href = canvas.toDataURL("image/jpeg", 0.94);
+      link.click();
+    }
+
+    async function downloadBuktiPDF(targetId, regNo) {
+      const el = document.getElementById(targetId);
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900, useCORS: true });
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight(), margin = 8;
+      const usableW = pageW - margin * 2;
+      pdf.addImage(imgData, "JPEG", margin, margin, usableW, Math.min((canvas.height * usableW) / canvas.width, pageH - margin * 2));
+      pdf.save((regNo || "BUKTI-PMB-A4") + ".pdf");
+    }
+
+    /* ---------------- OPERATOR REKAP, DETAIL, EDIT & KEUANGAN ---------------- */
+    function computeKelasStatsFromStudents(students, apiStatsMap) {
+      const out = {};
+      ["7", "8", "9", "10", "11", "12"].forEach(k => {
+        const kRows = students.filter(s => normalizeKelasCode(getKelasForStudent(s)) === k);
+        const lCount = kRows.filter(s => normalizeJKFull(s.jk) === "Laki-laki").length;
+        const pCount = kRows.filter(s => normalizeJKFull(s.jk) === "Perempuan").length;
+        out[k] = (kRows.length > 0 || !apiStatsMap?.[k]) ? { total: kRows.length, l: lCount, p: pCount } : apiStatsMap[k];
+      });
+      return out;
+    }
+
+    function getFinanceTotals() {
+      let mts = 0, ma = 0, pondok = 0;
+      const jenjangMap = {};
+      opStudents.forEach(s => { jenjangMap[String(s.no_reg || "").trim().toUpperCase()] = String(s.jenjang || "").toUpperCase(); });
+      if (opPayments.length > 0) {
+        opPayments.forEach(r => {
+          const nom = parseSheetNumber(r.nominal);
+          if (isPondokPaymentRow(r)) pondok += nom;
+          else if (jenjangMap[String(r.no_reg || "").trim().toUpperCase()] === "MA") ma += nom;
+          else mts += nom;
+        });
+      } else if (opDashboard) {
+        mts = parseSheetNumber(opDashboard.uang_masuk_mts);
+        ma = parseSheetNumber(opDashboard.uang_masuk_ma);
+        pondok = parseSheetNumber(opDashboard.uang_masuk_pondok);
+      }
+      return { mts, ma, pondok, total: mts + ma + pondok };
+    }
+
+    async function loadOperatorRekap() {
+      const [dashRes, listRes, payRes] = await Promise.all([apiGet("operator_dashboard"), apiGet("operator_pendaftar"), apiGet("operator_pembayaran")]);
+      if (!dashRes.ok) return showAlertModal(dashRes.error || "Gagal memuat rekap.", "Gagal Memuat Data");
+      opDashboard = dashRes.data; opStudents = listRes.items || []; opPayments = payRes.items || [];
+      document.getElementById("opIdentity").textContent = "TAHUN AJARAN " + (opDashboard.tahun_ajaran || "2027/2028");
+      const jkMts = opDashboard.jk_mts || { l: 0, p: 0 }, jkMa = opDashboard.jk_ma || { l: 0, p: 0 };
+      const alumniMts = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MTS").length;
+      const alumniMa = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MA").length;
+      const mondokStudents = opStudents.filter(s => isMondokStudent(s));
+      const mondokMts = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MTS").length;
+      const mondokMa = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
+      document.getElementById("kpiMts").textContent = opDashboard.total_mts ?? 0;
+      document.getElementById("subMts").textContent = `L: ${jkMts.l} | P: ${jkMts.p}`;
+      document.getElementById("kpiMa").textContent = opDashboard.total_ma ?? 0;
+      document.getElementById("subMa").textContent = `L: ${jkMa.l} | P: ${jkMa.p}`;
+      const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard.kelas_stats);
+      ["7", "8", "9", "10", "11", "12"].forEach(k => {
+        const st = kelasStats[k] || { total: 0, l: 0, p: 0 };
+        document.getElementById(`kpiKelas${k}`).textContent = st.total;
+        document.getElementById(`subKelas${k}`).textContent = `L: ${st.l} | P: ${st.p}`;
+      });
+      document.getElementById("kpiAlumni").textContent = opDashboard.total_alumni ?? 0;
+      document.getElementById("subAlumni").textContent = `MTs: ${alumniMts} | MA: ${alumniMa}`;
+      document.getElementById("kpiYatim").textContent = opDashboard.total_yatim ?? 0;
+      document.getElementById("subYatim").textContent = `MTs: ${opDashboard.yatim_mts ?? 0} | MA: ${opDashboard.yatim_ma ?? 0}`;
+      document.getElementById("kpiMondok").textContent = mondokStudents.length;
+      document.getElementById("subMondok").textContent = `MTs: ${mondokMts} | MA: ${mondokMa}`;
+      ["Gelombang 1", "Gelombang 2", "Gelombang 3"].forEach((g, idx) => {
+        const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
+        document.getElementById(`kpiGel${idx + 1}`).textContent = list.length;
+        document.getElementById(`subGel${idx + 1}`).textContent = `MTs: ${list.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${list.filter(s => String(s.jenjang).toUpperCase() === "MA").length}`;
+      });
+      const fin = getFinanceTotals();
+      document.getElementById("kpiUang").textContent = fmtRp(fin.total);
+      document.getElementById("subUang").textContent = "MTs • MA • Pondok";
+    }
+
+    async function downloadRekap4TileJPG() {
+      const jkMts = opDashboard?.jk_mts || { l: 0, p: 0 }, jkMa = opDashboard?.jk_ma || { l: 0, p: 0 };
+      const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard?.kelas_stats);
+      const alumniMts = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MTS").length;
+      const alumniMa = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MA").length;
+      const mondokStudents = opStudents.filter(s => isMondokStudent(s));
+      const mondokMts = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MTS").length;
+      const mondokMa = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
+      const buildKelasRowHtml = (list) => list.map(k => { const st = kelasStats[k] || { total: 0, l: 0, p: 0 }; return `<div class="rekap-jpg-box"><div class="t">Kelas ${k}</div><div class="n">${st.total}</div><div class="s">L: ${st.l} | P: ${st.p}</div></div>`; }).join("");
+      const gelCards = ["Gelombang 1", "Gelombang 2", "Gelombang 3"].map(g => {
+        const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
+        return `<div class="rekap-jpg-box"><div class="t">${esc(g)}</div><div class="n">${list.length}</div><div class="s">MTs: ${list.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${list.filter(s => String(s.jenjang).toUpperCase() === "MA").length}</div></div>`;
+      }).join("");
+      const now = new Date();
+      document.getElementById("opRekapPrintCard").innerHTML = `
+        <div class="rekap-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>REKAP PMB MTS &amp; MA EL-SYARIEF</h3><div>TAHUN AJARAN ${esc(opDashboard?.tahun_ajaran || "2027/2028")} • Rincian Pendaftar</div></div></div>
+        <div class="rekap-jpg-body">
+          <div class="rekap-jpg-grid">
+            <div class="rekap-jpg-box"><div class="t">Pendaftar MTs</div><div class="n">${esc(opDashboard?.total_mts ?? 0)}</div><div class="s">L: ${esc(jkMts.l)} | P: ${esc(jkMts.p)}</div></div>
+            <div class="rekap-jpg-box"><div class="t">Pendaftar MA</div><div class="n">${esc(opDashboard?.total_ma ?? 0)}</div><div class="s">L: ${esc(jkMa.l)} | P: ${esc(jkMa.p)}</div></div>
+          </div>
+          <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["7", "8", "9"])}</div>
+          <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["10", "11", "12"])}</div>
+          <div class="rekap-jpg-grid-3">
+            <div class="rekap-jpg-box"><div class="t">Alumni</div><div class="n">${esc(opDashboard?.total_alumni ?? 0)}</div><div class="s">MTs: ${esc(alumniMts)} | MA: ${esc(alumniMa)}</div></div>
+            <div class="rekap-jpg-box"><div class="t">Yatim</div><div class="n">${esc(opDashboard?.total_yatim ?? 0)}</div><div class="s">MTs: ${esc(opDashboard?.yatim_mts ?? 0)} | MA: ${esc(opDashboard?.yatim_ma ?? 0)}</div></div>
+            <div class="rekap-jpg-box"><div class="t">Mondok</div><div class="n">${esc(mondokStudents.length)}</div><div class="s">MTs: ${esc(mondokMts)} | MA: ${esc(mondokMa)}</div></div>
+          </div>
+          <div class="rekap-jpg-gel-grid">${gelCards}</div>
+        </div>
+        <div class="rekap-jpg-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
+      `;
+      const canvas = await html2canvas(document.getElementById("opRekapPrintCard"), { scale: 2, backgroundColor: "#0c213a", width: 540, windowWidth: 620 });
+      const link = document.createElement("a");
+      link.download = `REKAP-PMB-4TILE-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
+      link.href = canvas.toDataURL("image/jpeg", 0.95);
+      link.click();
+    }
+
+    function openJenjangList(jenjang) { activeJenjang = jenjang; activeFilter = "Semua"; activeGelFilter = "Semua"; activeKelasFilter = "Semua"; document.getElementById("listTitle").textContent = "Daftar Siswa " + jenjang; syncListFilterButtons(); renderJenjangList(); showView("op-list"); }
+    function openKelasList(kelas, jenjang) { activeJenjang = jenjang || (Number(kelas) >= 10 ? "MA" : "MTs"); activeFilter = "Semua"; activeGelFilter = "Semua"; activeKelasFilter = String(kelas); document.getElementById("listTitle").textContent = `Daftar Siswa ${activeJenjang} — Kelas ${kelas}`; syncListFilterButtons(); renderJenjangList(); showView("op-list"); }
+    function openGelombangList(gelName) { activeJenjang = "Semua"; activeFilter = "Semua"; activeGelFilter = gelName; activeKelasFilter = "Semua"; document.getElementById("listTitle").textContent = "Daftar Siswa — " + gelName; syncListFilterButtons(); renderJenjangList(); showView("op-list"); }
+    function setListFilter(filter) { activeFilter = filter; syncListFilterButtons(); renderJenjangList(); }
+    function setGelFilter(gel) { activeGelFilter = gel; syncListFilterButtons(); renderJenjangList(); }
+    function setKelasFilter(kelas, jenjangScope = "") {
+      if (kelas === "Semua" && jenjangScope === "MTs") { activeJenjang = "MTs"; activeKelasFilter = "Semua"; }
+      else if (kelas === "Semua" && jenjangScope === "MA") { activeJenjang = "MA"; activeKelasFilter = "Semua"; }
+      else { activeKelasFilter = String(kelas); if (jenjangScope && activeJenjang !== "Semua") activeJenjang = jenjangScope; }
+      syncListFilterButtons(); renderJenjangList();
+    }
+
+    function syncListFilterButtons() {
+      document.querySelectorAll("#filterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === activeFilter));
+      document.querySelectorAll("#gelFilterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.gel === activeGelFilter));
+      const jenUpper = String(activeJenjang || "").toUpperCase();
+      document.getElementById("kelasFilterMts")?.classList.toggle("hidden", jenUpper === "MA");
+      document.getElementById("kelasFilterMa")?.classList.toggle("hidden", jenUpper === "MTS");
+      document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.kelas === "Semua" ? (activeJenjang === "MTs" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas)));
+      document.querySelectorAll("#kelasFilterMa .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.kelas === "Semua" ? (activeJenjang === "MA" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas)));
+    }
+
+    function renderJenjangList() {
+      const rows = opStudents.filter(s => {
+        if (activeJenjang !== "Semua" && String(s.jenjang || "").toUpperCase() !== activeJenjang.toUpperCase()) return false;
+        if (activeFilter === "Mondok" && !isMondokStudent(s)) return false;
+        if (activeFilter !== "Semua" && activeFilter !== "Mondok" && String(s.kategori || "").toLowerCase() !== activeFilter.toLowerCase()) return false;
+        if (activeGelFilter !== "Semua" && normalizeGelombangKey(s.gelombang) !== activeGelFilter) return false;
+        if (activeKelasFilter !== "Semua" && normalizeKelasCode(getKelasForStudent(s)) !== String(activeKelasFilter)) return false;
+        return true;
+      });
+      const wrap = document.getElementById("opListContainer");
+      if (!rows.length) { wrap.innerHTML = `<div class="muted">Belum ada data siswa untuk filter ini.</div>`; return; }
+      wrap.innerHTML = rows.map(s => `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • Kelas ${esc(getKelasForStudent(s))} • ${esc(normalizeGelombangKey(s.gelombang))}</div></div><span class="badge-mini">${esc(s.kategori || "Reguler")} • ${isMondokStudent(s) ? "Mondok" : esc(normalizeJKFull(s.jk))}</span></div>`).join("");
+    }
+
+    function getStudentPayments(noReg) { const key = String(noReg || "").trim().toUpperCase(); return opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() === key); }
+
+    function syncEditCicilanOptions(noReg) {
+      const baseStages = ["Pembayaran ke-2", "Pembayaran ke-3", "Pembayaran ke-4", "Pembayaran ke-5"];
+      const pays = getStudentPayments(noReg);
+      const setupSelect = (selectId, tag) => {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const used = new Set(pays.filter(p => tag === "PONDOK" ? isPondokPaymentRow(p) : !isPondokPaymentRow(p)).map(p => String(p.jenis || "").trim().toLowerCase()));
+        const options = baseStages.map(st => `${st} (${tag === "PONDOK" ? "Pondok" : "Sekolah"})`);
+        const available = options.filter(opt => !used.has(opt.toLowerCase()));
+        if (!available.length) { const fb = `Pembayaran ke-${used.size + 2} (${tag === "PONDOK" ? "Pondok" : "Sekolah"})`; sel.innerHTML = `<option value="${esc(fb)}">${esc(fb)}</option>`; sel.value = fb; return; }
+        sel.innerHTML = available.map(opt => `<option value="${esc(opt)}">${esc(opt)}</option>`).join("");
+        sel.value = available[0];
+      };
+      setupSelect("ed_jenis_bayar_sekolah", "SEKOLAH"); setupSelect("ed_jenis_bayar_pondok", "PONDOK");
+    }
+
+    function syncEditPaymentBlocks() { document.getElementById("edWrapPayPondok")?.classList.toggle("hidden", (document.getElementById("ed_mondok")?.value || "Tidak") !== "Ya"); }
+
+    async function openStudentDetail(noReg, returnView = "op-list") {
+      detailReturnView = returnView;
+      let studentData = null, payments = getStudentPayments(noReg);
+      try {
+        const res = await apiGet("operator_detail", { no_reg: noReg });
+        if (res && res.ok && res.data) {
+          studentData = res.data;
+          if (Array.isArray(res.payments)) { payments = res.payments; const key = String(noReg || "").trim().toUpperCase(); opPayments = opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() !== key).concat(payments); }
+        }
+      } catch (_) {}
+      if (!studentData) { const key = String(noReg || "").trim().toUpperCase(); studentData = opStudents.find(s => String(s.no_reg || "").trim().toUpperCase() === key) || null; }
+      if (!studentData) return showAlertModal("Data detail siswa tidak ditemukan.", "Detail Tidak Tersedia");
+
+      selectedStudent = studentData;
+      const d = selectedStudent, kelasVal = getKelasForStudent(d), addr = parseAlamatParts(d), showSurat = needsSuratKeterangan(d.kategori);
+      const { mondokAktif, sekolahItems, pondokItems } = buildPaymentGroupsForStudent(d, payments);
+      document.getElementById("detailRegTitle").textContent = "Detail " + d.no_reg;
+      const rRow = (lbl, val) => `<div class="review-row"><span class="review-lbl">${esc(lbl)}</span><span class="review-sep">:</span><span class="review-val">${esc(val || "-")}</span></div>`;
+      const payDetailHtml = `
+        <div class="detail-pay-group">&bull; Pembayaran Sekolah:</div>
+        ${sekolahItems.map(it => `<div class="detail-pay-item"><span class="detail-pay-lbl">${esc(it.label)}</span><span class="detail-pay-sep">:</span><span class="detail-pay-val">${esc(it.text)}</span></div>`).join("")}
+        ${mondokAktif ? `<div class="detail-pay-group">&bull; Pembayaran Pondok:</div>${pondokItems.map(it => `<div class="detail-pay-item"><span class="detail-pay-lbl">${esc(it.label)}</span><span class="detail-pay-sep">:</span><span class="detail-pay-val">${esc(it.text)}</span></div>`).join("")}` : ""}
+      `;
+      document.getElementById("detailKvBox").innerHTML = `
+        <div class="review-sec">A. Identitas &amp; Pendaftaran</div>
+        ${rRow("No. Registrasi", d.no_reg)}${rRow("Nama Lengkap", d.nama_lengkap)}${rRow("Jenjang", d.jenjang)}${rRow("Kelas", kelasVal)}${rRow("Gelombang", d.gelombang)}${rRow("Jalur", d.kategori)}${rRow("Asal Alumni", d.asal_alumni)}${rRow("Mondok", d.mondok)}${rRow("Jenis Kelamin", normalizeJKFull(d.jk))}${rRow("Ukuran Seragam", d.ukuran_seragam)}${rRow("NISN", d.nisn)}${rRow("NIK Siswa", d.nik)}${rRow("Nomor KK", d.no_kk)}${rRow("No. HP Siswa", getStudentHpSiswa(d))}${rRow("TTL", formatTTLDDMMYYYY(d.ttl))}${rRow("Asal Sekolah", d.asal_sekolah)}
+        <div class="review-sec">B. Alamat Lengkap</div>
+        ${rRow("Kampung/Perum/Jalan", addr.jalan)}${rRow("RT / RW", `${addr.rt} / ${addr.rw}`)}${rRow("Desa/Kelurahan", addr.desa)}${rRow("Kecamatan", addr.kec)}${rRow("Kab/Kota", addr.kab)}${rRow("Provinsi", addr.prov)}
+        <div class="review-sec">C. Orang Tua &amp; Berkas</div>
+        ${rRow("Nama Ayah", d.nama_ayah)}${rRow("NIK Ayah", d.nik_ayah)}${rRow("Pekerjaan Ayah", d.kerja_ayah)}${rRow("Nama Ibu", d.nama_ibu)}${rRow("NIK Ibu", d.nik_ibu)}${rRow("Pekerjaan Ibu", d.kerja_ibu)}${rRow("No. WA Orang Tua", d.no_wa)}${rRow("Penghasilan Ortu", getStudentPenghasilan(d))}
+        ${CHECKLIST_BASE_ITEMS.map(c => rRow(c.label, d[c.cekKey])).join("")}${showSurat ? rRow(SURAT_KET_ITEM.label, getStudentSuratKet(d)) : ""}${rRow("Catatan Operator", d.catatan_operator)}
+        <div class="review-sec">F. PEMBAYARAN</div>${payDetailHtml}
+      `;
+      document.getElementById("detailViewCard").classList.remove("hidden");
+      document.getElementById("editFormCard").classList.add("hidden");
+      document.getElementById("opBuktiWrap").classList.remove("hidden");
+      renderBuktiA4Into("opBuktiCard", d, payments);
+      showView("op-detail");
+    }
+
+    function backFromDetail() { if (detailReturnView === "op-sub") handleBackFromSub(); else showView("op-list"); }
+
+    function openEditMode() {
+      if (!selectedStudent) return;
+      editFilesMem = {};
+      const d = selectedStudent, addr = parseAlamatParts(d), tglLahir = getStudentTglLahir(d), kelasVal = getKelasForStudent(d);
+      const asalJenjang = d.asal_sekolah_jenjang || (Number(kelasVal) >= 10 ? "SMP/MTs" : "SD/MI"), mondokAktif = isMondokStudent(d);
+
+      document.getElementById("ed_no_reg_locked").value = d.no_reg || "";
+      document.getElementById("ed_gelombang").value = normalizeGelombangKey(d.gelombang);
+      document.getElementById("ed_jenjang").value = d.jenjang || "MTs";
+      document.getElementById("ed_mondok").value = mondokAktif ? "Ya" : "Tidak";
+      document.getElementById("ed_kategori").value = d.kategori || "Reguler";
+      onEditJenjangOrJalurChange(d.asal_alumni || "", getStudentSuratKet(d));
+
+      document.getElementById("ed_nama_lengkap").value = d.nama_lengkap || "";
+      document.getElementById("ed_jk").value = normalizeJKFull(d.jk);
+      document.getElementById("ed_ukuran_seragam").value = d.ukuran_seragam || "M";
+      document.getElementById("ed_nisn").value = d.nisn || "";
+      document.getElementById("ed_nik").value = d.nik || "";
+      document.getElementById("ed_no_kk").value = d.no_kk || "";
+      document.getElementById("ed_no_hp_siswa").value = getStudentHpSiswa(d) === "-" ? "" : getStudentHpSiswa(d);
+      document.getElementById("ed_tempat_lahir").value = d.tempat_lahir || "";
+      document.getElementById("ed_tgl_lahir").value = tglLahir;
+      document.getElementById("ed_asal_sekolah_jenjang").value = asalJenjang;
+      onEditAsalSekolahChange(kelasVal);
+      document.getElementById("ed_asal_sekolah").value = d.asal_sekolah || "";
+      document.getElementById("ed_kampung_jalan").value = addr.jalan === "-" ? "" : addr.jalan;
+      document.getElementById("ed_rt_no").value = addr.rt; document.getElementById("ed_rw_no").value = addr.rw;
+      document.getElementById("ed_desa_kelurahan").value = addr.desa === "-" ? "" : addr.desa;
+      document.getElementById("ed_kecamatan").value = addr.kec === "-" ? "" : addr.kec;
+      document.getElementById("ed_kab_kota").value = addr.kab === "-" ? "" : addr.kab;
+      document.getElementById("ed_provinsi").value = addr.prov === "-" ? "" : addr.prov;
+
+      document.getElementById("ed_nama_ayah").value = d.nama_ayah || "";
+      document.getElementById("ed_nik_ayah").value = d.nik_ayah || "";
+      document.getElementById("ed_kerja_ayah").value = d.kerja_ayah || "";
+      document.getElementById("ed_nama_ibu").value = d.nama_ibu || "";
+      document.getElementById("ed_nik_ibu").value = d.nik_ibu || "";
+      document.getElementById("ed_kerja_ibu").value = d.kerja_ibu || "";
+      document.getElementById("ed_no_wa").value = d.no_wa || "";
+      document.getElementById("ed_penghasilan_ortu").value = getStudentPenghasilan(d) === "-" ? "" : getStudentPenghasilan(d);
+      document.getElementById("ed_catatan_operator").value = d.catatan_operator || "";
+      renderBerkasCards("edChecklistContainer", "edit", d.kategori || "Reguler");
+
+      const pays = getStudentPayments(d.no_reg);
+      const dpSekolahRow = pays.find(r => /^dp\s+awal\s+sekolah$/i.test(String(r.jenis || "").trim()));
+      const dpPondokRow = pays.find(r => /^dp\s+awal\s+pondok$/i.test(String(r.jenis || "").trim()));
+      const extraPayments = pays.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
+      const extraSekolah = extraPayments.filter(r => !isPondokPaymentRow(r));
+      const extraPondok = extraPayments.filter(r => isPondokPaymentRow(r));
+
+      const bayarSekolahVal = d.dibayar_awal_sekolah !== undefined ? parseSheetNumber(d.dibayar_awal_sekolah) : (dpSekolahRow ? parseSheetNumber(dpSekolahRow.nominal) : parseSheetNumber(d.dibayar_awal));
+      document.getElementById("ed_bayar_awal_sekolah_locked").value = fmtRp(bayarSekolahVal);
+      document.getElementById("ed_metode_awal_sekolah_locked").value = d.metode_bayar_sekolah || dpSekolahRow?.metode || d.metode_bayar || "-";
+      document.getElementById("edPayHistorySekolah").innerHTML = extraSekolah.length ? extraSekolah.map(r => `• <strong>${esc(r.jenis)}</strong>: ${esc(fmtRp(r.nominal))} (${esc(r.metode)})`).join("<br>") : "Riwayat cicilan sekolah: belum ada";
+      document.getElementById("ed_nominal_bayar_sekolah").value = "0";
+      document.getElementById("edMetaBiayaSekolah").textContent = `Tagihan: ${fmtRp(getBiayaSekolahFor(d.jenjang, d.kategori, d.gelombang))}`;
+
+      const bayarPondokVal = d.dibayar_awal_pondok !== undefined ? parseSheetNumber(d.dibayar_awal_pondok) : (dpPondokRow ? parseSheetNumber(dpPondokRow.nominal) : 0);
+      document.getElementById("ed_bayar_awal_pondok_locked").value = fmtRp(bayarPondokVal);
+      document.getElementById("ed_metode_awal_pondok_locked").value = d.metode_bayar_pondok || dpPondokRow?.metode || "Belum Bayar";
+      document.getElementById("edPayHistoryPondok").innerHTML = extraPondok.length ? extraPondok.map(r => `• <strong>${esc(r.jenis)}</strong>: ${esc(fmtRp(r.nominal))} (${esc(r.metode)})`).join("<br>") : "Riwayat cicilan pondok: belum ada";
+      document.getElementById("ed_nominal_bayar_pondok").value = "0";
+      document.getElementById("edMetaBiayaPondok").textContent = `Tagihan: ${fmtRp(getBiayaPondokFor(mondokAktif ? "Ya" : "Tidak", d.gelombang))}`;
+
+      syncEditCicilanOptions(d.no_reg); syncEditPaymentBlocks();
+      editStep = 1; renderEditStep();
+      document.getElementById("detailViewCard").classList.add("hidden");
+      document.getElementById("editFormCard").classList.remove("hidden");
+    }
+
+    function onEditJenjangOrJalurChange(presetAlumni = "") {
+      const jenjang = document.getElementById("ed_jenjang").value, kat = document.getElementById("ed_kategori").value;
+      const wrapAlumni = document.getElementById("edWrapAlumni"), selAlumni = document.getElementById("ed_asal_alumni"), noteEl = document.getElementById("edInfoJalurNote");
+      wrapAlumni.classList.toggle("hidden", kat !== "Alumni");
+      if (kat === "Yatim") { noteEl.textContent = "Komponen sekolah gratis (Yatim). Jika mondok, biaya pondok tetap berlaku."; noteEl.classList.remove("hidden"); }
+      else if (kat === "Alumni") { noteEl.textContent = "Jalur Alumni. Wajib melampirkan surat keterangan/rekomendasi madrasah."; noteEl.classList.remove("hidden"); }
+      else { noteEl.textContent = ""; noteEl.classList.add("hidden"); }
+      if (kat === "Alumni") {
+        selAlumni.innerHTML = buildAlumniOptionsHtml(jenjang);
+        if (jenjang === "MA") { selAlumni.value = "MTs El-Syarief"; selAlumni.disabled = true; }
+        else { selAlumni.disabled = false; const cand = presetAlumni || selAlumni.value; selAlumni.value = (cand === "MI El-Syarief" || cand === "SDIT El-Syarief") ? cand : ""; }
+      } else { selAlumni.disabled = false; selAlumni.innerHTML = `<option value="">- Pilih -</option>`; selAlumni.value = ""; }
+      renderBerkasCards("edChecklistContainer", "edit", kat);
+    }
+
+    function onEditAsalSekolahChange(presetKelas = "") {
+      const asal = document.getElementById("ed_asal_sekolah_jenjang").value, selKelas = document.getElementById("ed_daftar_kelas");
+      selKelas.innerHTML = buildKelasOptionsHtml(asal);
+      if (presetKelas) selKelas.value = normalizeKelasCode(presetKelas);
+    }
+
+    function renderEditStep() {
+      document.querySelectorAll(".edit-step").forEach(el => el.classList.toggle("hidden", Number(el.dataset.editStep) !== editStep));
+      document.getElementById("editStepper").innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="step-pill ${n === editStep ? "active" : (n < editStep ? "done" : "")}"></div>`).join("");
+      document.getElementById("btnEditPrev").textContent = editStep === 1 ? "Batal" : "Kembali";
+      document.getElementById("btnEditNext").textContent = editStep === 5 ? "Simpan Perubahan" : "Lanjut";
+    }
+
+    function prevEditStep() {
+      if (editStep === 1) { document.getElementById("editFormCard").classList.add("hidden"); document.getElementById("detailViewCard").classList.remove("hidden"); return; }
+      editStep--; renderEditStep();
+    }
+
+    async function nextEditStep() {
+      if (editStep < 5) { editStep++; renderEditStep(); return; }
+      await saveEditStudent();
+    }
+
+    async function saveEditStudent() {
+      if (!selectedStudent) return;
+      const up = (id) => (document.getElementById(id)?.value || "").trim().toUpperCase();
+      const raw = (id) => (document.getElementById(id)?.value || "").trim();
+      const jalan = up("ed_kampung_jalan"), rt = pad3(raw("ed_rt_no")), rw = pad3(raw("ed_rw_no"));
+      const desa = up("ed_desa_kelurahan"), kec = up("ed_kecamatan"), kab = up("ed_kab_kota"), prov = up("ed_provinsi");
+      const tempat = up("ed_tempat_lahir"), tgl = raw("ed_tgl_lahir"), jenjang = raw("ed_jenjang"), kategori = raw("ed_kategori");
+      const asalJenjang = raw("ed_asal_sekolah_jenjang"), daftarKelas = normalizeKelasCode(raw("ed_daftar_kelas")), mondokVal = raw("ed_mondok");
+      const showSurat = needsSuratKeterangan(kategori);
+
+      const fields = {
+        gelombang: raw("ed_gelombang"), jenjang, mondok: mondokVal, kategori,
+        asal_alumni: kategori === "Alumni" ? (jenjang === "MA" ? "MTs El-Syarief" : raw("ed_asal_alumni")) : "-",
+        nama_lengkap: up("ed_nama_lengkap"), jk: normalizeJKFull(raw("ed_jk")), ukuran_seragam: raw("ed_ukuran_seragam"),
+        nisn: raw("ed_nisn"), nik: raw("ed_nik"), no_kk: raw("ed_no_kk"), no_hp_siswa: raw("ed_no_hp_siswa") || "-",
+        tempat_lahir: tempat, tgl_lahir: tgl, ttl: [tempat, tgl].filter(Boolean).join(", "),
+        asal_sekolah_jenjang: asalJenjang, daftar_kelas: daftarKelas, asal_sekolah: up("ed_asal_sekolah"),
+        kampung_perum_jalan: jalan, rt_no: rt, rw_no: rw, kampung_rt_rw: `${jalan} RT ${rt} RW ${rw}`,
+        desa_kelurahan: desa, kecamatan: kec, kab_kota: kab, provinsi: prov,
+        alamat: `${jalan} RT ${rt} RW ${rw}, ${desa}, ${kec}, ${kab}, ${prov}`,
+        nama_ayah: up("ed_nama_ayah"), nik_ayah: raw("ed_nik_ayah"), kerja_ayah: up("ed_kerja_ayah"),
+        nama_ibu: up("ed_nama_ibu"), nik_ibu: raw("ed_nik_ibu"), kerja_ibu: up("ed_kerja_ibu"),
+        no_wa: raw("ed_no_wa"), penghasilan_ortu: formatPenghasilanLabel(raw("ed_penghasilan_ortu") || "-"),
+        catatan_operator: up("ed_catatan_operator")
+      };
+
+      CHECKLIST_BASE_ITEMS.forEach(c => {
+        const key = c.cekKey.replace(/^cek_/, "");
+        if (editFilesMem[key]?.base64) fields[c.cekKey] = "Sudah Diserahkan";
+      });
+      if (showSurat && editFilesMem.surat_ket?.base64) {
+        fields.cek_surat_ket = "Sudah Diserahkan";
+        fields.surat_kematian_fisik = "Sudah Diserahkan";
+      }
+
+      const res = await apiPost({ action: "operator_update_siswa", no_reg: selectedStudent.no_reg, fields });
+      if (!res.ok) return showAlertModal(res.error || "Gagal menyimpan perubahan.", "Gagal Menyimpan");
+
+      const uploadResult = await uploadFilesSequentially(selectedStudent.no_reg, editFilesMem, "edit");
+      if (uploadResult.failedKeys.length === 0) editFilesMem = {};
+
+      saveKelasForStudent(selectedStudent.no_reg, daftarKelas, asalJenjang);
+      await loadOperatorRekap();
+      await openStudentDetail(selectedStudent.no_reg, detailReturnView);
+      if (uploadResult.failedKeys.length === 0) toast("Data & berkas siswa diperbarui.");
+      else showAlertModal(`Data tersimpan, namun berkas gagal diunggah: ${uploadResult.failedKeys.join(", ")}.`, "Sebagian Berkas Gagal");
+    }
+
+    async function submitCicilanOperator(target) {
+      if (!selectedStudent) return;
+      const isPondok = target === "pondok";
+      const jenis = document.getElementById(isPondok ? "ed_jenis_bayar_pondok" : "ed_jenis_bayar_sekolah").value;
+      const metode = document.getElementById(isPondok ? "ed_metode_bayar_pondok" : "ed_metode_bayar_sekolah").value;
+      const nominal = parseRupiahNumber(document.getElementById(isPondok ? "ed_nominal_bayar_pondok" : "ed_nominal_bayar_sekolah").value);
+      if (!nominal || nominal <= 0) return showAlertModal(`Nominal cicilan ${isPondok ? "pondok" : "sekolah"} harus lebih dari 0.`, "Nominal Tidak Valid");
+      const res = await apiPost({ action: "operator_tambah_pembayaran", no_reg: selectedStudent.no_reg, jenis, metode, nominal, catatan: isPondok ? "Cicilan lanjutan Pondok" : "Cicilan lanjutan Sekolah" });
+      if (!res.ok) return showAlertModal(res.error || "Gagal mencatat cicilan.", "Gagal Mencatat");
+      await loadOperatorRekap(); await openStudentDetail(selectedStudent.no_reg, detailReturnView);
+      toast(`Cicilan ${isPondok ? "pondok" : "sekolah"} tercatat.`);
+    }
+
+    function handleBackFromSub() { if (activeFinBucket) { activeFinBucket = ""; activeFinJalurFilter = "Semua"; renderFinanceHub(); return; } showView("op-rekap"); }
+
+    function openOpSub(type) {
+      activeFinBucket = ""; activeFinJalurFilter = "Semua";
+      const wrap = document.getElementById("opSubContainer"), title = document.getElementById("subTitle");
+      if (type === "alumni" || type === "yatim" || type === "mondok") {
+        const labelMap = { alumni: "Alumni", yatim: "Yatim", mondok: "Mondok" };
+        title.textContent = "Rincian " + labelMap[type];
+        const rows = opStudents.filter(s => type === "mondok" ? isMondokStudent(s) : String(s.kategori || "").toLowerCase() === type);
+        wrap.innerHTML = `<div class="section-head">${esc(labelMap[type])} — Total ${rows.length} (MTs: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MA").length})</div>` +
+          (rows.length ? rows.map(s => `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang)} • Kelas ${esc(getKelasForStudent(s))}</div></div><span class="badge-mini">${esc(s.gelombang)}</span></div>`).join("") : `<div class="muted">Belum ada data.</div>`);
+        showView("op-sub"); return;
+      }
+      if (type === "seragam") {
+        title.textContent = "Rekap Ukuran Seragam";
+        const sizes = ["S", "M", "L", "XL", "XXL"];
+        const renderGroup = (jenjangLabel) => {
+          const rows = opStudents.filter(s => String(s.jenjang || "").toUpperCase() === jenjangLabel.toUpperCase());
+          return `<div class="sub-group-title">${esc(jenjangLabel)} (Total: ${rows.length} siswa)</div><div class="kv-list">${sizes.map(sz => `<div class="kv-item"><span>Ukuran ${sz}</span><span>${rows.filter(s => String(s.ukuran_seragam || "").toUpperCase() === sz).length} siswa</span></div>`).join("")}</div>`;
+        };
+        wrap.innerHTML = `<div class="section-head">Rekap Ukuran Seragam</div>${renderGroup("MTs")}${renderGroup("MA")}`;
+        showView("op-sub"); return;
+      }
+      if (type === "uang") { renderFinanceHub(); showView("op-sub"); }
+    }
+
+    function renderFinanceHub() {
+      const wrap = document.getElementById("opSubContainer"), fin = getFinanceTotals();
+      document.getElementById("subTitle").textContent = "Uang Masuk";
+      wrap.innerHTML = `
+        <div class="section-head">Pilih Rincian Uang Masuk</div>
+        <button class="money-btn-tile" type="button" onclick="openFinanceBucket('MTs')"><span>Uang Masuk MTs</span><strong>${esc(fmtRp(fin.mts))}</strong></button>
+        <button class="money-btn-tile" type="button" onclick="openFinanceBucket('MA')"><span>Uang Masuk MA</span><strong>${esc(fmtRp(fin.ma))}</strong></button>
+        <button class="money-btn-tile" type="button" onclick="openFinanceBucket('Pondok')"><span>Uang Masuk Pondok</span><strong>${esc(fmtRp(fin.pondok))}</strong></button>
+        <div class="money-total-bar"><span>Total Keseluruhan</span><span>${esc(fmtRp(fin.total))}</span></div>
+      `;
+    }
+
+    function openFinanceBucket(bucket) { activeFinBucket = bucket; activeFinJalurFilter = "Semua"; renderFinanceBucketDetail(); }
+    function setFinanceJalurFilter(jalur) { activeFinJalurFilter = jalur; renderFinanceBucketDetail(); }
+
+    function getFinanceBucketRows(bucket, jalurFilter = "Semua") {
+      const studentMap = {}, grouped = new Map();
+      const ensureEntry = (reg, s) => {
+        const cleanReg = String(reg || "").trim().toUpperCase(), key = cleanReg || (s?.nama_lengkap || "TANPA-REG");
+        if (!grouped.has(key)) {
+          grouped.set(key, { no_reg: cleanReg, nama: s?.nama_lengkap || cleanReg, jk: normalizeJKShort(s?.jk), jenjang: String(s?.jenjang || "").toUpperCase() || "-", kelas: getKelasForStudent(s || {}), gel: normalizeGelombangKey(s?.gelombang).replace("Gelombang ", "Gel. "), jalur: String(s?.kategori || "Reguler"), nominal: 0 });
+        }
+        return grouped.get(key);
+      };
+      opStudents.forEach(s => {
+        const reg = String(s.no_reg || "").trim().toUpperCase(), jenjang = String(s.jenjang || "").toUpperCase();
+        if (reg) studentMap[reg] = s;
+        if (bucket === "Pondok") { if (!isMondokStudent(s)) return; ensureEntry(reg, s); }
+        else {
+          if (bucket === "MTs" && jenjang !== "MTS") return;
+          if (bucket === "MA" && jenjang !== "MA") return;
+          const entry = ensureEntry(reg, s);
+          if (opPayments.length === 0) entry.nominal += (s.dibayar_awal_sekolah !== undefined ? parseSheetNumber(s.dibayar_awal_sekolah) : parseSheetNumber(s.dibayar_awal));
+        }
+      });
+      if (opPayments.length > 0) {
+        opPayments.forEach(r => {
+          const reg = String(r.no_reg || "").trim().toUpperCase(), s = studentMap[reg] || {}, isPondok = isPondokPaymentRow(r), jenjang = String(s.jenjang || "").toUpperCase();
+          if (bucket === "Pondok") { if (!isPondok) return; }
+          else { if (isPondok) return; if (bucket === "MTs" && jenjang !== "MTS") return; if (bucket === "MA" && jenjang !== "MA") return; }
+          ensureEntry(reg, s).nominal += parseSheetNumber(r.nominal);
+        });
+      }
+      const rows = Array.from(grouped.values());
+      if (bucket === "Pondok") return rows;
+      return rows.filter(r => jalurFilter === "Rp 0" ? r.nominal === 0 : (jalurFilter !== "Semua" ? r.jalur.toLowerCase() === jalurFilter.toLowerCase() : true));
+    }
+
+    function renderFinanceBucketDetail() {
+      const wrap = document.getElementById("opSubContainer"), bucket = activeFinBucket, isPondok = bucket === "Pondok";
+      const rows = getFinanceBucketRows(bucket, activeFinJalurFilter), total = rows.reduce((acc, r) => acc + r.nominal, 0);
+      document.getElementById("subTitle").textContent = `Rincian Uang Masuk ${bucket}`;
+      const filterBarHtml = isPondok ? "" : `<div class="filter-row" style="grid-template-columns: repeat(5, 1fr); margin-bottom:10px;">${["Semua", "Rp 0", "Reguler", "Alumni", "Yatim"].map(f => `<button class="filter-btn ${activeFinJalurFilter === f ? "active" : ""}" type="button" onclick="setFinanceJalurFilter('${f}')">${f}</button>`).join("")}</div>`;
+      const colGroupHtml = isPondok ? `<colgroup><col style="width:8%"><col style="width:36%"><col style="width:9%"><col style="width:13%"><col style="width:11%"><col style="width:23%"></colgroup>` : `<colgroup><col style="width:8%"><col style="width:27%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:21%"></colgroup>`;
+      const headersHtml = isPondok ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Uang Masuk</th>` : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
+      const bodyHtml = rows.length ? rows.map((r, i) => `<tr><td class="c-center">${i + 1}</td><td class="c-left">${esc(r.nama)}</td><td class="c-center">${esc(r.jk)}</td>${isPondok ? `<td class="c-center">${esc(r.jenjang)}</td>` : ""}<td class="c-center">${esc(r.kelas)}</td>${!isPondok ? `<td class="c-center">${esc(r.gel)}</td>` : ""}${!isPondok ? `<td class="c-center">${esc(r.jalur)}</td>` : ""}<td class="c-right">${esc(fmtRp(r.nominal))}</td></tr>`).join("") : `<tr><td colspan="${isPondok ? 6 : 7}" class="c-center muted">Belum ada data siswa.</td></tr>`;
+      wrap.innerHTML = `<div class="nav-actions" style="margin-top:0;margin-bottom:10px;"><button class="btn btn-gold" type="button" onclick="downloadFinanceJPG()">Download JPG</button><button class="btn btn-blue" type="button" onclick="exportFinanceExcel()">Excel</button></div>${filterBarHtml}<div class="table-scroll"><table class="fin-table">${colGroupHtml}<thead><tr>${headersHtml}</tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr class="total-row"><td colspan="6" class="c-left">Total Uang Masuk</td><td class="c-right">${esc(fmtRp(total))}</td></tr></tfoot></table></div>`;
+    }
+
+    async function downloadFinanceJPG() {
+      const bucket = activeFinBucket || "MTs", isPondok = bucket === "Pondok", rows = getFinanceBucketRows(bucket, activeFinJalurFilter), total = rows.reduce((acc, r) => acc + r.nominal, 0), now = new Date();
+      const colGroupHtml = isPondok ? `<colgroup><col style="width:7%"><col style="width:33%"><col style="width:8%"><col style="width:12%"><col style="width:10%"><col style="width:13%"><col style="width:17%"></colgroup>` : `<colgroup><col style="width:7%"><col style="width:30%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:19%"></colgroup>`;
+      const headersHtml = isPondok ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th>Uang Masuk</th>` : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
+      const bodyHtml = rows.length ? rows.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:left;">${esc(r.nama)}</td><td style="text-align:center;">${esc(r.jk)}</td>${isPondok ? `<td style="text-align:center;">${esc(r.jenjang)}</td>` : ""}<td style="text-align:center;">${esc(r.kelas)}</td><td style="text-align:center;">${esc(r.gel)}</td>${!isPondok ? `<td style="text-align:center;">${esc(r.jalur)}</td>` : ""}<td style="text-align:right;font-weight:700;">${esc(fmtRp(r.nominal))}</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada data siswa.</td></tr>`;
+      const card = document.getElementById("opFinPrintCard");
+      card.innerHTML = `<div class="rekap-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>RINCIAN UANG MASUK ${esc(bucket.toUpperCase())}</h3><div>MTs &amp; MA El-Syarief • TA ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div></div></div><div class="rekap-jpg-body"><table class="jpg-fin-table">${colGroupHtml}<thead><tr>${headersHtml}</tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr><td colspan="6" style="text-align:left;">Total Uang Masuk</td><td style="text-align:right;">${esc(fmtRp(total))}</td></tr></tfoot></table></div><div class="rekap-jpg-foot">Tanggal update : ${esc(formatTanggalSuratID(now))}  pukul : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>`;
+      const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#0c213a" });
+      const link = document.createElement("a");
+      link.download = `UANG-MASUK-${bucket.toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
+      link.href = canvas.toDataURL("image/jpeg", 0.95); link.click();
+    }
+
+    function exportFinanceExcel() {
+      const bucket = activeFinBucket || "MTs", rows = getFinanceBucketRows(bucket, activeFinJalurFilter);
+      const ws = XLSX.utils.json_to_sheet(rows.map((r, i) => ({ No: i + 1, "Nama Siswa": r.nama, "L/P": r.jk, Jenjang: r.jenjang, Kelas: r.kelas, Gelombang: r.gel, Jalur: r.jalur, "Uang Masuk": r.nominal })));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, bucket);
+      const now = new Date(); XLSX.writeFile(wb, `UANG-MASUK-${bucket.toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
+    }
+
+    function exportExcelJenjang(jenjang) {
+      const payTotalsMap = new Map();
+      opPayments.forEach(r => {
+        const reg = String(r.no_reg || "").trim().toUpperCase(); if (!reg) return;
+        const cur = payTotalsMap.get(reg) || { sekolah: 0, pondok: 0 }, nom = parseSheetNumber(r.nominal);
+        if (isPondokPaymentRow(r)) cur.pondok += nom; else cur.sekolah += nom;
+        payTotalsMap.set(reg, cur);
+      });
+      const rows = opStudents.filter(s => String(s.jenjang || "").toUpperCase() === jenjang.toUpperCase()).map((s, idx) => {
+        const reg = String(s.no_reg || "").trim().toUpperCase(), addr = parseAlamatParts(s), payRec = payTotalsMap.get(reg);
+        return {
+          "NO.": idx + 1, "NAMA SISWA": s.nama_lengkap || "-", "L/P": normalizeJKShort(s.jk), "No. REGISTRASI": s.no_reg || "-",
+          "TANGGAL DAFTAR": pickStudentField(s, ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"], "-"),
+          "DAFTAR KE JENJANG": s.jenjang || jenjang, "GEL.": normalizeGelombangKey(s.gelombang).replace("Gelombang ", "Gel. "),
+          "JALUR": s.kategori || "Reguler", "MONDOK": isMondokStudent(s) ? "Ya" : "Tidak",
+          "NISN": s.nisn || "-", "NIK SISWA": s.nik || "-", "NO. HP SISWA": getStudentHpSiswa(s),
+          "TEMPAT LAHIR": s.tempat_lahir || "-", "TANGGAL LAHIR (dd-mm-yyyy)": formatTglLahirDDMMYYYYFromStudent(s),
+          "ASAL SEKOLAH": s.asal_sekolah_jenjang || "-", "DAFTAR KE KELAS": getKelasForStudent(s), "NAMA ASAL SEKOLAH": s.asal_sekolah || "-",
+          "ALAMAT": addr.jalan, "RT": addr.rt, "RW": addr.rw, "DESA/KELURAHAN": addr.desa, "KECAMATAN": addr.kec, "KABUPATEN/KOTA": addr.kab, "PROVINSI": addr.prov,
+          "NO. KK": s.no_kk || "-", "NAMA AYAH": s.nama_ayah || "-", "NIK AYAH": s.nik_ayah || "-", "PEKERJAAN AYAH": s.kerja_ayah || "-",
+          "NAMA IBU": s.nama_ibu || "-", "NIK IBU": s.nik_ibu || "-", "PEKERJAAN IBU": s.kerja_ibu || "-", "NO WA ORANG TUA": s.no_wa || "-",
+          "PENGHASILAN ORANG TUA": getStudentPenghasilan(s),
+          "PEMBAYARAN SEKOLAH": payRec ? payRec.sekolah : (s.dibayar_awal_sekolah !== undefined ? parseSheetNumber(s.dibayar_awal_sekolah) : parseSheetNumber(s.dibayar_awal)),
+          "PEMBAYARAN PONDOK": payRec ? payRec.pondok : (isMondokStudent(s) ? parseSheetNumber(s.dibayar_awal_pondok) : 0)
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, jenjang);
+      const now = new Date(); XLSX.writeFile(wb, `PMB-${jenjang}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
+    }
+
+    function openResetModal() { document.getElementById("resetPassInput").value = ""; document.getElementById("modalReset").classList.add("open"); }
+    function closeResetModal() { document.getElementById("modalReset").classList.remove("open"); }
+    async function submitResetPercobaan() {
+      const pwd = document.getElementById("resetPassInput").value.trim();
+      if (pwd !== RESET_PWD_EXPECTED) return showAlertModal("Password reset salah.", "Reset Ditolak");
+      const btn = document.getElementById("btnDoReset"); btn.disabled = true;
+      try {
+        const res = await apiPost({ action: "operator_reset_percobaan", password_reset: pwd });
+        if (!res.ok) return showAlertModal(res.error || "Reset gagal.", "Reset Gagal");
+        localStorage.removeItem(KELAS_MAP_KEY); closeResetModal(); await loadOperatorRekap(); toast("Data percobaan berhasil direset.");
+      } finally { btn.disabled = false; }
+    }
+
+    async function loadGelombangInfo() {
+      try {
+        const res = await fetch(API_URL + "?action=gelombang_info");
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.items) && data.items.length) {
+          serverGelombang = data.items;
+          document.getElementById("gelombangList").innerHTML = data.items.map(g => `<div class="gel-item"><span>${esc(g.gelombang || g.nama)}</span><strong>${esc(g.rentang || g.keterangan || "-")}</strong></div>`).join("");
+        }
+      } catch (_) {}
+    }
+
+    function installPWA() {
+      if (!deferredInstallPrompt) return toast("Gunakan menu browser untuk menginstall aplikasi.");
+      deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+    }
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("btnInstallPwa")?.classList.remove("hidden"); });
+    document.addEventListener("click", () => closeOpPopover());
+    document.addEventListener("input", (e) => {
+      const el = e.target; if (!(el instanceof HTMLElement)) return;
+      if (el.classList.contains("upper-input")) { const pos = el.selectionStart; el.value = el.value.toUpperCase(); if (pos !== null) el.setSelectionRange(pos, pos); }
+      if (el.classList.contains("rupiah-input")) { const pos = el.selectionStart; el.value = formatRupiahDots(el.value); if (pos !== null) el.setSelectionRange(el.value.length, el.value.length); }
+      if (el.closest("#view-form")) saveDraft();
+    });
+
+    (async function init() {
+      initChecklist(); initKelasFilterButtons(); applyLockedGelombang(); syncTopActionIcon(); updateClockBar();
+      setInterval(updateClockBar, 1000); loadGelombangInfo();
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+      if (opToken) { try { await loadOperatorRekap(); showView("op-rekap"); return; } catch (_) {} }
+      showView("home");
+    })();
+  </script>
+</body>
+</html>
