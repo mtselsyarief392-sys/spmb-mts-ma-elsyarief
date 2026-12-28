@@ -3148,6 +3148,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     function openEditMode() {
       if (!selectedStudent) return;
       editFilesMem = {};
+      pendingCicilanEdit = [];
       const d = selectedStudent, addr = parseAlamatParts(d), tglLahir = getStudentTglLahir(d), kelasVal = getKelasForStudent(d);
       const asalJenjang = d.asal_sekolah_jenjang || (Number(kelasVal) >= 10 ? "SMP/MTs" : "SD/MI"), mondokAktif = isMondokStudent(d);
 
@@ -3293,7 +3294,20 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
       const uploadResult = await uploadFilesSequentially(selectedStudent.no_reg, editFilesMem, "edit");
       if (uploadResult.failedKeys.length === 0) editFilesMem = {};
-
+      for (const c of pendingCicilanEdit) {
+        const payRes = await apiPost({
+          action: "operator_tambah_pembayaran",
+          no_reg: selectedStudent.no_reg,
+          jenis: c.jenis,
+          metode: c.metode,
+          nominal: c.nominal,
+          catatan: c.catatan
+        });
+        if (!payRes.ok) {
+          return showAlertModal(payRes.error || `Gagal menyimpan ${c.jenis}.`, "Gagal Mencatat Cicilan");
+        }
+      }
+      pendingCicilanEdit = [];
       saveKelasForStudent(selectedStudent.no_reg, daftarKelas, asalJenjang);
       await loadOperatorRekap();
       await openStudentDetail(selectedStudent.no_reg, detailReturnView);
@@ -3306,17 +3320,57 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       }
     }
 
-    async function submitCicilanOperator(target) {
+    let pendingCicilanEdit = [];
+
+    function renderPendingCicilanHistory_(noReg) {
+      const pays = getStudentPayments(noReg);
+      const extraPayments = pays.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
+      const extraSekolah = extraPayments.filter(r => !isPondokPaymentRow(r));
+      const extraPondok = extraPayments.filter(r => isPondokPaymentRow(r));
+
+      const pendSekolah = pendingCicilanEdit.filter(p => p.target === "sekolah");
+      const pendPondok = pendingCicilanEdit.filter(p => p.target === "pondok");
+
+      const linesS = extraSekolah.map(r => `• <strong>${esc(r.jenis)}</strong>: ${esc(fmtRp(r.nominal))} (${esc(r.metode)})`)
+        .concat(pendSekolah.map(p => `• <strong>${esc(p.jenis)}</strong>: ${esc(fmtRp(p.nominal))} (${esc(p.metode)}) <em>(belum disimpan)</em>`));
+      const linesP = extraPondok.map(r => `• <strong>${esc(r.jenis)}</strong>: ${esc(fmtRp(r.nominal))} (${esc(r.metode)})`)
+        .concat(pendPondok.map(p => `• <strong>${esc(p.jenis)}</strong>: ${esc(fmtRp(p.nominal))} (${esc(p.metode)}) <em>(belum disimpan)</em>`));
+
+      const elS = document.getElementById("edPayHistorySekolah");
+      const elP = document.getElementById("edPayHistoryPondok");
+      if (elS) elS.innerHTML = linesS.length ? linesS.join("<br>") : "Riwayat cicilan sekolah: belum ada";
+      if (elP) elP.innerHTML = linesP.length ? linesP.join("<br>") : "Riwayat cicilan pondok: belum ada";
+    }
+
+    function submitCicilanOperator(target) {
       if (!selectedStudent) return;
       const isPondok = target === "pondok";
-      const jenis = document.getElementById(isPondok ? "ed_jenis_bayar_pondok" : "ed_jenis_bayar_sekolah").value;
-      const metode = document.getElementById(isPondok ? "ed_metode_bayar_pondok" : "ed_metode_bayar_sekolah").value;
-      const nominal = parseRupiahNumber(document.getElementById(isPondok ? "ed_nominal_bayar_pondok" : "ed_nominal_bayar_sekolah").value);
-      if (!nominal || nominal <= 0) return showAlertModal(`Nominal cicilan ${isPondok ? "pondok" : "sekolah"} harus lebih dari 0.`, "Nominal Tidak Valid");
-      const res = await apiPost({ action: "operator_tambah_pembayaran", no_reg: selectedStudent.no_reg, jenis, metode, nominal, catatan: isPondok ? "Cicilan lanjutan Pondok" : "Cicilan lanjutan Sekolah" });
-      if (!res.ok) return showAlertModal(res.error || "Gagal mencatat cicilan.", "Gagal Mencatat");
-      await loadOperatorRekap(); await openStudentDetail(selectedStudent.no_reg, detailReturnView);
-      toast(`Cicilan ${isPondok ? "pondok" : "sekolah"} tercatat.`);
+      const jenisEl = document.getElementById(isPondok ? "ed_jenis_bayar_pondok" : "ed_jenis_bayar_sekolah");
+      const metodeEl = document.getElementById(isPondok ? "ed_metode_bayar_pondok" : "ed_metode_bayar_sekolah");
+      const nomEl = document.getElementById(isPondok ? "ed_nominal_bayar_pondok" : "ed_nominal_bayar_sekolah");
+
+      const jenis = jenisEl?.value || "";
+      const metode = metodeEl?.value || "Tunai";
+      const nominal = parseRupiahNumber(nomEl?.value || "0");
+      if (!nominal || nominal <= 0) {
+        return showAlertModal(`Nominal cicilan ${isPondok ? "pondok" : "sekolah"} harus lebih dari 0.`, "Nominal Tidak Valid");
+      }
+
+      pendingCicilanEdit.push({
+        target: isPondok ? "pondok" : "sekolah",
+        jenis,
+        metode,
+        nominal,
+        catatan: isPondok ? "Cicilan lanjutan Pondok" : "Cicilan lanjutan Sekolah"
+      });
+
+      if (nomEl) nomEl.value = "0";
+      renderPendingCicilanHistory_(selectedStudent.no_reg);
+
+      if (jenisEl && jenisEl.selectedIndex < jenisEl.options.length - 1) {
+        jenisEl.selectedIndex += 1;
+      }
+      toast(`${jenis}: ${fmtRp(nominal)} ditambahkan (klik Simpan Perubahan untuk menyimpan).`);
     }
 
     function handleBackFromSub() { if (activeFinBucket) { activeFinBucket = ""; activeFinJalurFilter = "Semua"; renderFinanceHub(); return; } showView("op-rekap"); }
