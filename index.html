@@ -2731,38 +2731,44 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     async function uploadFilesSequentially(noReg, filesMap, scope = "draft") {
-      const entries = Object.entries(filesMap || {}).filter(([, rec]) => rec && rec.base64);
-      const uploadedUrls = {};
-      const failedKeys = [];
+  const entries = Object.entries(filesMap || {}).filter(([, rec]) => rec && rec.base64);
+  const uploadedUrls = {};
+  const failedItems = [];
 
-      for (const [jenis, rec] of entries) {
-        try {
-          const body = {
-            action: "upload_berkas",
-            no_reg: noReg,
-            jenis_berkas: jenis,
-            mime_type: rec.mimeType || "image/jpeg",
-            base64_data: rec.base64
-          };
-          if (scope === "edit" && opToken) body.token = opToken;
-          else if (lastUploadToken) body.upload_token = lastUploadToken;
-          const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(body)
-          });
-          const data = await res.json();
-          if (data?.ok) {
-            if (data.url || data.file_url) uploadedUrls[jenis] = data.url || data.file_url;
-          } else {
-            failedKeys.push(jenis);
-          }
-        } catch (_) {
-          failedKeys.push(jenis);
-        }
+  for (const [jenis, rec] of entries) {
+    try {
+      const body = {
+        action: "upload_berkas",
+        no_reg: noReg,
+        jenis_berkas: jenis,
+        mime_type: rec.mimeType || "image/jpeg",
+        base64_data: rec.base64
+      };
+      if (scope === "edit" && opToken) body.token = opToken;
+      else if (lastUploadToken) body.upload_token = lastUploadToken;
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (_) {
+        failedItems.push(`${jenis}: respon bukan JSON (${text.slice(0, 120)})`);
+        continue;
       }
-      return { uploadedUrls, failedKeys };
+      if (data?.ok) {
+        if (data.url || data.file_url) uploadedUrls[jenis] = data.url || data.file_url;
+      } else {
+        failedItems.push(`${jenis}: ${data?.error || "gagal tanpa pesan"}`);
+      }
+    } catch (err) {
+      failedItems.push(`${jenis}: ${err?.message || "network error"}`);
     }
+  }
+  return { uploadedUrls, failedKeys: failedItems.map(x => x.split(":")[0]), failedDetails: failedItems };
+}
 
     async function submitPendaftaran() {
       const btn = document.getElementById("btnNext");
@@ -2799,8 +2805,11 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           toast("Pendaftaran & berkas berhasil: " + data.no_reg);
         } else {
           showView("bukti");
+          const detailErr = (uploadResult.failedDetails && uploadResult.failedDetails.length)
+            ? `\n- ${uploadResult.failedDetails.join("\n- ")}`
+            : uploadResult.failedKeys.join(", ");
           showAlertModal(
-            `Pendaftaran ${data.no_reg} tersimpan, namun berkas gagal diunggah: ${uploadResult.failedKeys.join(", ")}. Draft berkas tetap disimpan agar bisa diulang.`,
+            `Pendaftaran ${data.no_reg} tersimpan, namun berkas gagal diunggah:${detailErr}. Draft berkas tetap disimpan agar bisa diulang.`,
             "Sebagian Berkas Gagal"
           );
         }
@@ -3289,8 +3298,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       await loadOperatorRekap();
       await openStudentDetail(selectedStudent.no_reg, detailReturnView);
       if (uploadResult.failedKeys.length === 0) toast("Data & berkas siswa diperbarui.");
-      else showAlertModal(`Data tersimpan, namun berkas gagal diunggah: ${uploadResult.failedKeys.join(", ")}.`, "Sebagian Berkas Gagal");
-    }
+      else {
+        const detailErr = (uploadResult.failedDetails && uploadResult.failedDetails.length)
+          ? `\n- ${uploadResult.failedDetails.join("\n- ")}`
+          : uploadResult.failedKeys.join(", ");
+        showAlertModal(`Data tersimpan, namun berkas gagal diunggah:${detailErr}.`, "Sebagian Berkas Gagal");
+      }
 
     async function submitCicilanOperator(target) {
       if (!selectedStudent) return;
