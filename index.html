@@ -4044,6 +4044,91 @@ window.openSumberModal = function(scope, key) {
     return payload;
   };
 })();
+  function extractDriveIdFromUrl_(v) {
+  const s = String(v || "").trim();
+  if (!s) return "";
+  if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+  const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : "";
+}
+
+async function fetchOperatorBerkasDataUrl_(noReg, key) {
+  if (!opToken || !noReg || !key) return "";
+  try {
+    const res = await apiGet("operator_berkas_preview", { no_reg: noReg, jenis_berkas: key });
+    return (res && res.ok && res.data_url) ? res.data_url : "";
+  } catch (_) {
+    return "";
+  }
+}
+
+const __origOpenPreviewBerkas = window.openPreviewBerkas;
+window.openPreviewBerkas = async function(scope, key) {
+  const memMap = getBerkasMemMap(scope);
+  const rec = memMap?.[key];
+  const item = BERKAS_ITEMS.find(b => b.key === key);
+  const imgEl = document.getElementById("previewBerkasImg");
+  const metaEl = document.getElementById("previewBerkasMeta");
+  const titleEl = document.getElementById("previewBerkasTitle");
+
+  if (titleEl) titleEl.textContent = "Preview: " + (item?.label || key);
+
+  if (rec?.dataUrl) {
+    if (imgEl) { imgEl.onerror = null; imgEl.src = rec.dataUrl; }
+    if (metaEl) metaEl.textContent = `Siap diunggah • Ukuran ~${Math.max(1, Math.round((rec.sizeBytes || 0) / 1024))} KB`;
+    document.getElementById("modalPreviewBerkas")?.classList.add("open");
+    return;
+  }
+
+  if (scope === "edit" && selectedStudent) {
+    const driveUrl = selectedStudent[`url_${key}`] || selectedStudent[`berkas_${key}_url`] || selectedStudent[`${key}_url`] || "";
+    const driveId = selectedStudent[`id_${key}`] || extractDriveIdFromUrl_(driveUrl);
+    if (!driveId && !driveUrl) return;
+
+    if (metaEl) metaEl.textContent = "Memuat berkas dari Google Drive...";
+    document.getElementById("modalPreviewBerkas")?.classList.add("open");
+
+    const dataUrl = await fetchOperatorBerkasDataUrl_(selectedStudent.no_reg, key);
+    if (dataUrl && imgEl) {
+      imgEl.onerror = null;
+      imgEl.src = dataUrl;
+      if (metaEl) metaEl.textContent = "Tersimpan di Google Drive (Preview aman)";
+      return;
+    }
+
+    if (imgEl && driveId) {
+      const thumb = `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1200`;
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        if (metaEl) metaEl.textContent = "Preview diblokir browser. Pastikan redeploy Code.gs sudah dilakukan.";
+      };
+      imgEl.src = thumb;
+      if (metaEl) metaEl.textContent = "Tersimpan di Google Drive (fallback thumbnail)";
+      return;
+    }
+  }
+
+  if (typeof __origOpenPreviewBerkas === "function") __origOpenPreviewBerkas(scope, key);
+};
+
+const __origRenderBuktiA4Into = window.renderBuktiA4Into;
+window.renderBuktiA4Into = function(targetId, d, payments = []) {
+  const copy = Object.assign({}, d || {});
+  if (!copy.pas_foto_preview) {
+    copy.pas_foto_preview = copy.url_pas_foto || copy.berkas_pas_foto_url || copy.pas_foto_url || "";
+  }
+  __origRenderBuktiA4Into(targetId, copy, payments);
+
+  const noReg = copy.no_reg;
+  const hasId = Boolean(copy.id_pas_foto || extractDriveIdFromUrl_(copy.pas_foto_preview));
+  if (targetId === "opBuktiCard" && opToken && noReg && hasId && !String(copy.pas_foto_preview).startsWith("data:")) {
+    fetchOperatorBerkasDataUrl_(noReg, "pas_foto").then(dataUrl => {
+      if (!dataUrl) return;
+      const img = document.querySelector(`#${targetId} .a4-photo-box img`);
+      if (img) img.src = dataUrl;
+    });
+  }
+};
   </script>
   <div id="modalSumberBerkas" class="modal-backdrop">
   <div class="modal-box">
