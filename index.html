@@ -2856,8 +2856,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       }
       extraPayments.forEach(r => {
         const nominalText = `${fmtRp(parseSheetNumber(r.nominal))} (${r.metode || "-"})`;
-        if (isPondokPaymentRow(r) && mondokAktif) { const idx = pondokItems.length + 1; pondokItems.push({ label: `${idx}. Pembayaran ${ordinalId(idx)}`, text: nominalText }); }
-        else { const idx = sekolahItems.length + 1; sekolahItems.push({ label: `${idx}. Pembayaran ${ordinalId(idx)}`, text: nominalText }); }
+        if (isPondokPaymentRow(r) && mondokAktif) {
+          const idx = pondokItems.length + 1;
+          pondokItems.push({ label: `${idx}.`, text: nominalText });
+        } else {
+          const idx = sekolahItems.length + 1;
+          sekolahItems.push({ label: `${idx}.`, text: nominalText });
+        }
       });
       return { mondokAktif, sekolahItems, pondokItems };
     }
@@ -2876,8 +2881,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       }).join("");
       const suratVal = getStudentSuratKet(d), suratDone = showSurat && suratVal.toLowerCase() === "sudah diserahkan";
       const suratHtml = `<div class="a4-cek-item full"><span><strong>${esc(SURAT_KET_ITEM.label)}</strong><span class="a4-note-italic">${esc(SURAT_KET_ITEM.note)}</span></span><span class="a4-cek-boxes"><span class="cek-box"><span class="cek-sq ${suratDone ? "checked" : ""}">${suratDone ? "✓" : ""}</span>Sudah</span><span class="cek-box"><span class="cek-sq ${showSurat && !suratDone ? "checked" : ""}">${showSurat && !suratDone ? "✓" : ""}</span>Belum</span></span></div>`;
-      const renderPayGroup = (title, items) => `<div class="a4-pay-group-title">&bull; ${esc(title)}:</div>${items.map(it => `<div class="a4-pay-item"><span class="a4-pay-lbl">${esc(it.label)}</span><span class="a4-pay-sep">:</span><span class="a4-pay-val">${esc(it.text)}</span></div>`).join("")}`;
-
+      const renderPayGroup = (title, items) => `<div class="a4-pay-group-title">&bull; ${esc(title)}:</div>${items.map(it => `<div class="a4-pay-item"><span class="a4-pay-lbl" style="min-width:28px;">${esc(it.label)}</span><span class="a4-pay-val">${esc(it.text)}</span></div>`).join("")}`;      
       document.getElementById(targetId).innerHTML = `
         <div class="a4-kop">
           <img src="./icon-512.png" alt="Logo PMB" />
@@ -2904,7 +2908,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           <div class="a4-grid">${row("Nama Ayah", d.nama_ayah)}${row("Nama Ibu", d.nama_ibu)}${row("NIK Ayah", d.nik_ayah)}${row("NIK Ibu", d.nik_ibu)}${row("Pekerjaan Ayah", d.kerja_ayah)}${row("Pekerjaan Ibu", d.kerja_ibu)}${row("Penghasilan Orang Tua", formatPenghasilanLabel(d.penghasilan_ortu))}${row("No WA Orang Tua", d.no_wa)}</div>
           <div class="a4-sec-title">E. BERKAS PERSYARATAN</div>
           <div class="a4-cek-grid">${baseChecklistHtml}${suratHtml}</div>
-          <div class="a4-sec-title">F. PEMBAYARAN &amp; PAS FOTO</div>
+          <div class="a4-sec-title">F. PEMBAYARAN</div>
           <div class="a4-pay-ttd-grid">
             <div class="a4-pay-col">${renderPayGroup("Pembayaran Sekolah", sekolahItems)}${mondokAktif ? renderPayGroup("Pembayaran Pondok", pondokItems) : ""}</div>
             <div class="a4-photo-box">${fotoSrc ? `<img src="${esc(fotoSrc)}" alt="Pas Foto 3x4" />` : `<span>PAS FOTO<br>3×4<br>(Merah)</span>`}</div>
