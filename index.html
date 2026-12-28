@@ -2091,15 +2091,11 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     function openSumberModal(scope, key) {
-      activeUploadScope = scope;
-      activeBerkasKey = key;
-      const item = BERKAS_ITEMS.find(b => b.key === key);
-      document.getElementById("sumberBerkasTitle").textContent = "Unggah: " + (item?.label || key);
-      document.getElementById("modalSumberBerkas").classList.add("open");
+      if (typeof openStrictUploadSource === "function") openStrictUploadSource(scope, key);
     }
 
     function closeSumberModal() {
-      document.getElementById("modalSumberBerkas").classList.remove("open");
+      document.getElementById("modalSumberBerkas")?.classList.remove("open");
     }
 
     function triggerBerkasInput(useCamera) {
@@ -4007,7 +4003,57 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
   };
 })();
+window.openSumberModal = function(scope, key) {
+  if (typeof openStrictUploadSource === "function") openStrictUploadSource(scope, key);
+};
 
+(function patchChecklistPersistence() {
+  const prevRestore = window.restoreDraft;
+  window.restoreDraft = function() {
+    if (typeof prevRestore === "function") prevRestore();
+    try {
+      const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
+      if (Array.isArray(STRICT_CHECKLIST_ITEMS)) {
+        STRICT_CHECKLIST_ITEMS.forEach(it => {
+          const savedSel = raw["ui_sel_" + it.key];
+          if (savedSel && !raw[it.cekKey]) {
+            raw[it.cekKey] = savedSel === "Ada" ? "Sudah Diserahkan" : "Belum Diserahkan";
+          }
+        });
+      }
+      if (currentStep === 4 && typeof renderChecklistCardUI === "function") {
+        renderChecklistCardUI("checklistContainer", false);
+      }
+    } catch (_) {}
+  };
+})();
+
+(function patchPayloadChecklist() {
+  const prevBuild = window.buildPayloadFromForm;
+  if (typeof prevBuild !== "function") return;
+  window.buildPayloadFromForm = function() {
+    const payload = prevBuild();
+    if (Array.isArray(STRICT_CHECKLIST_ITEMS)) {
+      STRICT_CHECKLIST_ITEMS.forEach(it => {
+        const selVal = document.getElementById("bcek_dr_" + it.key)?.value || "";
+        if (selVal === "Ada") payload[it.cekKey] = "Sudah Diserahkan";
+        else if (selVal === "Belum Ada") payload[it.cekKey] = "Belum Diserahkan";
+      });
+      if (payload.cek_surat_ket) payload.surat_kematian_fisik = payload.cek_surat_ket;
+    }
+    return payload;
+  };
+})();
   </script>
+  <div id="modalSumberBerkas" class="modal-backdrop">
+  <div class="modal-box">
+    <div id="sumberBerkasTitle" style="font-size:15px;font-weight:800;color:var(--gold-400);margin-bottom:8px;">Unggah Berkas</div>
+    <div class="nav-actions" style="margin-top:0;">
+      <button class="btn btn-gold" type="button" onclick="closeSumberModal(); triggerStrictUploadSource('gallery');">📁 Galeri</button>
+      <button class="btn btn-blue" type="button" onclick="closeSumberModal(); triggerStrictUploadSource('camera');">📷 Kamera</button>
+    </div>
+    <button class="btn btn-blue" type="button" style="width:100%;margin-top:10px;" onclick="closeSumberModal()">Batal</button>
+  </div>
+</div>
 </body>
 </html>
