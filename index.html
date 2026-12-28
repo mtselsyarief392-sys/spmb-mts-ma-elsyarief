@@ -3304,6 +3304,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           : uploadResult.failedKeys.join(", ");
         showAlertModal(`Data tersimpan, namun berkas gagal diunggah:${detailErr}.`, "Sebagian Berkas Gagal");
       }
+    }
 
     async function submitCicilanOperator(target) {
       if (!selectedStudent) return;
