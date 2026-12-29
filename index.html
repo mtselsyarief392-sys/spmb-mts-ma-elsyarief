@@ -3304,6 +3304,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         if (activeKelasFilter !== "Semua" && normalizeKelasCode(getKelasForStudent(s)) !== String(activeKelasFilter)) return false;
         return true;
       });
+      rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
       const wrap = document.getElementById("opListContainer");
       if (!rows.length) { wrap.innerHTML = `<div class="muted">Belum ada data siswa untuk filter ini.</div>`; return; }
       wrap.innerHTML = rows.map(s => `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • Kelas ${esc(getKelasForStudent(s))} • ${esc(normalizeGelombangKey(s.gelombang))}</div></div><span class="badge-mini">${esc(s.kategori || "Reguler")} • ${isMondokStudent(s) ? "Mondok" : esc(normalizeJKFull(s.jk))}</span></div>`).join("");
@@ -3740,6 +3741,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         const labelMap = { alumni: "Alumni", yatim: "Yatim", mondok: "Mondok" };
         title.textContent = "Rincian " + labelMap[type];
         const rows = opStudents.filter(s => type === "mondok" ? isMondokStudent(s) : String(s.kategori || "").toLowerCase() === type);
+        rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
         wrap.innerHTML = `<div class="section-head">${esc(labelMap[type])} — Total ${rows.length} (MTs: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MA").length})</div>` +
           (rows.length ? rows.map(s => `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang)} • Kelas ${esc(getKelasForStudent(s))}</div></div><span class="badge-mini">${esc(s.gelombang)}</span></div>`).join("") : `<div class="muted">Belum ada data.</div>`);
         showView("op-sub"); return;
@@ -3800,7 +3802,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           ensureEntry(reg, s).nominal += parseSheetNumber(r.nominal);
         });
       }
-      const rows = Array.from(grouped.values());
+      const rows = Array.from(grouped.values()).sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || ""), "id", { sensitivity: "base" }));
       if (bucket === "Pondok") return rows;
       return rows.filter(r => jalurFilter === "Rp 0" ? r.nominal === 0 : (jalurFilter !== "Semua" ? r.jalur.toLowerCase() === jalurFilter.toLowerCase() : true));
     }
@@ -3863,7 +3865,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         if (isPondokPaymentRow(r)) cur.pondok += nom; else cur.sekolah += nom;
         payTotalsMap.set(reg, cur);
       });
-      const rows = opStudents.filter(s => String(s.jenjang || "").toUpperCase() === jenjang.toUpperCase()).map((s, idx) => {
+      const rows = opStudents
+        .filter(s => String(s.jenjang || "").toUpperCase() === jenjang.toUpperCase())
+        .sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }))
+        .map((s, idx) => {
         const reg = String(s.no_reg || "").trim().toUpperCase(), addr = parseAlamatParts(s), payRec = payTotalsMap.get(reg);
         return {
           "NO.": idx + 1, "NAMA SISWA": s.nama_lengkap || "-", "L/P": normalizeJKShort(s.jk), "No. REGISTRASI": s.no_reg || "-",
