@@ -2930,19 +2930,22 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           <div class="a4-sec-title">E. BERKAS PERSYARATAN</div>
           <div class="a4-cek-grid">${baseChecklistHtml}${suratHtml}</div>
           <div class="a4-sec-title">F. PEMBAYARAN</div>
-          <div class="a4-pay-ttd-grid">
           <div class="a4-pay-photo-row">
             <div class="a4-pay-col">
               ${renderPayGroup("Pembayaran Sekolah", sekolahItems)}
               ${mondokAktif ? renderPayGroup("Pembayaran Pondok", pondokItems) : ""}
             </div>
             <div class="a4-photo-box">
-              ${fotoHtmlLama}
+              ${fotoSrc
+                ? `<img src="${esc(fotoSrc)}" alt="Pas Foto 3x4" />`
+                : `<div>PAS FOTO<br>3&times;4<br>(Merah)</div>`}
             </div>
             <div class="a4-sign-col">
-              <div>Tangerang, ${esc(tglCetak)}</div>
+              <div>Tangerang, ${esc(tglSurat)}</div>
               <div><strong>Panitia PMB</strong></div>
-              <div class="a4-sign-line"></div>
+              <div class="a4-ttd-space"></div>
+              <div class="a4-ttd-line"></div>
+            </div>
           </div>
         </div>
         <div class="a4-foot">Dokumen resmi PMB MTs &amp; MA El-Syarief Tahun Ajaran ${esc(d.tahun_ajaran || "2027/2028")} • Dicetak : ${esc(dicetakStamp)}</div>
