@@ -2992,7 +2992,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         if (uploadResult.failedKeys.length === 0) {
           resetFormCompletely();
           showView("bukti");
-          toast("Pendaftaran & berkas berhasil: " + data.no_reg);
+          hideLoading(true);
+          toast("Berhasil tersimpan • No. Reg: " + data.no_reg, 3600);
         } else {
           showView("bukti");
           const detailErr = (uploadResult.failedDetails && uploadResult.failedDetails.length)
@@ -3946,7 +3947,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       { key: "ktp_ibu", cekKey: "cek_ktp_ibu", label: "KTP Ibu", wajib: true, onlyFor: null },
       { key: "akta", cekKey: "cek_akta", label: "Akta Kelahiran", wajib: true, onlyFor: null },
       { key: "ijazah", cekKey: "cek_ijazah", label: "Ijazah / SKL", wajib: true, onlyFor: null },
-      { key: "skl_rapor", cekKey: "cek_skl_rapor", label: "SKL / Rapor Terakhir", wajib: true, onlyFor: null },
+      { key: "skl_rapor", cekKey: "cek_skl_rapor", label: "Identitas Rapor", wajib: true, onlyFor: null },
       { key: "surat_ket", cekKey: "cek_surat_ket", label: "Surat Ket. Alumni / Yatim", wajib: false, onlyFor: ["Alumni", "Yatim"] }
     ];
 
