@@ -3527,14 +3527,20 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         catatan_operator: up("ed_catatan_operator")
       };
 
-      CHECKLIST_BASE_ITEMS.forEach(c => {
-        const key = c.cekKey.replace(/^cek_/, "");
-        if (editFilesMem[key]?.base64) fields[c.cekKey] = "Sudah Diserahkan";
+      STRICT_CHECKLIST_ITEMS.forEach(it => {
+        const selVal = document.getElementById(`bcek_ed_${it.key}`)?.value || "";
+        if (it.key === "surat_ket" && !showSurat) return;
+        if (editFilesMem[it.key]?.base64) {
+          fields[it.cekKey] = "Sudah Diserahkan";
+        } else if (selVal === "Ada") {
+          fields[it.cekKey] = "Sudah Diserahkan";
+        } else if (selVal === "Belum Ada") {
+          fields[it.cekKey] = "Belum Diserahkan";
+        }
+        if (it.key === "surat_ket" && fields[it.cekKey]) {
+          fields.surat_kematian_fisik = fields[it.cekKey];
+        }
       });
-      if (showSurat && editFilesMem.surat_ket?.base64) {
-        fields.cek_surat_ket = "Sudah Diserahkan";
-        fields.surat_kematian_fisik = "Sudah Diserahkan";
-      }
 
       const res = await apiPost({ action: "operator_update_siswa", no_reg: selectedStudent.no_reg, fields });
       if (!res.ok) return showAlertModal(res.error || "Gagal menyimpan perubahan.", "Gagal Menyimpan");
@@ -3989,9 +3995,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       box.innerHTML = items.map(it => {
         let curVal = "";
         if (isEdit) {
-          const raw = selectedStudent?.[it.cekKey] || "";
-          if (raw === "Sudah Diserahkan" || raw === "Ada") curVal = "Ada";
-          else if (raw === "Belum Diserahkan" || raw === "Belum Ada") curVal = "Belum Ada";
+          const raw = String(
+            selectedStudent?.[it.cekKey] ||
+            (it.key === "surat_ket" ? selectedStudent?.surat_kematian_fisik : "") ||
+            ""
+          ).trim().toLowerCase();
+          if (raw === "sudah diserahkan" || raw === "ada") curVal = "Ada";
+          else if (raw === "belum diserahkan" || raw === "belum ada") curVal = "Belum Ada";
         } else {
           const raw = draftObj[it.cekKey] || "";
           if (raw === "Sudah Diserahkan" || raw === "Ada") curVal = "Ada";
