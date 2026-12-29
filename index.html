@@ -2847,12 +2847,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const biayaPondokAcuan = getBiayaPondokFor(mondokAktif ? "Ya" : "Tidak", gelKey);
       const bayarSekolahVal = d.dibayar_awal_sekolah !== undefined ? parseSheetNumber(d.dibayar_awal_sekolah) : (dpSekolahRow ? parseSheetNumber(dpSekolahRow.nominal) : (isGratisSekolah ? 0 : parseSheetNumber(d.dibayar_awal)));
       const metodeSekolahVal = d.metode_bayar_sekolah || dpSekolahRow?.metode || d.metode_bayar || "-";
-      const sekolahItems = [{ label: "1. Pembayaran Pertama", text: formatPaymentComponentText(bayarSekolahVal, metodeSekolahVal, biayaSekolahAcuan, isGratisSekolah) }];
+      const sekolahItems = [{ label: "1.", text: formatPaymentComponentText(bayarSekolahVal, metodeSekolahVal, biayaSekolahAcuan, isGratisSekolah) }];
       const pondokItems = [];
       if (mondokAktif) {
         const bayarPondokVal = d.dibayar_awal_pondok !== undefined ? parseSheetNumber(d.dibayar_awal_pondok) : (dpPondokRow ? parseSheetNumber(dpPondokRow.nominal) : 0);
         const metodePondokVal = d.metode_bayar_pondok || dpPondokRow?.metode || "Belum Bayar";
-        pondokItems.push({ label: "1. Pembayaran Pertama", text: formatPaymentComponentText(bayarPondokVal, metodePondokVal, biayaPondokAcuan, false) });
+        pondokItems.push({ label: "1.", text: formatPaymentComponentText(bayarPondokVal, metodePondokVal, biayaPondokAcuan, false) });
       }
       extraPayments.forEach(r => {
         const nominalText = `${fmtRp(parseSheetNumber(r.nominal))} (${r.metode || "-"})`;
