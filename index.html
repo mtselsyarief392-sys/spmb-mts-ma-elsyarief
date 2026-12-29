@@ -737,19 +737,20 @@ table.fin-table tr.total-row td {
 .a4-photo-box {
       width: 114px;
       height: 152px;
-      border: 1.5px solid #102a49;
+      border: 1.5px dashed #94a3b8;
       border-radius: 6px;
-      background: #b91c1c;
-      color: #ffffff;
+      background: #f8fafc;
+      color: rgba(16, 42, 73, 0.35);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: 10.5px;
-      font-weight: 800;
-      line-height: 1.3;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
     }
 .a4-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .a4-ttd-wrap { display: flex; justify-content: flex-end; margin-top: 0; }
@@ -943,6 +944,9 @@ table.jpg-fin-table tfoot tr {
   justify-self: start;
   align-self: start;
   margin-top: 0;
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: rgba(16, 42, 73, 0.35);
 }
 
 .a4-sign-col {
@@ -1031,7 +1035,6 @@ table.jpg-fin-table tfoot tr {
   to { transform: rotate(360deg); }
 }
   </style>
-</head>
 </head>
 <body>
 <div class="app-shell">
@@ -1632,34 +1635,6 @@ table.jpg-fin-table tfoot tr {
               <div class="field"><label>Nominal Cicilan Pondok Baru (Rp)</label><input id="ed_nominal_bayar_pondok" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
               <button id="btnAddPayPondok" class="btn btn-blue" type="button" style="width:100%;" onclick="submitCicilanOperator('pondok')">+ Catat Cicilan Pondok</button>
             </div>
-
-            <div class="pay-block hidden" id="edWrapPayPondok">
-              <div class="pay-block-title">
-                <span>2. Pembayaran Pondok</span>
-                <span class="pay-block-meta" id="edMetaBiayaPondok">Tagihan: Rp 250.000</span>
-              </div>
-              <div class="row-2">
-                <div class="field"><label>DP Awal Pondok (Terkunci)</label><input id="ed_bayar_awal_pondok_locked" type="text" readonly /></div>
-                <div class="field"><label>Metode Awal (Terkunci)</label><input id="ed_metode_awal_pondok_locked" type="text" readonly /></div>
-              </div>
-              <div id="edPayHistoryPondok" class="pay-history-box">Riwayat cicilan pondok: belum ada</div>
-              <div class="row-2">
-                <div class="field">
-                  <label>Cicilan Lanjutan Pondok</label>
-                  <select id="ed_jenis_bayar_pondok"></select>
-                </div>
-                <div class="field">
-                  <label>Metode</label>
-                  <select id="ed_metode_bayar_pondok">
-                    <option value="Tunai">Tunai</option>
-                    <option value="Transfer">Transfer</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field"><label>Nominal Cicilan Pondok Baru (Rp)</label><input id="ed_nominal_bayar_pondok" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
-              <button id="btnAddPayPondok" class="btn btn-blue" type="button" style="width:100%;" onclick="submitCicilanOperator('pondok')">+ Catat Cicilan Pondok</button>
-            </div>
-          </div>
 
           <div class="nav-actions">
             <button id="btnEditPrev" class="btn btn-blue" type="button" onclick="prevEditStep()">Batal</button>
@@ -3112,7 +3087,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
             <div class="a4-photo-box">
               ${fotoSrc
                 ? `<img src="${esc(fotoSrc)}" alt="Pas Foto 3x4" />`
-                : `<div>PAS FOTO<br>3&times;4<br>(Merah)</div>`}
+                : `<div>Pas Foto</div>`}
             </div>
             <div class="a4-sign-col">
               <div class="a4-sign-top">
@@ -3820,35 +3795,46 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     async function downloadFinanceJPG() {
       showLoading("Menyiapkan JPG...", "Merender rincian keuangan");
       try {
-        const bucket = computeFinanceBucket(opFinanceScope);
+        const bucket = activeFinBucket || "MTs";
+        const isPondok = bucket === "Pondok";
+        const rows = getFinanceBucketRows(bucket, activeFinJalurFilter);
+        const total = rows.reduce((acc, r) => acc + r.nominal, 0);
         const now = new Date();
-        const scopeLabel = opFinanceScope === "MTS" ? "MTs El-Syarief" : opFinanceScope === "MA" ? "MA El-Syarief" : "Gabungan MTs & MA";
-        const rowsHtml = [
-          ["Total Tagihan", formatRupiah(bucket.totalTagihan)],
-          ["Total Terbayar", formatRupiah(bucket.totalTerbayar)],
-          ["Total Sisa / Tunggakan", formatRupiah(bucket.totalSisa)],
-          ["Lunas", String(bucket.lunasCount)],
-          ["Cicilan / Belum Lunas", String(bucket.cicilanCount)],
-          ["Jumlah Transaksi", String(bucket.txCount)]
-        ].map(([k, v]) => `<div class="fin-jpg-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
-        document.getElementById("opFinancePrintCard").innerHTML = `
-          <div class="fin-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>REKAP KEUANGAN PMB</h3><div>${esc(scopeLabel)} • Tahun Ajaran ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div></div></div>
-          <div class="fin-jpg-body">
-            ${rowsHtml}
-            <div class="fin-jpg-total"><span>Persentase Realisasi</span><strong>${bucket.totalTagihan > 0 ? Math.round((bucket.totalTerbayar / bucket.totalTagihan) * 100) : 0}%</strong></div>
+        const scopeLabel = bucket === "MTs" ? "MTs El-Syarief" : bucket === "MA" ? "MA El-Syarief" : "Pondok El-Syarief";
+        const colGroupHtml = isPondok
+          ? `<colgroup><col style="width:8%"><col style="width:36%"><col style="width:9%"><col style="width:13%"><col style="width:11%"><col style="width:23%"></colgroup>`
+          : `<colgroup><col style="width:8%"><col style="width:27%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:21%"></colgroup>`;
+        const headersHtml = isPondok
+          ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Uang Masuk</th>`
+          : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
+        const bodyHtml = rows.length
+          ? rows.map((r, i) => `<tr><td class="c-center">${i + 1}</td><td class="c-left">${esc(r.nama)}</td><td class="c-center">${esc(r.jk)}</td>${isPondok ? `<td class="c-center">${esc(r.jenjang)}</td>` : ""}<td class="c-center">${esc(r.kelas)}</td>${!isPondok ? `<td class="c-center">${esc(r.gel)}</td>` : ""}${!isPondok ? `<td class="c-center">${esc(r.jalur)}</td>` : ""}<td class="c-right">${esc(fmtRp(r.nominal))}</td></tr>`).join("")
+          : `<tr><td colspan="${isPondok ? 6 : 7}" class="c-center">Belum ada data siswa.</td></tr>`;
+
+        const card = document.getElementById("opFinPrintCard");
+        card.style.width = "760px";
+        card.style.borderRadius = "14px";
+        card.style.background = "#ffffff";
+        card.style.color = "#071122";
+        card.innerHTML = `
+          <div class="a4-kop">
+            <img src="./icon-512.png" alt="Logo" />
+            <div><h3>REKAP UANG MASUK ${esc(bucket.toUpperCase())}</h3><div class="meta">${esc(scopeLabel)} • Tahun Ajaran ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div></div>
           </div>
-          <div class="fin-jpg-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
+          <div style="padding:16px 18px;">
+            <table class="jpg-fin-table">${colGroupHtml}<thead><tr>${headersHtml}</tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr><td colspan="${isPondok ? 5 : 6}">Total Uang Masuk</td><td style="text-align:right;">${esc(fmtRp(total))}</td></tr></tfoot></table>
+          </div>
+          <div class="a4-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} • Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
         `;
-        const canvas = await html2canvas(document.getElementById("opFinancePrintCard"), { scale: 2, backgroundColor: "#0c213a", width: 540, windowWidth: 620 });
+        const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#ffffff", width: 760, windowWidth: 820, useCORS: true });
         const link = document.createElement("a");
-        link.download = `REKAP-KEUANGAN-${opFinanceScope}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
+        link.download = `REKAP-KEUANGAN-${bucket.toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
         link.href = canvas.toDataURL("image/jpeg", 0.95);
         link.click();
       } finally {
         hideLoading();
       }
     }
-
     function exportFinanceExcel() {
       const bucket = activeFinBucket || "MTs", rows = getFinanceBucketRows(bucket, activeFinJalurFilter);
       const ws = XLSX.utils.json_to_sheet(rows.map((r, i) => ({ No: i + 1, "Nama Siswa": r.nama, "L/P": r.jk, Jenjang: r.jenjang, Kelas: r.kelas, Gelombang: r.gel, Jalur: r.jalur, "Uang Masuk": r.nominal })));
@@ -3999,6 +3985,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           : "";
         const hasFile = Boolean(mem?.dataUrl || driveUrl);
         const showUpload = curVal === "Ada";
+        const canDownload = Boolean(mem?.dataUrl || driveUrl || (isEdit && selectedStudent?.no_reg && curVal === "Ada"));
         const badgeText = mem?.dataUrl
           ? `Siap (${Math.max(1, Math.round((mem.sizeBytes || 0) / 1024))} KB)`
           : (driveUrl ? "Tersimpan di Drive" : (showUpload ? "Belum diunggah" : "-"));
@@ -4021,6 +4008,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
                 ${hasFile ? "Ubah Berkas" : "Unggah Berkas"}
               </button>
               ${hasFile ? `<button class="btn btn-blue btn-sm" type="button" title="Lihat Berkas" onclick="openPreviewBerkas('${isEdit ? "edit" : "draft"}', '${it.key}')">👁</button>` : ""}
+              <button class="btn btn-blue btn-sm" type="button" title="Unduh Berkas" ${canDownload ? "" : "disabled"} onclick="downloadBerkasItem('${isEdit ? "edit" : "draft"}', '${it.key}')">⬇</button>
             </div>
           </div>
         `;
@@ -4487,7 +4475,52 @@ window.openSumberModal = function(scope, key) {
   const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   return m ? m[1] : "";
 }
+async function downloadBerkasItem(scope, key) {
+  const it = STRICT_CHECKLIST_ITEMS.find(x => x.key === key) || BERKAS_ITEMS.find(b => b.key === key);
+  const label = it?.label || key;
+  const regNo = scope === "edit" ? (selectedStudent?.no_reg || "PMB") : "DRAFT";
+  const safeName = `${regNo}_${key}`.replace(/[^a-zA-Z0-9_-]/g, "_");
 
+  const memMap = getBerkasMemMap(scope);
+  const rec = memMap?.[key];
+  if (rec?.dataUrl) {
+    const ext = rec.mimeType === "image/png" ? ".png" : ".jpg";
+    const a = document.createElement("a");
+    a.href = rec.dataUrl;
+    a.download = safeName + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return;
+  }
+
+  if (scope === "edit" && selectedStudent?.no_reg) {
+    const dataUrl = await withLoading(
+      () => fetchOperatorBerkasDataUrl_(selectedStudent.no_reg, key),
+      "Mengunduh berkas...",
+      label
+    );
+    if (dataUrl) {
+      const ext = dataUrl.startsWith("data:image/png") ? ".png" : ".jpg";
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = safeName + ext;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    const driveUrl = selectedStudent[`url_${key}`] || selectedStudent[`berkas_${key}_url`] || selectedStudent[`${key}_url`] || "";
+    const driveId = selectedStudent[`id_${key}`] || extractDriveIdFromUrl_(driveUrl);
+    if (driveId) {
+      window.open(`https://drive.usercontent.google.com/download?id=${encodeURIComponent(driveId)}&export=download`, "_blank", "noopener,noreferrer");
+      return;
+    }
+  }
+
+  showAlertModal("Berkas belum tersedia untuk diunduh.", "Info Berkas");
+}
 async function fetchOperatorBerkasDataUrl_(noReg, key) {
   if (!opToken || !noReg || !key) return "";
   try {
