@@ -1878,12 +1878,18 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       localStorage.setItem(KELAS_MAP_KEY, JSON.stringify(map));
     }
     function getKelasForStudent(student) {
-      const raw = pickStudentField(student, ["daftar_kelas", "kelas"], "");
+      if (!student) return "-";
+      const raw = pickStudentField(student, ["daftar_kelas", "kelas", "kelas_tujuan", "daftar_ke_kelas"], "");
       const norm = normalizeKelasCode(raw);
-      if (norm) return norm;
+      if (norm && /^(7|8|9|10|11|12)$/.test(String(norm))) return String(norm);
+
       const map = getKelasMap();
-      const rec = map[String(student?.no_reg || "").trim().toUpperCase()];
-      return normalizeKelasCode(rec?.kelas) || "-";
+      const regKey = String(student?.no_reg || "").trim().toUpperCase();
+      const rec = map[regKey];
+      const mapNorm = normalizeKelasCode(rec?.kelas);
+      if (mapNorm && /^(7|8|9|10|11|12)$/.test(String(mapNorm))) return String(mapNorm);
+
+      return "-";
     }
     function updateClockBar() {
       const el = document.getElementById("opClockBar");
@@ -3143,7 +3149,22 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         const res = await apiGet("operator_detail", { no_reg: noReg });
         if (res && res.ok && res.data) {
           studentData = res.data;
-          if (Array.isArray(res.payments)) { payments = res.payments; const key = String(noReg || "").trim().toUpperCase(); opPayments = opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() !== key).concat(payments); }
+          const regKey = String(noReg || "").trim().toUpperCase();
+          const localMap = getKelasMap();
+          const serverKelas = normalizeKelasCode(pickStudentField(studentData, ["daftar_kelas", "kelas", "kelas_tujuan"], ""));
+          const cachedKelas = normalizeKelasCode(localMap[regKey]?.kelas);
+
+          if (serverKelas) {
+            studentData.daftar_kelas = serverKelas;
+            saveKelasForStudent(regKey, serverKelas, studentData.asal_sekolah_jenjang || localMap[regKey]?.asal_jenjang || "");
+          } else if (cachedKelas) {
+            studentData.daftar_kelas = cachedKelas;
+          }
+
+          if (Array.isArray(res.payments)) {
+            payments = res.payments;
+            opPayments = opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() !== regKey).concat(payments);
+          }
         }
       } catch (_) {}
       if (!studentData) { const key = String(noReg || "").trim().toUpperCase(); studentData = opStudents.find(s => String(s.no_reg || "").trim().toUpperCase() === key) || null; }
@@ -3295,6 +3316,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const desa = up("ed_desa_kelurahan"), kec = up("ed_kecamatan"), kab = up("ed_kab_kota"), prov = up("ed_provinsi");
       const tempat = up("ed_tempat_lahir"), tgl = raw("ed_tgl_lahir"), jenjang = raw("ed_jenjang"), kategori = raw("ed_kategori");
       const asalJenjang = raw("ed_asal_sekolah_jenjang"), daftarKelas = normalizeKelasCode(raw("ed_daftar_kelas")), mondokVal = raw("ed_mondok");
+      const finalKelas = daftarKelas || (getKelasForStudent(selectedStudent) !== "-" ? getKelasForStudent(selectedStudent) : "");
       const showSurat = needsSuratKeterangan(kategori);
 
       const fields = {
@@ -3341,7 +3363,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         }
       }
       pendingCicilanEdit = [];
-      saveKelasForStudent(selectedStudent.no_reg, daftarKelas, asalJenjang);
+      saveKelasForStudent(selectedStudent.no_reg, finalKelas, asalJenjang);
       await loadOperatorRekap();
       await openStudentDetail(selectedStudent.no_reg, detailReturnView);
       if (uploadResult.failedKeys.length === 0) toast("Data & berkas siswa diperbarui.");
