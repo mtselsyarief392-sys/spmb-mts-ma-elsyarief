@@ -1522,6 +1522,9 @@ table.jpg-fin-table tfoot tr {
                 <div class="field"><label>Metode Awal (Terkunci)</label><input id="ed_metode_awal_sekolah_locked" type="text" readonly /></div>
               </div>
               <div id="edPayHistorySekolah" class="pay-history-box">Riwayat cicilan sekolah: belum ada</div>
+              <div id="edPaySummarySekolah" class="pay-history-box" style="border-style:solid;font-weight:700;">
+                Terbayar: Rp 0 • Sisa Tagihan: Rp 0
+              </div>
               <div class="row-2">
                 <div class="field">
                   <label>Cicilan Lanjutan Sekolah</label>
@@ -1537,6 +1540,36 @@ table.jpg-fin-table tfoot tr {
               </div>
               <div class="field"><label>Nominal Cicilan Sekolah Baru (Rp)</label><input id="ed_nominal_bayar_sekolah" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
               <button id="btnAddPaySekolah" class="btn btn-blue" type="button" style="width:100%;" onclick="submitCicilanOperator('sekolah')">+ Catat Cicilan Sekolah</button>
+            </div>
+
+            <div class="pay-block hidden" id="edWrapPayPondok">
+              <div class="pay-block-title">
+                <span>2. Pembayaran Pondok</span>
+                <span class="pay-block-meta" id="edMetaBiayaPondok">Tagihan: Rp 250.000</span>
+              </div>
+              <div class="row-2">
+                <div class="field"><label>DP Awal Pondok (Terkunci)</label><input id="ed_bayar_awal_pondok_locked" type="text" readonly /></div>
+                <div class="field"><label>Metode Awal (Terkunci)</label><input id="ed_metode_awal_pondok_locked" type="text" readonly /></div>
+              </div>
+              <div id="edPayHistoryPondok" class="pay-history-box">Riwayat cicilan pondok: belum ada</div>
+              <div id="edPaySummaryPondok" class="pay-history-box" style="border-style:solid;font-weight:700;">
+                Terbayar: Rp 0 • Sisa Tagihan: Rp 250.000
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label>Cicilan Lanjutan Pondok</label>
+                  <select id="ed_jenis_bayar_pondok"></select>
+                </div>
+                <div class="field">
+                  <label>Metode</label>
+                  <select id="ed_metode_bayar_pondok">
+                    <option value="Tunai">Tunai</option>
+                    <option value="Transfer">Transfer</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Nominal Cicilan Pondok Baru (Rp)</label><input id="ed_nominal_bayar_pondok" class="rupiah-input" type="text" inputmode="numeric" value="0" /></div>
+              <button id="btnAddPayPondok" class="btn btn-blue" type="button" style="width:100%;" onclick="submitCicilanOperator('pondok')">+ Catat Cicilan Pondok</button>
             </div>
 
             <div class="pay-block hidden" id="edWrapPayPondok">
@@ -3311,6 +3344,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       document.getElementById("edMetaBiayaPondok").textContent = `Tagihan: ${fmtRp(getBiayaPondokFor(mondokAktif ? "Ya" : "Tidak", d.gelombang))}`;
 
       syncEditCicilanOptions(d.no_reg); syncEditPaymentBlocks();
+      renderPendingCicilanHistory_(d.no_reg);
       editStep = 1; renderEditStep();
       document.getElementById("detailViewCard").classList.add("hidden");
       document.getElementById("editFormCard").classList.remove("hidden");
@@ -3423,6 +3457,72 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
     let pendingCicilanEdit = [];
 
+    function getEditPaymentSummary_(target) {
+      const isPondok = target === "pondok";
+      const d = selectedStudent || {};
+      const gel = document.getElementById("ed_gelombang")?.value || d.gelombang || "";
+      const jenjang = document.getElementById("ed_jenjang")?.value || d.jenjang || "MTs";
+      const kategori = document.getElementById("ed_kategori")?.value || d.kategori || "Reguler";
+      const mondok = document.getElementById("ed_mondok")?.value || (isMondokStudent(d) ? "Ya" : "Tidak");
+
+      const tagihan = isPondok
+        ? getBiayaPondokFor(mondok, gel)
+        : getBiayaSekolahFor(jenjang, kategori, gel);
+
+      const pays = getStudentPayments(d.no_reg);
+      const dpRow = pays.find(r => (isPondok ? /^dp\s+awal\s+pondok$/i : /^dp\s+awal\s+sekolah$/i).test(String(r.jenis || "").trim()));
+      const dpAwal = isPondok
+        ? (d.dibayar_awal_pondok !== undefined ? parseSheetNumber(d.dibayar_awal_pondok) : (dpRow ? parseSheetNumber(dpRow.nominal) : 0))
+        : (d.dibayar_awal_sekolah !== undefined ? parseSheetNumber(d.dibayar_awal_sekolah) : (dpRow ? parseSheetNumber(dpRow.nominal) : parseSheetNumber(d.dibayar_awal)));
+
+      const extraPayments = pays.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
+      const riwayatSum = extraPayments
+        .filter(r => isPondok ? isPondokPaymentRow(r) : !isPondokPaymentRow(r))
+        .reduce((acc, r) => acc + parseSheetNumber(r.nominal), 0);
+
+      const pendingSum = pendingCicilanEdit
+        .filter(p => p.target === target)
+        .reduce((acc, p) => acc + parseSheetNumber(p.nominal), 0);
+
+      const terbayar = dpAwal + riwayatSum + pendingSum;
+      const sisa = tagihan - terbayar;
+      return { tagihan, dpAwal, riwayatSum, pendingSum, terbayar, sisa };
+    }
+
+    function syncEditPaymentToggleButton_(target) {
+      const isPondok = target === "pondok";
+      const btn = document.getElementById(isPondok ? "btnAddPayPondok" : "btnAddPaySekolah");
+      const nomEl = document.getElementById(isPondok ? "ed_nominal_bayar_pondok" : "ed_nominal_bayar_sekolah");
+      const jenisEl = document.getElementById(isPondok ? "ed_jenis_bayar_pondok" : "ed_jenis_bayar_sekolah");
+      const metodeEl = document.getElementById(isPondok ? "ed_metode_bayar_pondok" : "ed_metode_bayar_sekolah");
+      if (!btn) return;
+
+      const labelComp = isPondok ? "Pondok" : "Sekolah";
+      const hasPending = pendingCicilanEdit.some(p => p.target === target);
+      const sum = getEditPaymentSummary_(target);
+
+      if (hasPending) {
+        btn.textContent = `Batal Catat Cicilan ${labelComp}`;
+        btn.classList.remove("btn-blue");
+        btn.classList.add("btn-danger");
+        btn.disabled = false;
+        if (nomEl) nomEl.disabled = true;
+        if (jenisEl) jenisEl.disabled = true;
+        if (metodeEl) metodeEl.disabled = true;
+        return;
+      }
+
+      btn.textContent = `+ Catat Cicilan ${labelComp}`;
+      btn.classList.remove("btn-danger");
+      btn.classList.add("btn-blue");
+
+      const isLunasAtauLebih = sum.tagihan > 0 && sum.sisa <= 0;
+      btn.disabled = isLunasAtauLebih;
+      if (nomEl) nomEl.disabled = isLunasAtauLebih;
+      if (jenisEl) jenisEl.disabled = isLunasAtauLebih;
+      if (metodeEl) metodeEl.disabled = isLunasAtauLebih;
+    }
+
     function renderPendingCicilanHistory_(noReg) {
       const pays = getStudentPayments(noReg);
       const extraPayments = pays.filter(r => !/^(dp\s+awal\s+(sekolah|pondok)|dp\s+awal)$/i.test(String(r.jenis || "").trim()));
@@ -3441,11 +3541,49 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const elP = document.getElementById("edPayHistoryPondok");
       if (elS) elS.innerHTML = linesS.length ? linesS.join("<br>") : "Riwayat cicilan sekolah: belum ada";
       if (elP) elP.innerHTML = linesP.length ? linesP.join("<br>") : "Riwayat cicilan pondok: belum ada";
+
+      const sumS = getEditPaymentSummary_("sekolah");
+      const sumP = getEditPaymentSummary_("pondok");
+
+      const metaS = document.getElementById("edMetaBiayaSekolah");
+      const metaP = document.getElementById("edMetaBiayaPondok");
+      if (metaS) metaS.textContent = `Tagihan: ${fmtRp(sumS.tagihan)}`;
+      if (metaP) metaP.textContent = `Tagihan: ${fmtRp(sumP.tagihan)}`;
+
+      const sumBoxS = document.getElementById("edPaySummarySekolah");
+      const sumBoxP = document.getElementById("edPaySummaryPondok");
+      if (sumBoxS) {
+        const statusS = sumS.sisa < 0
+          ? `Lebih Bayar: ${fmtRp(Math.abs(sumS.sisa))}`
+          : (sumS.sisa === 0 && sumS.tagihan > 0 ? "LUNAS" : `Sisa Tagihan: ${fmtRp(sumS.sisa)}`);
+        sumBoxS.textContent = `Terbayar: ${fmtRp(sumS.terbayar)} • ${statusS}`;
+      }
+      if (sumBoxP) {
+        const statusP = sumP.sisa < 0
+          ? `Lebih Bayar: ${fmtRp(Math.abs(sumP.sisa))}`
+          : (sumP.sisa === 0 && sumP.tagihan > 0 ? "LUNAS" : `Sisa Tagihan: ${fmtRp(sumP.sisa)}`);
+        sumBoxP.textContent = `Terbayar: ${fmtRp(sumP.terbayar)} • ${statusP}`;
+      }
+
+      syncEditPaymentToggleButton_("sekolah");
+      syncEditPaymentToggleButton_("pondok");
     }
 
     function submitCicilanOperator(target) {
       if (!selectedStudent) return;
       const isPondok = target === "pondok";
+      const labelComp = isPondok ? "pondok" : "sekolah";
+
+      const existingIdx = pendingCicilanEdit.findIndex(p => p.target === target);
+      if (existingIdx !== -1) {
+        const removed = pendingCicilanEdit[existingIdx];
+        pendingCicilanEdit.splice(existingIdx, 1);
+        syncEditCicilanOptions(selectedStudent.no_reg);
+        renderPendingCicilanHistory_(selectedStudent.no_reg);
+        toast(`Catatan ${removed.jenis} dibatalkan.`);
+        return;
+      }
+
       const jenisEl = document.getElementById(isPondok ? "ed_jenis_bayar_pondok" : "ed_jenis_bayar_sekolah");
       const metodeEl = document.getElementById(isPondok ? "ed_metode_bayar_pondok" : "ed_metode_bayar_sekolah");
       const nomEl = document.getElementById(isPondok ? "ed_nominal_bayar_pondok" : "ed_nominal_bayar_sekolah");
@@ -3454,11 +3592,22 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const metode = metodeEl?.value || "Tunai";
       const nominal = parseRupiahNumber(nomEl?.value || "0");
       if (!nominal || nominal <= 0) {
-        return showAlertModal(`Nominal cicilan ${isPondok ? "pondok" : "sekolah"} harus lebih dari 0.`, "Nominal Tidak Valid");
+        return showAlertModal(`Nominal cicilan ${labelComp} harus lebih dari 0.`, "Nominal Tidak Valid");
+      }
+
+      const sum = getEditPaymentSummary_(target);
+      if (sum.tagihan > 0 && sum.sisa <= 0) {
+        return showAlertModal(`Tagihan ${labelComp} sudah lunas atau kelebihan bayar.`, "Tidak Bisa Menambah Cicilan");
+      }
+      if (sum.tagihan > 0 && nominal > sum.sisa) {
+        return showAlertModal(
+          `Nominal cicilan ${labelComp} (${fmtRp(nominal)}) melebihi sisa tagihan (${fmtRp(sum.sisa)}).`,
+          "Melebihi Sisa Tagihan"
+        );
       }
 
       pendingCicilanEdit.push({
-        target: isPondok ? "pondok" : "sekolah",
+        target,
         jenis,
         metode,
         nominal,
@@ -3467,13 +3616,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
       if (nomEl) nomEl.value = "0";
       renderPendingCicilanHistory_(selectedStudent.no_reg);
-
-      if (jenisEl && jenisEl.selectedIndex < jenisEl.options.length - 1) {
-        jenisEl.selectedIndex += 1;
-      }
       toast(`${jenis}: ${fmtRp(nominal)} ditambahkan (klik Simpan Perubahan untuk menyimpan).`);
     }
-
     function handleBackFromSub() { if (activeFinBucket) { activeFinBucket = ""; activeFinJalurFilter = "Semua"; renderFinanceHub(); return; } showView("op-rekap"); }
 
     function openOpSub(type) {
