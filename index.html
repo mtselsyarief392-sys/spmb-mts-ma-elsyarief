@@ -3826,36 +3826,90 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     async function downloadFinanceJPG() {
-      showLoading("Menyiapkan JPG...", "Merender rincian keuangan");
-      try {
-        const bucket = computeFinanceBucket(opFinanceScope);
-        const now = new Date();
-        const scopeLabel = opFinanceScope === "MTS" ? "MTs El-Syarief" : opFinanceScope === "MA" ? "MA El-Syarief" : "Gabungan MTs & MA";
-        const rowsHtml = [
-          ["Total Tagihan", formatRupiah(bucket.totalTagihan)],
-          ["Total Terbayar", formatRupiah(bucket.totalTerbayar)],
-          ["Total Sisa / Tunggakan", formatRupiah(bucket.totalSisa)],
-          ["Lunas", String(bucket.lunasCount)],
-          ["Cicilan / Belum Lunas", String(bucket.cicilanCount)],
-          ["Jumlah Transaksi", String(bucket.txCount)]
-        ].map(([k, v]) => `<div class="fin-jpg-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
-        document.getElementById("opFinancePrintCard").innerHTML = `
-          <div class="fin-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>REKAP KEUANGAN PMB</h3><div>${esc(scopeLabel)} • Tahun Ajaran ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div></div></div>
-          <div class="fin-jpg-body">
-            ${rowsHtml}
-            <div class="fin-jpg-total"><span>Persentase Realisasi</span><strong>${bucket.totalTagihan > 0 ? Math.round((bucket.totalTerbayar / bucket.totalTagihan) * 100) : 0}%</strong></div>
-          </div>
-          <div class="fin-jpg-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
-        `;
-        const canvas = await html2canvas(document.getElementById("opFinancePrintCard"), { scale: 2, backgroundColor: "#0c213a", width: 540, windowWidth: 620 });
-        const link = document.createElement("a");
-        link.download = `REKAP-KEUANGAN-${opFinanceScope}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
-        link.href = canvas.toDataURL("image/jpeg", 0.95);
-        link.click();
-      } finally {
-        hideLoading();
-      }
-    }
+  const card =
+    document.getElementById("opFinPrintCard") ||
+    document.getElementById("opFinancePrintCard");
+  if (!card) {
+    showAlertModal("Elemen cetak keuangan tidak ditemukan.", "Export JPG");
+    return;
+  }
+  if (typeof html2canvas !== "function") {
+    showAlertModal("Library html2canvas belum termuat.", "Export JPG");
+    return;
+  }
+
+  showLoading("Menyiapkan JPG...", "Merender rincian keuangan");
+  try {
+    const bucket = (typeof activeFinBucket !== "undefined" && activeFinBucket) || "MTs";
+    const jalurFilter = (typeof activeFinJalurFilter !== "undefined" && activeFinJalurFilter) || "Semua";
+    const isPondok = bucket === "Pondok";
+    const rows = typeof getFinanceBucketRows === "function"
+      ? getFinanceBucketRows(bucket, jalurFilter)
+      : [];
+    const fmt = typeof fmtRp === "function" ? fmtRp : formatRupiah;
+    const total = rows.reduce((acc, r) => acc + Number(r.nominal || 0), 0);
+    const now = new Date();
+    const scopeLabel =
+      bucket === "MTs" ? "MTs El-Syarief" :
+      bucket === "MA" ? "MA El-Syarief" :
+      "Pondok El-Syarief";
+
+    const colGroupHtml = isPondok
+      ? `<colgroup><col style="width:8%"><col style="width:36%"><col style="width:9%"><col style="width:13%"><col style="width:11%"><col style="width:23%"></colgroup>`
+      : `<colgroup><col style="width:8%"><col style="width:27%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:21%"></colgroup>`;
+    const headersHtml = isPondok
+      ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Uang Masuk</th>`
+      : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
+    const bodyHtml = rows.length
+      ? rows.map((r, i) => `<tr><td class="c-center">${i + 1}</td><td class="c-left">${esc(r.nama || "")}</td><td class="c-center">${esc(r.jk || "")}</td>${isPondok ? `<td class="c-center">${esc(r.jenjang || "")}</td>` : ""}<td class="c-center">${esc(r.kelas || "")}</td>${!isPondok ? `<td class="c-center">${esc(r.gel || "")}</td>` : ""}${!isPondok ? `<td class="c-center">${esc(r.jalur || "")}</td>` : ""}<td class="c-right">${esc(fmt(r.nominal || 0))}</td></tr>`).join("")
+      : `<tr><td colspan="${isPondok ? 6 : 7}" class="c-center">Belum ada data siswa.</td></tr>`;
+
+    const prevStyle = card.getAttribute("style") || "";
+    card.style.position = "fixed";
+    card.style.left = "-9999px";
+    card.style.top = "0";
+    card.style.display = "block";
+    card.style.width = "760px";
+    card.style.borderRadius = "14px";
+    card.style.background = "#ffffff";
+    card.style.color = "#071122";
+    card.innerHTML = `
+      <div class="a4-kop">
+        <img src="./icon-512.png" alt="Logo" crossorigin="anonymous" onerror="this.style.display='none'" />
+        <div><h3>REKAP UANG MASUK ${esc(String(bucket).toUpperCase())}</h3><div class="meta">${esc(scopeLabel)} • Tahun Ajaran ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div></div>
+      </div>
+      <div style="padding:16px 18px;">
+        <table class="jpg-fin-table">${colGroupHtml}<thead><tr>${headersHtml}</tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr><td colspan="${isPondok ? 5 : 6}">Total Uang Masuk</td><td style="text-align:right;">${esc(fmt(total))}</td></tr></tfoot></table>
+      </div>
+      <div class="a4-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} • Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
+    `;
+
+    const canvas = await html2canvas(card, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      width: 760,
+      windowWidth: 820,
+      useCORS: true,
+      allowTaint: true
+    });
+    const link = document.createElement("a");
+    link.download = `REKAP-KEUANGAN-${String(bucket).toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
+    link.href = canvas.toDataURL("image/jpeg", 0.95);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    if (prevStyle) card.setAttribute("style", prevStyle);
+    else card.style.display = "none";
+
+    toast("JPG rekap keuangan berhasil diunduh.");
+  } catch (err) {
+    console.error("downloadFinanceJPG error:", err);
+    showAlertModal("Gagal membuat JPG: " + (err?.message || err), "Export JPG");
+  } finally {
+    hideLoading(true);
+  }
+}
 
     function exportFinanceExcel() {
       const bucket = activeFinBucket || "MTs", rows = getFinanceBucketRows(bucket, activeFinJalurFilter);
