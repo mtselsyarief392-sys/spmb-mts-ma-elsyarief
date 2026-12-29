@@ -1805,6 +1805,34 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     const BIAYA_PONDOK_TETAP = 250000;
     const MAX_UPLOAD_BYTES = 1024 * 1024;
 
+    let loadingCount_ = 0;
+
+    function showLoading(text = "Sedang diproses...", sub = "Mohon tunggu sebentar") {
+      loadingCount_ += 1;
+      const overlay = document.getElementById("globalLoadingOverlay");
+      const textEl = document.getElementById("globalLoadingText");
+      const subEl = document.getElementById("globalLoadingSub");
+      if (textEl) textEl.textContent = text;
+      if (subEl) subEl.textContent = sub;
+      if (overlay) overlay.classList.remove("hidden");
+    }
+
+    function hideLoading(force = false) {
+      loadingCount_ = force ? 0 : Math.max(0, loadingCount_ - 1);
+      if (loadingCount_ === 0) {
+        const overlay = document.getElementById("globalLoadingOverlay");
+        if (overlay) overlay.classList.add("hidden");
+      }
+    }
+
+    async function withLoading(fn, text = "Sedang diproses...", sub = "Mohon tunggu sebentar") {
+      showLoading(text, sub);
+      try {
+        return await fn();
+      } finally {
+        hideLoading();
+      }
+    }
     const BERKAS_ITEMS = [
       { key: "pas_foto", cekKey: "", label: "Pas Foto (Latar Merah)", note: "Rasio 3:4, latar merah polos", isPhoto: true },
       { key: "kk", cekKey: "cek_kk", label: "Kartu Keluarga (KK)", note: "", isPhoto: false },
@@ -2935,6 +2963,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     async function submitPendaftaran() {
       const btn = document.getElementById("btnNext");
       btn.disabled = true; btn.textContent = "Mengirim...";
+      showLoading("Mengirim pendaftaran...", "Menyimpan data & mengunggah berkas");
       try {
         const payload = buildPayloadFromForm();
         const res = await fetch(API_URL, {
@@ -3099,24 +3128,34 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     async function downloadBuktiJPG(targetId, regNo) {
-      const el = document.getElementById(targetId);
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900, useCORS: true });
-      const link = document.createElement("a");
-      link.download = (regNo || "BUKTI-PMB-A4") + ".jpg";
-      link.href = canvas.toDataURL("image/jpeg", 0.94);
-      link.click();
+      showLoading("Menyiapkan JPG...", "Merender bukti A4");
+      try {
+        const el = document.getElementById(targetId);
+        const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900, useCORS: true });
+        const link = document.createElement("a");
+        link.download = (regNo || "BUKTI-PMB-A4") + ".jpg";
+        link.href = canvas.toDataURL("image/jpeg", 0.94);
+        link.click();
+      } finally {
+        hideLoading();
+      }
     }
 
     async function downloadBuktiPDF(targetId, regNo) {
-      const el = document.getElementById(targetId);
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900, useCORS: true });
-      const imgData = canvas.toDataURL("image/jpeg", 0.95);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight(), margin = 8;
-      const usableW = pageW - margin * 2;
-      pdf.addImage(imgData, "JPEG", margin, margin, usableW, Math.min((canvas.height * usableW) / canvas.width, pageH - margin * 2));
-      pdf.save((regNo || "BUKTI-PMB-A4") + ".pdf");
+      showLoading("Menyiapkan PDF...", "Merender bukti A4");
+      try {
+        const el = document.getElementById(targetId);
+        const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", width: 794, windowWidth: 900, useCORS: true });
+        const imgData = canvas.toDataURL("image/jpeg", 0.95);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight(), margin = 8;
+        const usableW = pageW - margin * 2;
+        pdf.addImage(imgData, "JPEG", margin, margin, usableW, Math.min((canvas.height * usableW) / canvas.width, pageH - margin * 2));
+        pdf.save((regNo || "BUKTI-PMB-A4") + ".pdf");
+      } finally {
+        hideLoading();
+      }
     }
 
     /* ---------------- OPERATOR REKAP, DETAIL, EDIT & KEUANGAN ---------------- */
@@ -3151,7 +3190,11 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     async function loadOperatorRekap() {
-      const [dashRes, listRes, payRes] = await Promise.all([apiGet("operator_dashboard"), apiGet("operator_pendaftar"), apiGet("operator_pembayaran")]);
+      const [dashRes, listRes, payRes] = await withLoading(
+        () => Promise.all([apiGet("operator_dashboard"), apiGet("operator_pendaftar"), apiGet("operator_pembayaran")]),
+        "Memuat rekap...",
+        "Mengambil data dari server"
+      );
       if (!dashRes.ok) return showAlertModal(dashRes.error || "Gagal memuat rekap.", "Gagal Memuat Data");
       opDashboard = dashRes.data; opStudents = listRes.items || []; opPayments = payRes.items || [];
       document.getElementById("opIdentity").textContent = "TAHUN AJARAN " + (opDashboard.tahun_ajaran || "2027/2028");
@@ -3188,42 +3231,47 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     async function downloadRekap4TileJPG() {
-      const jkMts = opDashboard?.jk_mts || { l: 0, p: 0 }, jkMa = opDashboard?.jk_ma || { l: 0, p: 0 };
-      const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard?.kelas_stats);
-      const alumniMts = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MTS").length;
-      const alumniMa = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MA").length;
-      const mondokStudents = opStudents.filter(s => isMondokStudent(s));
-      const mondokMts = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MTS").length;
-      const mondokMa = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
-      const buildKelasRowHtml = (list) => list.map(k => { const st = kelasStats[k] || { total: 0, l: 0, p: 0 }; return `<div class="rekap-jpg-box"><div class="t">Kelas ${k}</div><div class="n">${st.total}</div><div class="s">L: ${st.l} | P: ${st.p}</div></div>`; }).join("");
-      const gelCards = ["Gelombang 1", "Gelombang 2", "Gelombang 3"].map(g => {
-        const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
-        return `<div class="rekap-jpg-box"><div class="t">${esc(g)}</div><div class="n">${list.length}</div><div class="s">MTs: ${list.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${list.filter(s => String(s.jenjang).toUpperCase() === "MA").length}</div></div>`;
-      }).join("");
-      const now = new Date();
-      document.getElementById("opRekapPrintCard").innerHTML = `
-        <div class="rekap-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>REKAP PMB MTS &amp; MA EL-SYARIEF</h3><div>TAHUN AJARAN ${esc(opDashboard?.tahun_ajaran || "2027/2028")} • Rincian Pendaftar</div></div></div>
-        <div class="rekap-jpg-body">
-          <div class="rekap-jpg-grid">
-            <div class="rekap-jpg-box"><div class="t">Pendaftar MTs</div><div class="n">${esc(opDashboard?.total_mts ?? 0)}</div><div class="s">L: ${esc(jkMts.l)} | P: ${esc(jkMts.p)}</div></div>
-            <div class="rekap-jpg-box"><div class="t">Pendaftar MA</div><div class="n">${esc(opDashboard?.total_ma ?? 0)}</div><div class="s">L: ${esc(jkMa.l)} | P: ${esc(jkMa.p)}</div></div>
+      showLoading("Menyiapkan JPG...", "Merender rekap PMB");
+      try {
+        const jkMts = opDashboard?.jk_mts || { l: 0, p: 0 }, jkMa = opDashboard?.jk_ma || { l: 0, p: 0 };
+        const kelasStats = computeKelasStatsFromStudents(opStudents, opDashboard?.kelas_stats);
+        const alumniMts = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MTS").length;
+        const alumniMa = opStudents.filter(s => String(s.kategori).toLowerCase() === "alumni" && String(s.jenjang).toUpperCase() === "MA").length;
+        const mondokStudents = opStudents.filter(s => isMondokStudent(s));
+        const mondokMts = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MTS").length;
+        const mondokMa = mondokStudents.filter(s => String(s.jenjang).toUpperCase() === "MA").length;
+        const buildKelasRowHtml = (list) => list.map(k => { const st = kelasStats[k] || { total: 0, l: 0, p: 0 }; return `<div class="rekap-jpg-box"><div class="t">Kelas ${k}</div><div class="n">${st.total}</div><div class="s">L: ${st.l} | P: ${st.p}</div></div>`; }).join("");
+        const gelCards = ["Gelombang 1", "Gelombang 2", "Gelombang 3"].map(g => {
+          const list = opStudents.filter(s => normalizeGelombangKey(s.gelombang) === g);
+          return `<div class="rekap-jpg-box"><div class="t">${esc(g)}</div><div class="n">${list.length}</div><div class="s">MTs: ${list.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${list.filter(s => String(s.jenjang).toUpperCase() === "MA").length}</div></div>`;
+        }).join("");
+        const now = new Date();
+        document.getElementById("opRekapPrintCard").innerHTML = `
+          <div class="rekap-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>REKAP PMB MTS &amp; MA EL-SYARIEF</h3><div>TAHUN AJARAN ${esc(opDashboard?.tahun_ajaran || "2027/2028")} • Rincian Pendaftar</div></div></div>
+          <div class="rekap-jpg-body">
+            <div class="rekap-jpg-grid">
+              <div class="rekap-jpg-box"><div class="t">Pendaftar MTs</div><div class="n">${esc(opDashboard?.total_mts ?? 0)}</div><div class="s">L: ${esc(jkMts.l)} | P: ${esc(jkMts.p)}</div></div>
+              <div class="rekap-jpg-box"><div class="t">Pendaftar MA</div><div class="n">${esc(opDashboard?.total_ma ?? 0)}</div><div class="s">L: ${esc(jkMa.l)} | P: ${esc(jkMa.p)}</div></div>
+            </div>
+            <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["7", "8", "9"])}</div>
+            <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["10", "11", "12"])}</div>
+            <div class="rekap-jpg-grid-3">
+              <div class="rekap-jpg-box"><div class="t">Alumni</div><div class="n">${esc(opDashboard?.total_alumni ?? 0)}</div><div class="s">MTs: ${esc(alumniMts)} | MA: ${esc(alumniMa)}</div></div>
+              <div class="rekap-jpg-box"><div class="t">Yatim</div><div class="n">${esc(opDashboard?.total_yatim ?? 0)}</div><div class="s">MTs: ${esc(opDashboard?.yatim_mts ?? 0)} | MA: ${esc(opDashboard?.yatim_ma ?? 0)}</div></div>
+              <div class="rekap-jpg-box"><div class="t">Mondok</div><div class="n">${esc(mondokStudents.length)}</div><div class="s">MTs: ${esc(mondokMts)} | MA: ${esc(mondokMa)}</div></div>
+            </div>
+            <div class="rekap-jpg-gel-grid">${gelCards}</div>
           </div>
-          <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["7", "8", "9"])}</div>
-          <div class="rekap-jpg-grid-3">${buildKelasRowHtml(["10", "11", "12"])}</div>
-          <div class="rekap-jpg-grid-3">
-            <div class="rekap-jpg-box"><div class="t">Alumni</div><div class="n">${esc(opDashboard?.total_alumni ?? 0)}</div><div class="s">MTs: ${esc(alumniMts)} | MA: ${esc(alumniMa)}</div></div>
-            <div class="rekap-jpg-box"><div class="t">Yatim</div><div class="n">${esc(opDashboard?.total_yatim ?? 0)}</div><div class="s">MTs: ${esc(opDashboard?.yatim_mts ?? 0)} | MA: ${esc(opDashboard?.yatim_ma ?? 0)}</div></div>
-            <div class="rekap-jpg-box"><div class="t">Mondok</div><div class="n">${esc(mondokStudents.length)}</div><div class="s">MTs: ${esc(mondokMts)} | MA: ${esc(mondokMa)}</div></div>
-          </div>
-          <div class="rekap-jpg-gel-grid">${gelCards}</div>
-        </div>
-        <div class="rekap-jpg-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
-      `;
-      const canvas = await html2canvas(document.getElementById("opRekapPrintCard"), { scale: 2, backgroundColor: "#0c213a", width: 540, windowWidth: 620 });
-      const link = document.createElement("a");
-      link.download = `REKAP-PMB-4TILE-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
-      link.href = canvas.toDataURL("image/jpeg", 0.95);
-      link.click();
+          <div class="rekap-jpg-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
+        `;
+        const canvas = await html2canvas(document.getElementById("opRekapPrintCard"), { scale: 2, backgroundColor: "#0c213a", width: 540, windowWidth: 620 });
+        const link = document.createElement("a");
+        link.download = `REKAP-PMB-4TILE-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
+        link.href = canvas.toDataURL("image/jpeg", 0.95);
+        link.click();
+      } finally {
+        hideLoading();
+      }
     }
 
     function openJenjangList(jenjang) { activeJenjang = jenjang; activeFilter = "Semua"; activeGelFilter = "Semua"; activeKelasFilter = "Semua"; document.getElementById("listTitle").textContent = "Daftar Siswa " + jenjang; syncListFilterButtons(); renderJenjangList(); showView("op-list"); }
@@ -3451,6 +3499,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
     async function saveEditStudent() {
       if (!selectedStudent) return;
+      showLoading("Menyimpan perubahan...", "Sinkronisasi data & cicilan");
+      try {
       const up = (id) => (document.getElementById(id)?.value || "").trim().toUpperCase();
       const raw = (id) => (document.getElementById(id)?.value || "").trim();
       const jalan = up("ed_kampung_jalan"), rt = pad3(raw("ed_rt_no")), rw = pad3(raw("ed_rw_no"));
@@ -3507,12 +3557,15 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       saveKelasForStudent(selectedStudent.no_reg, finalKelas, asalJenjang);
       await loadOperatorRekap();
       await openStudentDetail(selectedStudent.no_reg, detailReturnView);
-      if (uploadResult.failedKeys.length === 0) toast("Data & berkas siswa diperbarui.");
-      else {
-        const detailErr = (uploadResult.failedDetails && uploadResult.failedDetails.length)
-          ? `\n- ${uploadResult.failedDetails.join("\n- ")}`
-          : uploadResult.failedKeys.join(", ");
-        showAlertModal(`Data tersimpan, namun berkas gagal diunggah:${detailErr}.`, "Sebagian Berkas Gagal");
+     if (uploadResult.failedKeys.length === 0) toast("Data & berkas siswa diperbarui.");
+        else {
+          const detailErr = (uploadResult.failedDetails && uploadResult.failedDetails.length)
+            ? `\n- ${uploadResult.failedDetails.join("\n- ")}`
+            : uploadResult.failedKeys.join(", ");
+          showAlertModal(`Data tersimpan, namun berkas gagal diunggah:${detailErr}.`, "Sebagian Berkas Gagal");
+        }
+      } finally {
+        hideLoading();
       }
     }
 
@@ -3765,16 +3818,35 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     async function downloadFinanceJPG() {
-      const bucket = activeFinBucket || "MTs", isPondok = bucket === "Pondok", rows = getFinanceBucketRows(bucket, activeFinJalurFilter), total = rows.reduce((acc, r) => acc + r.nominal, 0), now = new Date();
-      const colGroupHtml = isPondok ? `<colgroup><col style="width:7%"><col style="width:33%"><col style="width:8%"><col style="width:12%"><col style="width:10%"><col style="width:13%"><col style="width:17%"></colgroup>` : `<colgroup><col style="width:7%"><col style="width:30%"><col style="width:8%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:19%"></colgroup>`;
-      const headersHtml = isPondok ? `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Jenjang</th><th>Kelas</th><th>Gel.</th><th>Uang Masuk</th>` : `<th>No</th><th>Nama Siswa</th><th>L/P</th><th>Kelas</th><th>Gel.</th><th>Jalur</th><th>Uang Masuk</th>`;
-      const bodyHtml = rows.length ? rows.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:left;">${esc(r.nama)}</td><td style="text-align:center;">${esc(r.jk)}</td>${isPondok ? `<td style="text-align:center;">${esc(r.jenjang)}</td>` : ""}<td style="text-align:center;">${esc(r.kelas)}</td><td style="text-align:center;">${esc(r.gel)}</td>${!isPondok ? `<td style="text-align:center;">${esc(r.jalur)}</td>` : ""}<td style="text-align:right;font-weight:700;">${esc(fmtRp(r.nominal))}</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada data siswa.</td></tr>`;
-      const card = document.getElementById("opFinPrintCard");
-      card.innerHTML = `<div class="rekap-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>RINCIAN UANG MASUK ${esc(bucket.toUpperCase())}</h3><div>MTs &amp; MA El-Syarief • TA ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div></div></div><div class="rekap-jpg-body"><table class="jpg-fin-table">${colGroupHtml}<thead><tr>${headersHtml}</tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr><td colspan="6" style="text-align:left;">Total Uang Masuk</td><td style="text-align:right;">${esc(fmtRp(total))}</td></tr></tfoot></table></div><div class="rekap-jpg-foot">Tanggal update : ${esc(formatTanggalSuratID(now))}  pukul : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>`;
-      const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#0c213a" });
-      const link = document.createElement("a");
-      link.download = `UANG-MASUK-${bucket.toUpperCase()}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
-      link.href = canvas.toDataURL("image/jpeg", 0.95); link.click();
+      showLoading("Menyiapkan JPG...", "Merender rincian keuangan");
+      try {
+        const bucket = computeFinanceBucket(opFinanceScope);
+        const now = new Date();
+        const scopeLabel = opFinanceScope === "MTS" ? "MTs El-Syarief" : opFinanceScope === "MA" ? "MA El-Syarief" : "Gabungan MTs & MA";
+        const rowsHtml = [
+          ["Total Tagihan", formatRupiah(bucket.totalTagihan)],
+          ["Total Terbayar", formatRupiah(bucket.totalTerbayar)],
+          ["Total Sisa / Tunggakan", formatRupiah(bucket.totalSisa)],
+          ["Lunas", String(bucket.lunasCount)],
+          ["Cicilan / Belum Lunas", String(bucket.cicilanCount)],
+          ["Jumlah Transaksi", String(bucket.txCount)]
+        ].map(([k, v]) => `<div class="fin-jpg-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
+        document.getElementById("opFinancePrintCard").innerHTML = `
+          <div class="fin-jpg-kop"><img src="./icon-512.png" alt="Logo" /><div><h3>REKAP KEUANGAN PMB</h3><div>${esc(scopeLabel)} • Tahun Ajaran ${esc(opDashboard?.tahun_ajaran || "2027/2028")}</div></div></div>
+          <div class="fin-jpg-body">
+            ${rowsHtml}
+            <div class="fin-jpg-total"><span>Persentase Realisasi</span><strong>${bucket.totalTagihan > 0 ? Math.round((bucket.totalTerbayar / bucket.totalTagihan) * 100) : 0}%</strong></div>
+          </div>
+          <div class="fin-jpg-foot">Tanggal Update : ${esc(formatTanggalSuratID(now))} Jam : ${esc(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)}</div>
+        `;
+        const canvas = await html2canvas(document.getElementById("opFinancePrintCard"), { scale: 2, backgroundColor: "#0c213a", width: 540, windowWidth: 620 });
+        const link = document.createElement("a");
+        link.download = `REKAP-KEUANGAN-${opFinanceScope}-${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}.jpg`;
+        link.href = canvas.toDataURL("image/jpeg", 0.95);
+        link.click();
+      } finally {
+        hideLoading();
+      }
     }
 
     function exportFinanceExcel() {
