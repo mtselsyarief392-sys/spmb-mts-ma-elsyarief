@@ -3871,43 +3871,29 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         title.textContent = "Rincian " + labelMap[type];
         const rows = opStudents.filter(s => type === "mondok" ? isMondokStudent(s) : String(s.kategori || "").toLowerCase() === type);
         rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
-        wrap.innerHTML = `<div class="section-head">${esc(labelMap[type])} — Total ${rows.length} (MTs: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MA").length})</div>` +
+
+        const mtsRows = rows.filter(s => String(s.jenjang).toUpperCase() === "MTS");
+        const maRows = rows.filter(s => String(s.jenjang).toUpperCase() === "MA");
+        const mtsL = mtsRows.filter(s => normalizeJKFull(s.jk) === "Laki-laki").length;
+        const mtsP = mtsRows.filter(s => normalizeJKFull(s.jk) === "Perempuan").length;
+        const maL = maRows.filter(s => normalizeJKFull(s.jk) === "Laki-laki").length;
+        const maP = maRows.filter(s => normalizeJKFull(s.jk) === "Perempuan").length;
+
+        const headerHtml = `
+          <div class="section-head" style="display:block;line-height:1.55;">
+            <div>${esc(labelMap[type])} — Total ${rows.length}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-main);">MTs : ${mtsRows.length} ( L : ${mtsL} | P : ${mtsP} )</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-main);">MA : ${maRows.length} ( L : ${maL} | P : ${maP} )</div>
+          </div>
+        `;
+
+        wrap.innerHTML = headerHtml +
           (rows.length ? rows.map(s => {
             const badgeText = type === "alumni"
               ? normalizeGelombangKey(s.gelombang)
               : formatTglDaftarSheetStyle(s);
             return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang)} • Kelas ${esc(getKelasForStudent(s))}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
           }).join("") : `<div class="muted">Belum ada data.</div>`);
-        showView("op-sub"); return;
-      }
-      if (type === "seragam") {
-        title.textContent = "Rekap Ukuran Seragam";
-        const sizes = ["S", "M", "L", "XL", "XXL"];
-        const genders = [
-          { key: "Laki-laki", label: "Laki-Laki" },
-          { key: "Perempuan", label: "Perempuan" }
-        ];
-        const renderGroup = (jenjangLabel) => {
-          const rows = opStudents.filter(s => String(s.jenjang || "").toUpperCase() === jenjangLabel.toUpperCase());
-          const genderBlocks = genders.map(g => {
-            const gRows = rows.filter(s => normalizeJKFull(s.jk) === g.key);
-            const sizeItems = sizes.map(sz => {
-              const cnt = gRows.filter(s => String(s.ukuran_seragam || "").toUpperCase() === sz).length;
-              return `<div class="kv-item"><span>Ukuran ${sz}</span><span>${cnt} siswa</span></div>`;
-            }).join("");
-            return `
-              <div style="margin:8px 0 6px;padding-left:6px;font-size:12px;font-weight:800;color:var(--text-main);">
-                <span style="color:var(--gold-400);font-size:15px;margin-right:5px;">&#9679;</span>${esc(g.label)} :
-              </div>
-              <div class="kv-list" style="padding-left:14px;">${sizeItems}</div>
-            `;
-          }).join("");
-          return `
-            <div class="sub-group-title">${esc(jenjangLabel)} (Total: ${rows.length} siswa)</div>
-            ${genderBlocks}
-          `;
-        };
-        wrap.innerHTML = `<div class="section-head">Rekap Ukuran Seragam</div>${renderGroup("MTs")}${renderGroup("MA")}`;
         showView("op-sub"); return;
       }
       if (type === "uang") { renderFinanceHub(); showView("op-sub"); }
