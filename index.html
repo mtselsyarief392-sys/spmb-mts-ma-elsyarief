@@ -1187,7 +1187,7 @@ table.jpg-fin-table tfoot tr {
                 </select>
               </div>
             </div>
-            <div class="field"><label>Nama Asal Sekolah *</label><input id="asal_sekolah" class="upper-input" type="text" required /></div>
+            <div class="field"><label>Daftar ke (Otomatis Terkunci)</label><input id="asal_sekolah" class="upper-input" type="text" readonly /></div>
             <div class="field"><label>Kampung/Perum/Jalan *</label><input id="kampung_perum_jalan" class="upper-input" type="text" required /></div>
             <div class="row-2">
               <div class="field"><label>RT (3 angka) *</label><input id="rt_no" type="text" inputmode="numeric" maxlength="3" placeholder="001" required /></div>
@@ -1522,7 +1522,7 @@ table.jpg-fin-table tfoot tr {
                 </select>
               </div>
             </div>
-            <div class="field"><label>Nama Asal Sekolah *</label><input id="ed_asal_sekolah" class="upper-input" type="text" /></div>
+            <div class="field"><label>Daftar ke (Otomatis Terkunci)</label><input id="ed_asal_sekolah" class="upper-input" type="text" readonly /></div>
             <div class="field"><label>Kampung/Perum/Jalan *</label><input id="ed_kampung_jalan" class="upper-input" type="text" /></div>
             <div class="row-2">
               <div class="field"><label>RT (3 angka) *</label><input id="ed_rt_no" type="text" inputmode="numeric" maxlength="3" placeholder="001" /></div>
@@ -2617,7 +2617,37 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     function onMondokChange() { syncPaymentStepVisibility(); saveDraft(); }
+    function syncDaftarKeDanKelasFromJenjang(jenjangVal, targetPrefix = "") {
+      const jenjangNorm = String(jenjangVal || "").trim().toUpperCase();
+      const isMA = jenjangNorm === "MA";
+      const isMTS = jenjangNorm === "MTS";
+      const labelJenjang = isMA ? "MA" : (isMTS ? "MTs" : "");
 
+      const asalJenjangId = targetPrefix ? `${targetPrefix}asal_sekolah_jenjang` : "asal_sekolah_jenjang";
+      const kelasId = targetPrefix ? `${targetPrefix}daftar_kelas` : "daftar_kelas";
+      const daftarKeId = targetPrefix ? `${targetPrefix}asal_sekolah` : "asal_sekolah";
+
+      const selAsal = document.getElementById(asalJenjangId);
+      const selKelas = document.getElementById(kelasId);
+      const inpDaftarKe = document.getElementById(daftarKeId);
+
+      if (selAsal) {
+        selAsal.value = isMA ? "SMP/MTs" : (isMTS ? "SD/MI" : "");
+        selAsal.disabled = true;
+      }
+      if (inpDaftarKe) {
+        inpDaftarKe.value = labelJenjang;
+        inpDaftarKe.readOnly = true;
+      }
+      if (selKelas) {
+        const prev = normalizeKelasCode(selKelas.value);
+        const allowed = isMA ? ["10", "11", "12"] : (isMTS ? ["7", "8", "9"] : []);
+        selKelas.innerHTML =
+          `<option value="">- Pilih -</option>` +
+          allowed.map(k => `<option value="${k}">${k}</option>`).join("");
+        selKelas.value = allowed.includes(prev) ? prev : "";
+      }
+    }
     function onJenjangOrJalurChange(presetAlumni = "", presetSuratKet = "") {
       const jenjang = document.getElementById("jenjang").value;
       const kat = document.getElementById("kategori").value;
