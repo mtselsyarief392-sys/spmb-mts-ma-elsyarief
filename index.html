@@ -1160,7 +1160,7 @@ table.jpg-fin-table tfoot tr {
               </div>
             </div>
             <div class="row-2">
-              <div class="field"><label>NISN *</label><input id="nisn" type="text" inputmode="numeric" required /></div>
+              <div class="field"><label>NISN (10 digit) *</label><input id="nisn" type="text" inputmode="numeric" maxlength="10" required /></div>
               <div class="field"><label>NIK Siswa *</label><input id="nik" type="text" inputmode="numeric" maxlength="16" required /></div>
             </div>
             <div class="row-2">
@@ -1491,7 +1491,7 @@ table.jpg-fin-table tfoot tr {
               <div class="field"><label>Seragam *</label><select id="ed_ukuran_seragam"><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div>
             </div>
             <div class="row-2">
-              <div class="field"><label>NISN *</label><input id="ed_nisn" type="text" inputmode="numeric" /></div>
+              <div class="field"><label>NISN (10 digit) *</label><input id="ed_nisn" type="text" inputmode="numeric" maxlength="10" /></div>
               <div class="field"><label>NIK Siswa *</label><input id="ed_nik" type="text" inputmode="numeric" maxlength="16" /></div>
             </div>
             <div class="row-2">
@@ -4513,11 +4513,13 @@ wrap.innerHTML = `<div class="nav-actions" style="margin-top:0;margin-bottom:10p
 
     const __origValidateStep = validateStep;
     validateStep = function(step) {
-      if (step === 2) {
+    if (step === 2) {
+        const nisn = digitsOnly(document.getElementById("nisn")?.value || "");
         const nik = digitsOnly(document.getElementById("nik")?.value || "");
         const kk = digitsOnly(document.getElementById("no_kk")?.value || "");
         const rt = digitsOnly(document.getElementById("rt_no")?.value || "");
         const rw = digitsOnly(document.getElementById("rw_no")?.value || "");
+        if (!isValidExactDigits(nisn, 10)) return "NISN harus tepat 10 digit angka.";
         if (!isValidExactDigits(nik, 16)) return "NIK Siswa harus tepat 16 digit angka.";
         if (!isValidExactDigits(kk, 16)) return "Nomor KK harus tepat 16 digit angka.";
         if (rt.length < 1 || rt.length > 3) return "RT harus 1-3 digit angka.";
