@@ -1967,36 +1967,50 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       return "-";
     }
     function formatTglDaftarDDMMYYYY(s) {
-      const raw = String(
-        pickStudentField(s, ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"], "")
-      ).trim();
-      if (!raw) return "-";
+  const rawVal = pickStudentField(s, ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"], "");
+  if (rawVal instanceof Date && !Number.isNaN(rawVal.getTime())) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    }).formatToParts(rawVal);
+    const day = parts.find(p => p.type === "day")?.value || "00";
+    const month = parts.find(p => p.type === "month")?.value || "00";
+    const year = parts.find(p => p.type === "year")?.value || "0000";
+    return `${day}-${month}-${year}`;
+  }
 
-      // 1. YYYY-MM-DD (format Sheet: "2026-12-30 11:51")
-      const mIso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
-      if (mIso) return `${pad2(mIso[3])}-${pad2(mIso[2])}-${mIso[1]}`;
+  const raw = String(rawVal || "").trim();
+  if (!raw) return "-";
 
-      // 2. DD-MM-YYYY atau DD/MM/YYYY
-      const mId = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s.*)?$/);
-      if (mId) return `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
+  // 1. YYYY-MM-DD atau "YYYY-MM-DD HH:mm" (langsung ambil tanpa konversi timezone)
+  const mIso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+  if (mIso) return `${pad2(mIso[3])}-${pad2(mIso[2])}-${mIso[1]}`;
 
-      // 3. Fallback Date pakai zona waktu Asia/Jakarta
-      const dt = new Date(raw);
-      if (!Number.isNaN(dt.getTime())) {
-        const parts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Jakarta",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric"
-        }).formatToParts(dt);
-        const day = parts.find(p => p.type === "day")?.value || "00";
-        const month = parts.find(p => p.type === "month")?.value || "00";
-        const year = parts.find(p => p.type === "year")?.value || "0000";
-        return `${day}-${month}-${year}`;
-      }
+  // 2. DD-MM-YYYY atau DD/MM/YYYY
+  const mId = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s.*)?$/);
+  if (mId) return `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
 
-      return raw.split(" ")[0] || "-";
+  // 3. Fallback Date hanya untuk string ISO lengkap dengan zona waktu (Z / +HH:MM)
+  if (/[zZ]|[+-]\d{2}:?\d{2}$/.test(raw)) {
+    const dt = new Date(raw);
+    if (!Number.isNaN(dt.getTime())) {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).formatToParts(dt);
+      const day = parts.find(p => p.type === "day")?.value || "00";
+      const month = parts.find(p => p.type === "month")?.value || "00";
+      const year = parts.find(p => p.type === "year")?.value || "0000";
+      return `${day}-${month}-${year}`;
     }
+  }
+
+  return raw.split(" ")[0] || "-";
+}
     function getStudentPenghasilan(s) { return formatPenghasilanLabel(pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-")); }
     function getStudentSuratKet(s) { return pickStudentField(s, ["cek_surat_ket", "surat_kematian_fisik"], "Belum Diserahkan"); }
     function formatTTLDDMMYYYY(ttl) {
