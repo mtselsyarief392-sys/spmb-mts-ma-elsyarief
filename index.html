@@ -1975,18 +1975,34 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       return "-";
     }
     function formatTglDaftarDDMMYYYY(s) {
-      const raw = pickStudentField(
-        s,
-        ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"],
-        ""
-      );
+      const raw = String(
+        pickStudentField(s, ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"], "")
+      ).trim();
       if (!raw) return "-";
-      const mId = raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{4})\b/);
-      if (mId) return `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
-      const mIso = raw.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
+
+      // 1. YYYY-MM-DD (format Sheet: "2026-12-30 11:51")
+      const mIso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
       if (mIso) return `${pad2(mIso[3])}-${pad2(mIso[2])}-${mIso[1]}`;
+
+      // 2. DD-MM-YYYY atau DD/MM/YYYY
+      const mId = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s.*)?$/);
+      if (mId) return `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
+
+      // 3. Fallback Date pakai zona waktu Asia/Jakarta
       const dt = new Date(raw);
-      if (!Number.isNaN(dt.getTime())) return formatTanggalDDMMYYYY(dt);
+      if (!Number.isNaN(dt.getTime())) {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jakarta",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        }).formatToParts(dt);
+        const day = parts.find(p => p.type === "day")?.value || "00";
+        const month = parts.find(p => p.type === "month")?.value || "00";
+        const year = parts.find(p => p.type === "year")?.value || "0000";
+        return `${day}-${month}-${year}`;
+      }
+
       return raw.split(" ")[0] || "-";
     }
     function getStudentPenghasilan(s) { return formatPenghasilanLabel(pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-")); }
