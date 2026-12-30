@@ -2011,6 +2011,30 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
   return raw.split(" ")[0] || "-";
 }
+    function formatTglDaftarSheetStyle(studentOrRaw) {
+  const rawVal = (studentOrRaw && typeof studentOrRaw === "object")
+    ? pickStudentField(studentOrRaw, ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"], "")
+    : studentOrRaw;
+
+  const s = String(rawVal || "").trim();
+  if (!s) return "-";
+
+  // YYYY-MM-DD atau "YYYY-MM-DD HH:mm(:ss)" -> DD-MM-YYYY HH:mm(:ss)
+  const mIso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
+  if (mIso) {
+    const tgl = `${pad2(mIso[3])}-${pad2(mIso[2])}-${mIso[1]}`;
+    return mIso[4] ? `${tgl} ${mIso[4]}` : tgl;
+  }
+
+  // DD-MM-YYYY atau DD/MM/YYYY -> pertahankan
+  const mId = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[T\s]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
+  if (mId) {
+    const tgl = `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
+    return mId[4] ? `${tgl} ${mId[4]}` : tgl;
+  }
+
+  return s;
+}
     function getStudentPenghasilan(s) { return formatPenghasilanLabel(pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-")); }
     function getStudentSuratKet(s) { return pickStudentField(s, ["cek_surat_ket", "surat_kematian_fisik"], "Belum Diserahkan"); }
     function formatTTLDDMMYYYY(ttl) {
@@ -3393,13 +3417,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         if (activeKelasFilter !== "Semua" && normalizeKelasCode(getKelasForStudent(s)) !== String(activeKelasFilter)) return false;
         return true;
       });
-      rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
+    rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
       const wrap = document.getElementById("opListContainer");
       if (!rows.length) { wrap.innerHTML = `<div class="muted">Belum ada data siswa untuk filter ini.</div>`; return; }
       wrap.innerHTML = rows.map(s => {
         const badgeText = activeFilter === "Alumni"
           ? normalizeGelombangKey(s.gelombang)
-          : formatTglDaftarDDMMYYYY(s);
+          : formatTglDaftarSheetStyle(s);
         return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • Kelas ${esc(getKelasForStudent(s))} • ${esc(normalizeGelombangKey(s.gelombang))}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
       }).join("");
     }
@@ -3464,7 +3488,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       `;
       document.getElementById("detailKvBox").innerHTML = `
         <div class="review-sec">A. Identitas &amp; Pendaftaran</div>
-        ${rRow("No. Registrasi", d.no_reg)}${rRow("Nama Lengkap", d.nama_lengkap)}${rRow("Jenjang", d.jenjang)}${rRow("Kelas", kelasVal)}${rRow("Gelombang", d.gelombang)}${rRow("Jalur", d.kategori)}${rRow("Asal Alumni", d.asal_alumni)}${rRow("Mondok", d.mondok)}${rRow("Jenis Kelamin", normalizeJKFull(d.jk))}${rRow("Ukuran Seragam", d.ukuran_seragam)}${rRow("NISN", d.nisn)}${rRow("NIK Siswa", d.nik)}${rRow("Nomor KK", d.no_kk)}${rRow("No. HP Siswa", getStudentHpSiswa(d))}${rRow("TTL", formatTTLDDMMYYYY(d.ttl))}${rRow("Asal Sekolah", d.asal_sekolah)}
+        ${rRow("No. Registrasi", d.no_reg)}${rRow("Tanggal Daftar", formatTglDaftarSheetStyle(d))}${rRow("Nama Lengkap", d.nama_lengkap)}${rRow("Jenjang", d.jenjang)}${rRow("Kelas", kelasVal)}${rRow("Gelombang", d.gelombang)}${rRow("Jalur", d.kategori)}${rRow("Asal Alumni", d.asal_alumni)}${rRow("Mondok", d.mondok)}${rRow("Jenis Kelamin", normalizeJKFull(d.jk))}${rRow("Ukuran Seragam", d.ukuran_seragam)}${rRow("NISN", d.nisn)}${rRow("NIK Siswa", d.nik)}${rRow("Nomor KK", d.no_kk)}${rRow("No. HP Siswa", getStudentHpSiswa(d))}${rRow("TTL", formatTTLDDMMYYYY(d.ttl))}${rRow("Asal Sekolah", d.asal_sekolah)}
         <div class="review-sec">B. Alamat Lengkap</div>
         ${rRow("Kampung/Perum/Jalan", addr.jalan)}${rRow("RT / RW", `${addr.rt} / ${addr.rw}`)}${rRow("Desa/Kelurahan", addr.desa)}${rRow("Kecamatan", addr.kec)}${rRow("Kab/Kota", addr.kab)}${rRow("Provinsi", addr.prov)}
         <div class="review-sec">C. Orang Tua &amp; Berkas</div>
@@ -3851,7 +3875,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
           (rows.length ? rows.map(s => {
             const badgeText = type === "alumni"
               ? normalizeGelombangKey(s.gelombang)
-              : formatTglDaftarDDMMYYYY(s);
+              : formatTglDaftarSheetStyle(s);
             return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang)} • Kelas ${esc(getKelasForStudent(s))}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
           }).join("") : `<div class="muted">Belum ada data.</div>`);
         showView("op-sub"); return;
@@ -4034,7 +4058,7 @@ wrap.innerHTML = `<div class="nav-actions" style="margin-top:0;margin-bottom:10p
         const reg = String(s.no_reg || "").trim().toUpperCase(), addr = parseAlamatParts(s), payRec = payTotalsMap.get(reg);
         return {
           "NO.": idx + 1, "NAMA SISWA": s.nama_lengkap || "-", "L/P": normalizeJKShort(s.jk), "No. REGISTRASI": s.no_reg || "-",
-          "TANGGAL DAFTAR": pickStudentField(s, ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"], "-"),
+          "TANGGAL DAFTAR": formatTglDaftarSheetStyle(s),
           "DAFTAR KE JENJANG": s.jenjang || jenjang, "GEL.": normalizeGelombangKey(s.gelombang).replace("Gelombang ", "Gel. "),
           "JALUR": s.kategori || "Reguler", "MONDOK": isMondokStudent(s) ? "Ya" : "Tidak",
           "NISN": s.nisn || "-", "NIK SISWA": s.nik || "-", "NO. HP SISWA": getStudentHpSiswa(s),
