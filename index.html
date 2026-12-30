@@ -2613,20 +2613,18 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const jenjangNorm = String(jenjangVal || "").trim().toUpperCase();
       const isMA = jenjangNorm === "MA";
       const isMTS = jenjangNorm === "MTS";
+      const labelJenjang = isMA ? "MA" : (isMTS ? "MTs" : "");
 
-      const asalJenjangId = targetPrefix ? `${targetPrefix}asal_sekolah_jenjang` : "asal_sekolah_jenjang";
+      const tingkatId = targetPrefix ? `${targetPrefix}asal_sekolah_jenjang` : "asal_sekolah_jenjang";
       const kelasId = targetPrefix ? `${targetPrefix}daftar_kelas` : "daftar_kelas";
 
-      const selAsal = document.getElementById(asalJenjangId);
+      const inpTingkat = document.getElementById(tingkatId);
       const selKelas = document.getElementById(kelasId);
 
-      if (selAsal) {
-        if (isMA || isMTS) {
-          selAsal.value = isMA ? "SMP/MTs" : "SD/MI";
-          selAsal.disabled = true;
-        } else {
-          selAsal.disabled = false;
-        }
+      if (inpTingkat) {
+        inpTingkat.value = labelJenjang;
+        inpTingkat.readOnly = true;
+        inpTingkat.setAttribute("aria-readonly", "true");
       }
 
       if (selKelas) {
@@ -2637,6 +2635,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
             `<option value="">- Pilih -</option>` +
             allowed.map(k => `<option value="${k}">${k}</option>`).join("");
           selKelas.value = allowed.includes(prev) ? prev : "";
+        } else {
+          selKelas.innerHTML = `<option value="">- Pilih -</option>`;
         }
       }
     }
@@ -2730,11 +2730,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       if (shouldSave) saveDraft();
     }
 
-    function onAsalSekolahChange(presetKelas = "") {
-      const asal = document.getElementById("asal_sekolah_jenjang").value;
-      const selKelas = document.getElementById("daftar_kelas");
-      selKelas.innerHTML = buildKelasOptionsHtml(asal);
-      if (presetKelas) selKelas.value = normalizeKelasCode(presetKelas);
+    function onAsalSekolahChange(preferredKelas = "") {
+      const jenjang = document.getElementById("jenjang")?.value || "";
+      syncDaftarKeDanKelasFromJenjang(jenjang, "");
+      if (preferredKelas) {
+        const selK = document.getElementById("daftar_kelas");
+        const normK = normalizeKelasCode(preferredKelas);
+        if (selK && Array.from(selK.options).some(o => o.value === normK)) selK.value = normK;
+      }
       saveDraft();
     }
 
@@ -3552,12 +3555,16 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       renderBerkasCards("edChecklistContainer", "edit", kat);
     }
 
-    function onEditAsalSekolahChange(presetKelas = "") {
-      const asal = document.getElementById("ed_asal_sekolah_jenjang").value, selKelas = document.getElementById("ed_daftar_kelas");
-      selKelas.innerHTML = buildKelasOptionsHtml(asal);
-      if (presetKelas) selKelas.value = normalizeKelasCode(presetKelas);
+    function onEditAsalSekolahChange(preferredKelas = "") {
+      const jenjang = document.getElementById("ed_jenjang")?.value || "";
+      syncDaftarKeDanKelasFromJenjang(jenjang, "ed_");
+      if (preferredKelas) {
+        const selK = document.getElementById("ed_daftar_kelas");
+        const normK = normalizeKelasCode(preferredKelas);
+        if (selK && Array.from(selK.options).some(o => o.value === normK)) selK.value = normK;
+      }
     }
-
+    
     function renderEditStep() {
       document.querySelectorAll(".edit-step").forEach(el => el.classList.toggle("hidden", Number(el.dataset.editStep) !== editStep));
       document.getElementById("editStepper").innerHTML = [1, 2, 3, 4, 5].map(n => `<div class="step-pill ${n === editStep ? "active" : (n < editStep ? "done" : "")}"></div>`).join("");
