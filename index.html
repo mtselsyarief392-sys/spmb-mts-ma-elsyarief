@@ -4091,7 +4091,11 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
                 ${hasFile ? "Ubah Berkas" : "Unggah Berkas"}
               </button>
               ${hasFile ? `<button class="btn btn-blue btn-sm" type="button" title="Lihat Berkas" onclick="openPreviewBerkas('${isEdit ? "edit" : "draft"}', '${it.key}')">👁</button>` : ""}
-              <button class="btn btn-blue btn-sm" type="button" title="Unduh Berkas" ${canDownload ? "" : "disabled"} onclick="downloadBerkasItem('${isEdit ? "edit" : "draft"}', '${it.key}')">⬇</button>
+              <button class="btn btn-blue btn-sm btn-icon-dl" type="button" title="Unduh Berkas" aria-label="Unduh Berkas" ${canDownload ? "" : "disabled"} onclick="downloadBerkasItem('${isEdit ? "edit" : "draft"}', '${it.key}')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M12 3a1 1 0 0 1 1 1v7.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 11.59V4a1 1 0 0 1 1-1zm-7 13a1 1 0 0 1 1 1v2h12v-2a1 1 0 1 1 2 0v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"/>
+                </svg>
+              </button>
             </div>
           </div>
         `;
