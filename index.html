@@ -3883,9 +3883,29 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       if (type === "seragam") {
         title.textContent = "Rekap Ukuran Seragam";
         const sizes = ["S", "M", "L", "XL", "XXL"];
+        const genders = [
+          { key: "Laki-laki", label: "Laki-Laki" },
+          { key: "Perempuan", label: "Perempuan" }
+        ];
         const renderGroup = (jenjangLabel) => {
           const rows = opStudents.filter(s => String(s.jenjang || "").toUpperCase() === jenjangLabel.toUpperCase());
-          return `<div class="sub-group-title">${esc(jenjangLabel)} (Total: ${rows.length} siswa)</div><div class="kv-list">${sizes.map(sz => `<div class="kv-item"><span>Ukuran ${sz}</span><span>${rows.filter(s => String(s.ukuran_seragam || "").toUpperCase() === sz).length} siswa</span></div>`).join("")}</div>`;
+          const genderBlocks = genders.map(g => {
+            const gRows = rows.filter(s => normalizeJKFull(s.jk) === g.key);
+            const sizeItems = sizes.map(sz => {
+              const cnt = gRows.filter(s => String(s.ukuran_seragam || "").toUpperCase() === sz).length;
+              return `<div class="kv-item"><span>Ukuran ${sz}</span><span>${cnt} siswa</span></div>`;
+            }).join("");
+            return `
+              <div style="margin:8px 0 6px;padding-left:6px;font-size:12px;font-weight:800;color:var(--text-main);">
+                <span style="color:var(--gold-400);font-size:15px;margin-right:5px;">&#9679;</span>${esc(g.label)} :
+              </div>
+              <div class="kv-list" style="padding-left:14px;">${sizeItems}</div>
+            `;
+          }).join("");
+          return `
+            <div class="sub-group-title">${esc(jenjangLabel)} (Total: ${rows.length} siswa)</div>
+            ${genderBlocks}
+          `;
         };
         wrap.innerHTML = `<div class="section-head">Rekap Ukuran Seragam</div>${renderGroup("MTs")}${renderGroup("MA")}`;
         showView("op-sub"); return;
