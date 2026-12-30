@@ -2876,10 +2876,17 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
     function formatPaymentComponentText(amount, method, targetBill, isFree = false) {
       if (isFree) return "Rp. -";
-      const isBelum = String(method || "").toLowerCase() === "belum bayar" || (!method && amount === 0);
+      const numAmount = parseSheetNumber(amount);
+      const cleanMethod = String(method || "").trim();
+      const lowerMethod = cleanMethod.toLowerCase();
+      const isBelum =
+        !cleanMethod ||
+        cleanMethod === "-" ||
+        lowerMethod === "belum bayar" ||
+        (numAmount === 0 && lowerMethod !== "tunai" && lowerMethod !== "transfer");
       if (isBelum) return `${fmtRp(0)} (Belum)`;
-      const lunasSuffix = (targetBill > 0 && amount >= targetBill) ? " - (Lunas)" : "";
-      return `${fmtRp(amount)} (${method || "-"})${lunasSuffix}`;
+      const lunasSuffix = (targetBill > 0 && numAmount >= targetBill) ? " - (Lunas)" : "";
+      return `${fmtRp(numAmount)} (${cleanMethod})${lunasSuffix}`;
     }
 
     function renderReviewVertical() {
@@ -3041,7 +3048,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const biayaSekolahAcuan = getBiayaSekolahFor(d.jenjang, d.kategori, gelKey);
       const biayaPondokAcuan = getBiayaPondokFor(mondokAktif ? "Ya" : "Tidak", gelKey);
       const bayarSekolahVal = d.dibayar_awal_sekolah !== undefined ? parseSheetNumber(d.dibayar_awal_sekolah) : (dpSekolahRow ? parseSheetNumber(dpSekolahRow.nominal) : (isGratisSekolah ? 0 : parseSheetNumber(d.dibayar_awal)));
-      const metodeSekolahVal = d.metode_bayar_sekolah || dpSekolahRow?.metode || d.metode_bayar || "-";
+      const metodeSekolahVal =
+        d.metode_bayar_sekolah ||
+        dpSekolahRow?.metode ||
+        (d.metode_bayar && d.metode_bayar !== "-" ? d.metode_bayar : "Belum Bayar");
       const sekolahItems = [{ label: "1.", text: formatPaymentComponentText(bayarSekolahVal, metodeSekolahVal, biayaSekolahAcuan, isGratisSekolah) }];
       const pondokItems = [];
       if (mondokAktif) {
