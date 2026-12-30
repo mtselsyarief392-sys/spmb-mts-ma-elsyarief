@@ -1173,7 +1173,7 @@ table.jpg-fin-table tfoot tr {
             </div>
             <div class="row-2">
               <div class="field">
-                <label>Asal Sekolah *</label>
+                <label>Asal Sekolah (Otomatis Terkunci)</label>
                 <select id="asal_sekolah_jenjang" required onchange="onAsalSekolahChange()">
                   <option value="">- Pilih -</option>
                   <option value="SD/MI">SD/MI</option>
@@ -1508,7 +1508,7 @@ table.jpg-fin-table tfoot tr {
             </div>
             <div class="row-2">
               <div class="field">
-                <label>Asal Sekolah *</label>
+                <label>Asal Sekolah (Otomatis Terkunci)</label>
                 <select id="ed_asal_sekolah_jenjang" onchange="onEditAsalSekolahChange()">
                   <option value="">- Pilih -</option>
                   <option value="SD/MI">SD/MI</option>
@@ -2617,10 +2617,41 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     }
 
     function onMondokChange() { syncPaymentStepVisibility(); saveDraft(); }
+    function syncDaftarKeDanKelasFromJenjang(jenjangVal, targetPrefix = "") {
+      const jenjangNorm = String(jenjangVal || "").trim().toUpperCase();
+      const isMA = jenjangNorm === "MA";
+      const isMTS = jenjangNorm === "MTS";
 
+      const asalJenjangId = targetPrefix ? `${targetPrefix}asal_sekolah_jenjang` : "asal_sekolah_jenjang";
+      const kelasId = targetPrefix ? `${targetPrefix}daftar_kelas` : "daftar_kelas";
+
+      const selAsal = document.getElementById(asalJenjangId);
+      const selKelas = document.getElementById(kelasId);
+
+      if (selAsal) {
+        if (isMA || isMTS) {
+          selAsal.value = isMA ? "SMP/MTs" : "SD/MI";
+          selAsal.disabled = true;
+        } else {
+          selAsal.disabled = false;
+        }
+      }
+
+      if (selKelas) {
+        const prev = normalizeKelasCode(selKelas.value);
+        const allowed = isMA ? ["10", "11", "12"] : (isMTS ? ["7", "8", "9"] : []);
+        if (allowed.length) {
+          selKelas.innerHTML =
+            `<option value="">- Pilih -</option>` +
+            allowed.map(k => `<option value="${k}">${k}</option>`).join("");
+          selKelas.value = allowed.includes(prev) ? prev : "";
+        }
+      }
+    }
     function onJenjangOrJalurChange(presetAlumni = "", presetSuratKet = "") {
       const jenjang = document.getElementById("jenjang").value;
       const kat = document.getElementById("kategori").value;
+      syncDaftarKeDanKelasFromJenjang(jenjang, "");
       const wrapAlumni = document.getElementById("wrapAlumni");
       const selAlumni = document.getElementById("asal_alumni");
       const noteEl = document.getElementById("infoJalurNote");
@@ -2718,6 +2749,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     function startForm() {
       restoreDraft();
       applyLockedGelombang();
+      syncDaftarKeDanKelasFromJenjang(document.getElementById("jenjang")?.value || "", "");
       syncPaymentStepVisibility();
       renderStep();
       showView("form");
@@ -2771,6 +2803,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         });
         onJenjangOrJalurChange(obj.asal_alumni || "", obj[SURAT_KET_ITEM.key] || "");
         onAsalSekolahChange(obj.daftar_kelas || "");
+        syncDaftarKeDanKelasFromJenjang(document.getElementById("jenjang")?.value || "", "");
+      if (obj.daftar_kelas) {
+        const selK = document.getElementById("daftar_kelas");
+        const normK = normalizeKelasCode(obj.daftar_kelas);
+        if (selK && Array.from(selK.options).some(o => o.value === normK)) selK.value = normK;
+      }
         const st = Number(obj.step || 1);
         currentStep = (st >= 1 && st <= 6) ? st : 1;
       } catch (_) { currentStep = 1; }
@@ -2880,7 +2918,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         jk: normalizeJKFull(raw("jk")), nama_lengkap: upper("nama_lengkap"),
         nisn: raw("nisn"), nik: raw("nik"), no_kk: raw("no_kk"), no_hp_siswa: raw("no_hp_siswa") || "-",
         tempat_lahir: tempat, tgl_lahir: tgl, ttl: [tempat, tgl].filter(Boolean).join(", "),
-        asal_sekolah_jenjang: raw("asal_sekolah_jenjang"), daftar_kelas: normalizeKelasCode(raw("daftar_kelas")),
+        asal_sekolah_jenjang: jenjang || raw("asal_sekolah_jenjang"), daftar_kelas: normalizeKelasCode(raw("daftar_kelas")),
         asal_sekolah: upper("asal_sekolah"), kampung_perum_jalan: jalan, rt_no: rt, rw_no: rw,
         kampung_rt_rw: `${jalan} RT ${rt} RW ${rw}`, desa_kelurahan: desaKelurahan, kecamatan, kab_kota: kabKota, provinsi,
         alamat: `${jalan} RT ${rt} RW ${rw}, ${desaKelurahan}, ${kecamatan}, ${kabKota}, ${provinsi}`,
@@ -3508,6 +3546,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
     function onEditJenjangOrJalurChange(presetAlumni = "") {
       const jenjang = document.getElementById("ed_jenjang").value, kat = document.getElementById("ed_kategori").value;
+      syncDaftarKeDanKelasFromJenjang(jenjang, "ed_");
       const wrapAlumni = document.getElementById("edWrapAlumni"), selAlumni = document.getElementById("ed_asal_alumni"), noteEl = document.getElementById("edInfoJalurNote");
       wrapAlumni.classList.toggle("hidden", kat !== "Alumni");
       if (kat === "Yatim") { noteEl.textContent = "Komponen sekolah gratis (Yatim). Jika mondok, biaya pondok tetap berlaku."; noteEl.classList.remove("hidden"); }
@@ -3563,7 +3602,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         nama_lengkap: up("ed_nama_lengkap"), jk: normalizeJKFull(raw("ed_jk")), ukuran_seragam: raw("ed_ukuran_seragam"),
         nisn: raw("ed_nisn"), nik: raw("ed_nik"), no_kk: raw("ed_no_kk"), no_hp_siswa: raw("ed_no_hp_siswa") || "-",
         tempat_lahir: tempat, tgl_lahir: tgl, ttl: [tempat, tgl].filter(Boolean).join(", "),
-        asal_sekolah_jenjang: asalJenjang, daftar_kelas: daftarKelas, asal_sekolah: up("ed_asal_sekolah"),
+        asal_sekolah_jenjang: jenjang || asalJenjang, daftar_kelas: daftarKelas, asal_sekolah: up("ed_asal_sekolah"),
         kampung_perum_jalan: jalan, rt_no: rt, rw_no: rw, kampung_rt_rw: `${jalan} RT ${rt} RW ${rw}`,
         desa_kelurahan: desa, kecamatan: kec, kab_kota: kab, provinsi: prov,
         alamat: `${jalan} RT ${rt} RW ${rw}, ${desa}, ${kec}, ${kab}, ${prov}`,
