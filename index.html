@@ -3424,7 +3424,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         const badgeText = activeFilter === "Alumni"
           ? normalizeGelombangKey(s.gelombang)
           : formatTglDaftarSheetStyle(s);
-        return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • Kelas ${esc(getKelasForStudent(s))} • ${esc(normalizeGelombangKey(s.gelombang))}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
+        return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
       }).join("");
     }
 
