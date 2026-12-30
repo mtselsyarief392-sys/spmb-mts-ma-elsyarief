@@ -1974,6 +1974,21 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       if (mId) return `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
       return "-";
     }
+    function formatTglDaftarDDMMYYYY(s) {
+      const raw = pickStudentField(
+        s,
+        ["tgl_daftar", "tanggal_daftar", "created_at", "timestamp"],
+        ""
+      );
+      if (!raw) return "-";
+      const mId = raw.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{4})\b/);
+      if (mId) return `${pad2(mId[1])}-${pad2(mId[2])}-${mId[3]}`;
+      const mIso = raw.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
+      if (mIso) return `${pad2(mIso[3])}-${pad2(mIso[2])}-${mIso[1]}`;
+      const dt = new Date(raw);
+      if (!Number.isNaN(dt.getTime())) return formatTanggalDDMMYYYY(dt);
+      return raw.split(" ")[0] || "-";
+    }
     function getStudentPenghasilan(s) { return formatPenghasilanLabel(pickStudentField(s, ["penghasilan_ortu", "penghasilan", "penghasilan_orang_tua"], "-")); }
     function getStudentSuratKet(s) { return pickStudentField(s, ["cek_surat_ket", "surat_kematian_fisik"], "Belum Diserahkan"); }
     function formatTTLDDMMYYYY(ttl) {
@@ -3318,7 +3333,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
       const wrap = document.getElementById("opListContainer");
       if (!rows.length) { wrap.innerHTML = `<div class="muted">Belum ada data siswa untuk filter ini.</div>`; return; }
-      wrap.innerHTML = rows.map(s => `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • Kelas ${esc(getKelasForStudent(s))} • ${esc(normalizeGelombangKey(s.gelombang))}</div></div><span class="badge-mini">${esc(s.kategori || "Reguler")} • ${isMondokStudent(s) ? "Mondok" : esc(normalizeJKFull(s.jk))}</span></div>`).join("");
+      wrap.innerHTML = rows.map(s => {
+        const badgeText = activeFilter === "Alumni"
+          ? normalizeGelombangKey(s.gelombang)
+          : formatTglDaftarDDMMYYYY(s);
+        return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang || "-")} • Kelas ${esc(getKelasForStudent(s))} • ${esc(normalizeGelombangKey(s.gelombang))}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
+      }).join("");
     }
 
     function getStudentPayments(noReg) { const key = String(noReg || "").trim().toUpperCase(); return opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() === key); }
@@ -3760,7 +3780,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         const rows = opStudents.filter(s => type === "mondok" ? isMondokStudent(s) : String(s.kategori || "").toLowerCase() === type);
         rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
         wrap.innerHTML = `<div class="section-head">${esc(labelMap[type])} — Total ${rows.length} (MTs: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MTS").length} | MA: ${rows.filter(s => String(s.jenjang).toUpperCase() === "MA").length})</div>` +
-          (rows.length ? rows.map(s => `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang)} • Kelas ${esc(getKelasForStudent(s))}</div></div><span class="badge-mini">${esc(s.gelombang)}</span></div>`).join("") : `<div class="muted">Belum ada data.</div>`);
+          (rows.length ? rows.map(s => {
+            const badgeText = type === "alumni"
+              ? normalizeGelombangKey(s.gelombang)
+              : formatTglDaftarDDMMYYYY(s);
+            return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-sub')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)} • ${esc(s.jenjang)} • Kelas ${esc(getKelasForStudent(s))}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
+          }).join("") : `<div class="muted">Belum ada data.</div>`);
         showView("op-sub"); return;
       }
       if (type === "seragam") {
