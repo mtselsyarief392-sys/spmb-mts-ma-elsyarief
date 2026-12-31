@@ -3392,10 +3392,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     function setListFilter(filter) { activeFilter = filter; syncListFilterButtons(); renderJenjangList(); }
     function setGelFilter(gel) { activeGelFilter = gel; syncListFilterButtons(); renderJenjangList(); }
     function setKelasFilter(kelas, jenjangScope = "") {
-      if (kelas === "Semua" && jenjangScope === "MTs") { activeJenjang = "MTs"; activeKelasFilter = "Semua"; }
-      else if (kelas === "Semua" && jenjangScope === "MA") { activeJenjang = "MA"; activeKelasFilter = "Semua"; }
-      else { activeKelasFilter = String(kelas); if (jenjangScope && activeJenjang !== "Semua") activeJenjang = jenjangScope; }
-      syncListFilterButtons(); renderJenjangList();
+      if (kelas === "Semua") {
+        activeKelasFilter = "Semua";
+      } else {
+        activeKelasFilter = String(kelas);
+        if (jenjangScope && activeJenjang !== "Semua") activeJenjang = jenjangScope;
+      }
+      syncListFilterButtons();
+      renderJenjangList();
     }
 
     function syncListFilterButtons() {
