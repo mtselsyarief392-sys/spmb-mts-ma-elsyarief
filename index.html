@@ -3388,17 +3388,39 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
 
     function openJenjangList(jenjang) { activeJenjang = jenjang; activeFilter = "Semua"; activeGelFilter = "Semua"; activeKelasFilter = "Semua"; document.getElementById("listTitle").textContent = "Daftar Siswa " + jenjang; syncListFilterButtons(); renderJenjangList(); showView("op-list"); }
     function openKelasList(kelas, jenjang) { activeJenjang = jenjang || (Number(kelas) >= 10 ? "MA" : "MTs"); activeFilter = "Semua"; activeGelFilter = "Semua"; activeKelasFilter = String(kelas); document.getElementById("listTitle").textContent = `Daftar Siswa ${activeJenjang} — Kelas ${kelas}`; syncListFilterButtons(); renderJenjangList(); showView("op-list"); }
-    function openGelombangList(gelName) { activeJenjang = "Semua"; activeFilter = "Semua"; activeGelFilter = gelName; activeKelasFilter = "Semua"; document.getElementById("listTitle").textContent = "Daftar Siswa — " + gelName; syncListFilterButtons(); renderJenjangList(); showView("op-list"); }
+    let activeGelJenjangFilter = "Semua";
+
+    function openGelombangList(gelName) {
+      activeJenjang = "Semua";
+      activeGelJenjangFilter = "Semua";
+      activeFilter = "Semua";
+      activeGelFilter = gelName;
+      activeKelasFilter = "Semua";
+      document.getElementById("listTitle").textContent = "Daftar Siswa — " + gelName;
+      syncListFilterButtons();
+      renderJenjangList();
+      showView("op-list");
+    }
     function setListFilter(filter) { activeFilter = filter; syncListFilterButtons(); renderJenjangList(); }
-    function setGelFilter(gel) { activeGelFilter = gel; syncListFilterButtons(); renderJenjangList(); }
+    function setGelFilter(gel) {
+      activeGelFilter = gel;
+      if (gel === "Semua") activeGelJenjangFilter = "Semua";
+      syncListFilterButtons();
+      renderJenjangList();
+    }
     function setKelasFilter(kelas, jenjangScope = "") {
-      const isGelombangView = String(activeJenjang || "").toUpperCase() === "SEmua".toUpperCase();
-      if (kelas === "Semua") {
-        activeKelasFilter = "Semua";
-        if (!isGelombangView && jenjangScope) activeJenjang = jenjangScope;
+      const isGelombangView = String(activeJenjang || "").toUpperCase() === "SEMUA";
+      if (isGelombangView) {
+        if (kelas === "Semua") {
+          activeKelasFilter = "Semua";
+          activeGelJenjangFilter = jenjangScope || "Semua";
+        } else {
+          activeKelasFilter = String(kelas);
+          activeGelJenjangFilter = jenjangScope || "Semua";
+        }
       } else {
-        activeKelasFilter = String(kelas);
-        if (!isGelombangView && jenjangScope) activeJenjang = jenjangScope;
+        activeKelasFilter = kelas === "Semua" ? "Semua" : String(kelas);
+        if (jenjangScope) activeJenjang = jenjangScope;
       }
       syncListFilterButtons();
       renderJenjangList();
@@ -3411,18 +3433,32 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
       const jenUpper = String(activeJenjang || "").toUpperCase();
       document.getElementById("kelasFilterMts")?.classList.toggle("hidden", !isGelombangView && jenUpper === "MA");
       document.getElementById("kelasFilterMa")?.classList.toggle("hidden", !isGelombangView && jenUpper === "MTS");
-      document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b =>
-        b.classList.toggle("active", b.dataset.kelas === "Semua" ? (isGelombangView ? activeKelasFilter === "Semua" : (activeJenjang === "MTs" && activeKelasFilter === "Semua")) : (activeKelasFilter === b.dataset.kelas))
-      );
-      document.querySelectorAll("#kelasFilterMa .filter-btn").forEach(b =>
-        b.classList.toggle("active", b.dataset.kelas === "Semua" ? (isGelombangView ? activeKelasFilter === "Semua" : (activeJenjang === "MA" && activeKelasFilter === "Semua")) : (activeKelasFilter === b.dataset.kelas))
-      );
+
+      document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b => {
+        const isAllBtn = b.dataset.kelas === "Semua";
+        const active = isGelombangView
+          ? (isAllBtn ? (activeGelJenjangFilter === "MTs" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas))
+          : (isAllBtn ? (activeJenjang === "MTs" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas));
+        b.classList.toggle("active", active);
+      });
+
+      document.querySelectorAll("#kelasFilterMa .filter-btn").forEach(b => {
+        const isAllBtn = b.dataset.kelas === "Semua";
+        const active = isGelombangView
+          ? (isAllBtn ? (activeGelJenjangFilter === "MA" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas))
+          : (isAllBtn ? (activeJenjang === "MA" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas));
+        b.classList.toggle("active", active);
+      });
     }
 
     function renderJenjangList() {
       const isGelombangView = String(activeJenjang || "").toUpperCase() === "SEMUA";
       const rows = opStudents.filter(s => {
-        if (!isGelombangView && String(s.jenjang || "").toUpperCase() !== activeJenjang.toUpperCase()) return false;
+        const sJen = String(s.jenjang || "").toUpperCase();
+        if (!isGelombangView && sJen !== activeJenjang.toUpperCase()) return false;
+        if (isGelombangView && activeKelasFilter === "Semua" && activeGelJenjangFilter !== "Semua") {
+          if (sJen !== activeGelJenjangFilter.toUpperCase()) return false;
+        }
         if (activeFilter === "Mondok" && !isMondokStudent(s)) return false;
         if (activeFilter !== "Semua" && activeFilter !== "Mondok" && String(s.kategori || "").toLowerCase() !== activeFilter.toLowerCase()) return false;
         if (activeGelFilter !== "Semua" && normalizeGelombangKey(s.gelombang) !== activeGelFilter) return false;
@@ -3439,7 +3475,6 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
         return `<div class="student-row" onclick="openStudentDetail('${esc(s.no_reg)}', 'op-list')"><div><strong>${esc(s.nama_lengkap)}</strong><div class="muted">${esc(s.no_reg)}</div></div><span class="badge-mini">${esc(badgeText)}</span></div>`;
       }).join("");
     }
-
     function getStudentPayments(noReg) { const key = String(noReg || "").trim().toUpperCase(); return opPayments.filter(p => String(p.no_reg || "").trim().toUpperCase() === key); }
 
     function syncEditCicilanOptions(noReg) {
