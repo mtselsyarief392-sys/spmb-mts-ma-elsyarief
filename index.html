@@ -3392,42 +3392,32 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx0ssuvGtYKKC0kFwcMW7cS
     function setListFilter(filter) { activeFilter = filter; syncListFilterButtons(); renderJenjangList(); }
     function setGelFilter(gel) { activeGelFilter = gel; syncListFilterButtons(); renderJenjangList(); }
     function setKelasFilter(kelas, jenjangScope = "") {
-      if (kelas === "Semua") {
-        activeJenjang = "Semua";
-        activeKelasFilter = "Semua";
-      } else {
-        activeKelasFilter = String(kelas);
-        if (jenjangScope && activeJenjang !== "Semua") activeJenjang = jenjangScope;
-      }
-      syncListFilterButtons();
-      renderJenjangList();
+      if (kelas === "Semua" && jenjangScope === "MTs") { activeJenjang = "MTs"; activeKelasFilter = "Semua"; }
+      else if (kelas === "Semua" && jenjangScope === "MA") { activeJenjang = "MA"; activeKelasFilter = "Semua"; }
+      else { activeKelasFilter = String(kelas); if (jenjangScope && activeJenjang !== "Semua") activeJenjang = jenjangScope; }
+      syncListFilterButtons(); renderJenjangList();
     }
 
     function syncListFilterButtons() {
       document.querySelectorAll("#filterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === activeFilter));
       document.querySelectorAll("#gelFilterRow .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.gel === activeGelFilter));
-      document.getElementById("kelasFilterMts")?.classList.remove("hidden");
-      document.getElementById("kelasFilterMa")?.classList.remove("hidden");
-      document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b =>
-        b.classList.toggle("active", b.dataset.kelas === "Semua" ? activeKelasFilter === "Semua" : activeKelasFilter === b.dataset.kelas)
-      );
-      document.querySelectorAll("#kelasFilterMa .filter-btn").forEach(b =>
-        b.classList.toggle("active", b.dataset.kelas === "Semua" ? activeKelasFilter === "Semua" : activeKelasFilter === b.dataset.kelas)
-      );
+      const jenUpper = String(activeJenjang || "").toUpperCase();
+      document.getElementById("kelasFilterMts")?.classList.toggle("hidden", jenUpper === "MA");
+      document.getElementById("kelasFilterMa")?.classList.toggle("hidden", jenUpper === "MTS");
+      document.querySelectorAll("#kelasFilterMts .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.kelas === "Semua" ? (activeJenjang === "MTs" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas)));
+      document.querySelectorAll("#kelasFilterMa .filter-btn").forEach(b => b.classList.toggle("active", b.dataset.kelas === "Semua" ? (activeJenjang === "MA" && activeKelasFilter === "Semua") : (activeKelasFilter === b.dataset.kelas)));
     }
 
     function renderJenjangList() {
       const rows = opStudents.filter(s => {
-        if (activeKelasFilter === "Semua" && activeJenjang !== "Semua" && String(s.jenjang || "").toUpperCase() !== activeJenjang.toUpperCase()) {
-          if (activeFilter === "Semua" && activeGelFilter === "Semua") return false;
-        }
+        if (activeJenjang !== "Semua" && String(s.jenjang || "").toUpperCase() !== activeJenjang.toUpperCase()) return false;
         if (activeFilter === "Mondok" && !isMondokStudent(s)) return false;
         if (activeFilter !== "Semua" && activeFilter !== "Mondok" && String(s.kategori || "").toLowerCase() !== activeFilter.toLowerCase()) return false;
         if (activeGelFilter !== "Semua" && normalizeGelombangKey(s.gelombang) !== activeGelFilter) return false;
         if (activeKelasFilter !== "Semua" && normalizeKelasCode(getKelasForStudent(s)) !== String(activeKelasFilter)) return false;
         return true;
       });
-      rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
+    rows.sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id", { sensitivity: "base" }));
       const wrap = document.getElementById("opListContainer");
       if (!rows.length) { wrap.innerHTML = `<div class="muted">Belum ada data siswa untuk filter ini.</div>`; return; }
       wrap.innerHTML = rows.map(s => {
